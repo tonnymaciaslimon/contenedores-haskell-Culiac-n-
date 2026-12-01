@@ -380,9 +380,10 @@
       font-weight: 900;
     }
 
-    /* ETIQUETAS PATIO Y ZONA */
+    /* ETIQUETAS PATIO, ZONA Y CAPACIDAD */
     .tags-row {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 8px;
     }
@@ -402,6 +403,16 @@
       font-size: 0.66rem;
       font-weight: 700;
       padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .tag-capacidad {
+      background: #f1f5f9;
+      color: var(--azul-metalico);
+      border: 1px solid #cbd5e1;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 8px;
       border-radius: 5px;
     }
 
@@ -716,7 +727,7 @@
 
       <div class="search-box">
         <span>🔍</span>
-        <input type="text" id="searchInput" placeholder="Buscar por clave, proyecto o material..." oninput="renderizarListado()">
+        <input type="text" id="searchInput" placeholder="Buscar por clave, proyecto, capacidad o material..." oninput="renderizarListado()">
       </div>
 
       <div class="zona-horizontal-scroll">
@@ -744,9 +755,18 @@
       <form id="contenedorForm" onsubmit="guardarContenedor(event)">
         <input type="hidden" id="editIndex">
 
-        <div class="form-group">
-          <label>Clave de Identificación *</label>
-          <input type="text" id="clave" required placeholder="Ej. CONT-101" style="text-transform: uppercase;">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Clave de Identificación *</label>
+            <input type="text" id="clave" required placeholder="Ej. CONT-101" style="text-transform: uppercase;">
+          </div>
+          <div class="form-group">
+            <label>Capacidad *</label>
+            <select id="capacidad" required>
+              <option value="20 pies">20 pies</option>
+              <option value="40 pies">40 pies</option>
+            </select>
+          </div>
         </div>
 
         <div class="form-group">
@@ -778,7 +798,7 @@
         </div>
 
         <div class="form-group">
-          <label>Porcentaje de Llenado (0% a 100%)</label>
+          <label>Porcentaje de Material (0% a 100%)</label>
           <div class="range-row">
             <input type="range" id="llenado" min="0" max="100" step="5" value="0" oninput="actualizarBadgeLlenado('llenado', 'llenadoBadge')">
             <span class="range-badge" id="llenadoBadge">0%</span>
@@ -809,7 +829,7 @@
         <input type="hidden" id="cargaIndex">
 
         <div class="form-group">
-          <label>Porcentaje de Llenado</label>
+          <label>Porcentaje de Material (0% a 100%)</label>
           <div class="range-row">
             <input type="range" id="cargaLlenado" min="0" max="100" step="5" value="0" oninput="actualizarBadgeLlenado('cargaLlenado', 'cargaLlenadoBadge')">
             <span class="range-badge" id="cargaLlenadoBadge">0%</span>
@@ -893,32 +913,32 @@
       "Cuernavaca Housing"
     ];
 
-    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v2')) || [...PROYECTOS_BASE];
+    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v3')) || [...PROYECTOS_BASE];
     PROYECTOS_BASE.forEach(p => {
       if (!proyectos.includes(p)) proyectos.push(p);
     });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v2')) || [
-      { clave: "CONT-101", proyecto: "Antananarivo Housing", patio: "Patio 1", zona: "Zona 1", llenado: 100, material: "Paneles y tornillería de vivienda" },
-      { clave: "CONT-102", proyecto: "Toluca", patio: "Patio 1", zona: "Zona 1", llenado: 0, material: "" },
-      { clave: "CONT-401", proyecto: "Antananarivo Templo", patio: "Patio 2", zona: "Zona 1", llenado: 55, material: "Acero estructural y anclajes" },
-      { clave: "CONT-201", proyecto: "Brazzaville", patio: "Patio 1", zona: "Zona 2", llenado: 80, material: "Tubería y conexiones hidráulicas" },
-      { clave: "CONT-301", proyecto: "Cuernavaca Templo", patio: "Patio 1", zona: "Zona 3", llenado: 0, material: "" },
-      { clave: "CONT-501", proyecto: "Cuernavaca Housing", patio: "Patio 2", zona: "Zona 4", llenado: 100, material: "Cancelaría y accesorios completos" }
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v3')) || [
+      { clave: "CONT-101", capacidad: "40 pies", proyecto: "Antananarivo Housing", patio: "Patio 1", zona: "Zona 1", llenado: 100, material: "Paneles y tornillería de vivienda" },
+      { clave: "CONT-102", capacidad: "20 pies", proyecto: "Toluca", patio: "Patio 1", zona: "Zona 1", llenado: 0, material: "" },
+      { clave: "CONT-401", capacidad: "40 pies", proyecto: "Antananarivo Templo", patio: "Patio 2", zona: "Zona 1", llenado: 55, material: "Acero estructural y anclajes" },
+      { clave: "CONT-201", capacidad: "20 pies", proyecto: "Brazzaville", patio: "Patio 1", zona: "Zona 2", llenado: 80, material: "Tubería y conexiones hidráulicas" },
+      { clave: "CONT-301", capacidad: "40 pies", proyecto: "Cuernavaca Templo", patio: "Patio 1", zona: "Zona 3", llenado: 0, material: "" },
+      { clave: "CONT-501", capacidad: "20 pies", proyecto: "Cuernavaca Housing", patio: "Patio 2", zona: "Zona 4", llenado: 100, material: "Cancelaría y accesorios completos" }
     ];
 
     let patioFiltro = 'Todos';
     let zonaFiltro = 'Todas';
 
     document.addEventListener('DOMContentLoaded', () => {
-      localStorage.setItem('proyectos_contenedores_v2', JSON.stringify(proyectos));
+      localStorage.setItem('proyectos_contenedores_v3', JSON.stringify(proyectos));
       poblarSelectProyectos();
       renderizarListado();
     });
 
     function guardarDatos() {
-      localStorage.setItem('contenedores_v2', JSON.stringify(contenedores));
-      localStorage.setItem('proyectos_contenedores_v2', JSON.stringify(proyectos));
+      localStorage.setItem('contenedores_v3', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v3', JSON.stringify(proyectos));
       poblarSelectProyectos();
       renderizarListado();
     }
@@ -1078,6 +1098,7 @@
         const cumpleSearch =
           c.clave.toLowerCase().includes(busqueda) ||
           c.proyecto.toLowerCase().includes(busqueda) ||
+          (c.capacidad && c.capacidad.toLowerCase().includes(busqueda)) ||
           (c.material && c.material.toLowerCase().includes(busqueda));
         return cumplePatio && cumpleZona && cumpleSearch;
       });
@@ -1095,6 +1116,7 @@
         const cartasHtml = contsEnZona.map(c => {
           const idx = contenedores.indexOf(c);
           const pct = Math.min(100, Math.max(0, Number(c.llenado) || 0));
+          const cap = c.capacidad || '20 pies';
           const estatus = obtenerEstatusContenedor(c);
           const tieneMaterial = Boolean(c.material && c.material.trim() !== '');
 
@@ -1126,6 +1148,7 @@
               <div class="tags-row">
                 <span class="tag-patio">${c.patio}</span>
                 <span class="tag-zona">${c.zona}</span>
+                <span class="tag-capacidad">📏 ${cap}</span>
               </div>
 
               <div class="cont-detail">🏗️ <strong>Proyecto:</strong> ${c.proyecto}</div>
@@ -1135,7 +1158,7 @@
                   ${tieneMaterial ? `🧱 <strong>Material:</strong> ${c.material}` : '🟢 Sin material dentro (vacío)'}
                 </div>
                 <div class="fill-header">
-                  <span>Porcentaje de llenado</span>
+                  <span>Porcentaje de material</span>
                   <span>${pct}%</span>
                 </div>
                 <div class="progress-track">
@@ -1177,6 +1200,7 @@
       document.getElementById('modalTitle').innerText = 'Nuevo Contenedor';
       document.getElementById('editIndex').value = '-1';
       document.getElementById('contenedorForm').reset();
+      document.getElementById('capacidad').value = '20 pies';
       document.getElementById('llenado').value = 0;
       actualizarBadgeLlenado('llenado', 'llenadoBadge');
       poblarSelectProyectos();
@@ -1189,6 +1213,7 @@
       document.getElementById('modalTitle').innerText = 'Editar Contenedor';
       document.getElementById('editIndex').value = index;
       document.getElementById('clave').value = c.clave;
+      document.getElementById('capacidad').value = c.capacidad || '20 pies';
       document.getElementById('proyecto').value = c.proyecto;
       document.getElementById('patio').value = c.patio;
       document.getElementById('zona').value = c.zona;
@@ -1215,6 +1240,7 @@
 
       const data = {
         clave: claveInput,
+        capacidad: document.getElementById('capacidad').value,
         proyecto: proyectoSel,
         patio: document.getElementById('patio').value,
         zona: document.getElementById('zona').value,
