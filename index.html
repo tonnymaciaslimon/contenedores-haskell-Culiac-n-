@@ -95,7 +95,7 @@
     }
 
     .subtitle {
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       color: var(--azul-capri);
       font-weight: 600;
       line-height: 1.2;
@@ -1241,7 +1241,7 @@
       </div>
       <div class="brand-text">
         <h1>Contenedores en FKOP</h1>
-        <p class="subtitle">Patio 1 &amp; Patio 2 · Zonas 1 a 5</p>
+        <p class="subtitle">FIELD KITS OF PARTS (FKOP) Culiacán Sinaloa</p>
       </div>
     </div>
     <div class="header-actions">
@@ -1713,27 +1713,27 @@
       "#7F1D1D": "Tinto"
     };
 
-    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v18')) || [...PROYECTOS_BASE];
+    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v19')) || [...PROYECTOS_BASE];
     PROYECTOS_BASE.forEach(p => {
       if (!proyectos.includes(p)) proyectos.push(p);
     });
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v18')) || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v19')) || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => {
       if (!supervisores.includes(s)) supervisores.push(s);
     });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v18')) || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v19')) || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => {
       if (!lideres.includes(l)) lideres.push(l);
     });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v18')) || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v19')) || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => {
       if (!disciplinas.includes(d)) disciplinas.push(d);
     });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v18')) || [
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v19')) || [
       {
         clave: "CONT-101",
         capacidad: "40 pies",
@@ -1835,10 +1835,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       sincronizarCatalogos();
-      localStorage.setItem('proyectos_contenedores_v18', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v18', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v18', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v18', JSON.stringify(disciplinas));
+      localStorage.setItem('proyectos_contenedores_v19', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v19', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v19', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v19', JSON.stringify(disciplinas));
       poblarSelectProyectos();
       poblarSelectPersonas();
       poblarSelectDisciplinas();
@@ -1974,7 +1974,7 @@
 
       if (!disciplinas.includes(disciplina)) {
         disciplinas.push(disciplina);
-        localStorage.setItem('disciplinas_contenedores_v18', JSON.stringify(disciplinas));
+        localStorage.setItem('disciplinas_contenedores_v19', JSON.stringify(disciplinas));
         poblarSelectDisciplinas();
       }
 
@@ -2322,11 +2322,11 @@
     function guardarDatos() {
       sincronizarCatalogos();
       try {
-        localStorage.setItem('contenedores_v18', JSON.stringify(contenedores));
-        localStorage.setItem('proyectos_contenedores_v18', JSON.stringify(proyectos));
-        localStorage.setItem('supervisores_contenedores_v18', JSON.stringify(supervisores));
-        localStorage.setItem('lideres_contenedores_v18', JSON.stringify(lideres));
-        localStorage.setItem('disciplinas_contenedores_v18', JSON.stringify(disciplinas));
+        localStorage.setItem('contenedores_v19', JSON.stringify(contenedores));
+        localStorage.setItem('proyectos_contenedores_v19', JSON.stringify(proyectos));
+        localStorage.setItem('supervisores_contenedores_v19', JSON.stringify(supervisores));
+        localStorage.setItem('lideres_contenedores_v19', JSON.stringify(lideres));
+        localStorage.setItem('disciplinas_contenedores_v19', JSON.stringify(disciplinas));
       } catch (err) {
         alert('El almacenamiento local del navegador está lleno por las fotos. Quita alguna foto antigua para liberar espacio.');
       }
