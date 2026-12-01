@@ -1848,13 +1848,13 @@
           <span class="export-count-pill" id="expCoincidenciasBadge">0 contenedor(es) seleccionados</span>
           <button type="button" class="btn btn-secondary" style="padding:4px 9px;font-size:0.7rem;" onclick="limpiarFiltrosExportacion()">Limpiar filtros</button>
         </div>
-        <div style="color:#475569;font-size:0.7rem;">Se exportarán en archivo compatible con Excel (.csv) con proyecto, contenedor, patio, zona, supervisor, líder, peso, límite, % llenado, estado de carga y OTs.</div>
+        <div style="color:#475569;font-size:0.7rem;">Se descargará en formato Excel (.xls) con filas y columnas separadas, encabezados estilizados y colores de estado.</div>
         <div class="export-sample-list" id="expVistaPreviaLista"></div>
       </div>
 
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalExportarExcel')">Cancelar</button>
-        <button type="button" class="btn btn-excel" onclick="descargarExcelFiltrado()">⬇️ Descargar Excel (.csv)</button>
+        <button type="button" class="btn btn-excel" onclick="descargarExcelFiltrado()">⬇️ Descargar Excel (.xls)</button>
       </div>
     </div>
   </div>
@@ -2540,7 +2540,6 @@
       renderizarListado();
     });
 
-    /* FILTRO POR PROYECTOS (CHIPS COMO PATIO Y ZONAS) */
     function obtenerListaProyectosFiltro() {
       const setProy = new Set(proyectos.map(p => p.nombre));
       contenedores.forEach(c => {
@@ -2575,7 +2574,7 @@
       renderizarListado();
     }
 
-    /* FUNCIONES DE EXPORTACIÓN A EXCEL CON FILTROS */
+    /* EXPORTACIÓN EN TABLA REAL PARA EXCEL (.XLS) CON FILAS, COLUMNAS Y COLORES */
     function poblarSelectExportacionProyectos() {
       const sel = document.getElementById('expProyecto');
       if (!sel) return;
@@ -2675,9 +2674,46 @@
       }).join('') + (lista.length > 12 ? `<div style="font-size:0.68rem;color:#64748b;margin-top:3px;">...y ${lista.length - 12} contenedor(es) más en la descarga.</div>` : '');
     }
 
-    function escaparCsvCelda(valor) {
-      const str = String(valor ?? '').replace(/"/g, '""');
-      return `"${str}"`;
+    function escaparHtmlExcel(valor) {
+      return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function obtenerEstilosCeldaExcel(estatusTipo, nivelPeso) {
+      let bgStatus = '#fef08a';
+      let fgStatus = '#1e293b';
+
+      if (estatusTipo === 'lleno') {
+        bgStatus = '#4f81bd';
+        fgStatus = '#ffffff';
+      } else if (estatusTipo === 'proceso') {
+        bgStatus = '#fde047';
+        fgStatus = '#0f172a';
+      } else {
+        bgStatus = '#e2e8f0';
+        fgStatus = '#334155';
+      }
+
+      let bgPeso = '#dcfce7';
+      let fgPeso = '#166534';
+      if (nivelPeso === 'rojo') {
+        bgPeso = '#fecaca';
+        fgPeso = '#991b1b';
+      } else if (nivelPeso === 'naranja') {
+        bgPeso = '#fed7aa';
+        fgPeso = '#9a3412';
+      } else if (nivelPeso === 'amarillo') {
+        bgPeso = '#fef08a';
+        fgPeso = '#854d0e';
+      } else if (nivelPeso === 'azul') {
+        bgPeso = '#bae6fd';
+        fgPeso = '#075985';
+      }
+
+      return { bgStatus, fgStatus, bgPeso, fgPeso };
     }
 
     function descargarExcelFiltrado() {
@@ -2688,30 +2724,27 @@
       }
 
       const encabezados = [
-        'Clave Contenedor',
-        'Proyecto',
-        'Clasificación Proyecto',
-        'Patio',
-        'Zona',
-        'Capacidad (Pies)',
-        'Largo Contenedor (m)',
-        'Ancho Contenedor (m)',
-        'Color',
-        'Supervisor',
-        'Líder de Proyecto',
-        'Estado de Carga',
-        'Porcentaje Material (%)',
-        'Total Tarimas / Pallets',
-        'Peso Actual (t)',
-        'Límite Máximo Peso (t)',
-        '% Capacidad de Peso',
-        'Estado Capacidad de Peso',
-        'Órdenes de Trabajo (OT)',
-        'Disciplinas OT',
-        'Comentario Material'
+        'PROYECTO',
+        'NUMERO',
+        'CLASIFICACION',
+        'PATIO',
+        'ZONA',
+        'CAPACIDAD',
+        'SUPERVISOR',
+        'LIDER DE PROYECTO',
+        'COLOR',
+        'TARIMAS',
+        'PESO ACTUAL (T)',
+        'LIMITE PESO (T)',
+        '% CAPACIDAD PESO',
+        'ESTADO CAPACIDAD',
+        '% MATERIAL',
+        'STATUS',
+        'ORDENES DE TRABAJO',
+        'COMENTARIO / NOTA'
       ];
 
-      const filas = filtrados.map(c => {
+      const filasHtml = filtrados.map((c, idx) => {
         const cap = c.capacidad || '20 pies';
         const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
         const largoCont = Number(c.largoContenedor) > 0 ? Number(c.largoContenedor) : refMed.largo;
@@ -2722,35 +2755,72 @@
         const colorInfo = obtenerEstilosColorContenedor(c.color);
         const ots = Array.isArray(c.ordenesTrabajo) ? c.ordenesTrabajo : [];
         const codigosOt = ots.map(o => o.ot).filter(Boolean).join(', ');
-        const disciplinasOt = Array.from(new Set(ots.map(o => o.disciplina).filter(Boolean))).join(', ');
+        const rowBg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+        const estilos = obtenerEstilosCeldaExcel(estatus.tipo, evPeso.nivel);
 
-        return [
-          c.clave,
-          c.proyecto,
-          evPeso.tipo,
-          c.patio,
-          c.zona,
-          cap,
-          largoCont.toFixed(2),
-          anchoCont.toFixed(2),
-          colorInfo.nombre,
-          c.supervisor || 'Sin asignar',
-          c.liderProyecto || 'Sin asignar',
-          estatus.texto,
-          Number(c.llenado) || 0,
-          obtenerConteoTarimasSincronizado(c),
-          resTarimas.pesoTotalTon.toFixed(2),
-          evPeso.limiteTon.toFixed(2),
-          evPeso.pctPeso,
-          evPeso.sem.etiqueta,
-          codigosOt || 'Sin OT',
-          disciplinasOt || 'N/A',
-          c.material || ''
-        ].map(escaparCsvCelda).join(';');
-      });
+        const celdas = [
+          { val: c.proyecto, bg: rowBg, fg: '#0f172a', bold: true, align: 'left' },
+          { val: c.clave, bg: rowBg, fg: '#0f172a', bold: true, align: 'center' },
+          { val: `${evPeso.tipo} (${evPeso.limiteTon}t)`, bg: rowBg, fg: '#334155', bold: false, align: 'center' },
+          { val: c.patio, bg: rowBg, fg: '#0f172a', bold: false, align: 'center' },
+          { val: c.zona, bg: rowBg, fg: '#0f172a', bold: true, align: 'center' },
+          { val: `${cap} (${largoCont.toFixed(2)}x${anchoCont.toFixed(2)}m)`, bg: rowBg, fg: '#334155', bold: false, align: 'center' },
+          { val: c.supervisor || 'Sin asignar', bg: rowBg, fg: '#0f172a', bold: false, align: 'left' },
+          { val: c.liderProyecto || 'Sin asignar', bg: rowBg, fg: '#0f172a', bold: false, align: 'left' },
+          { val: colorInfo.nombre, bg: rowBg, fg: '#0f172a', bold: false, align: 'center' },
+          { val: obtenerConteoTarimasSincronizado(c), bg: rowBg, fg: '#0f172a', bold: true, align: 'center' },
+          { val: resTarimas.pesoTotalTon.toFixed(2), bg: rowBg, fg: '#0f172a', bold: true, align: 'right' },
+          { val: evPeso.limiteTon.toFixed(2), bg: rowBg, fg: '#334155', bold: false, align: 'right' },
+          { val: `${evPeso.pctPeso}%`, bg: estilos.bgPeso, fg: estilos.fgPeso, bold: true, align: 'center' },
+          { val: evPeso.sem.etiqueta, bg: estilos.bgPeso, fg: estilos.fgPeso, bold: true, align: 'center' },
+          { val: `${Number(c.llenado) || 0}%`, bg: estilos.bgStatus, fg: estilos.fgStatus, bold: true, align: 'center' },
+          { val: estatus.texto, bg: estilos.bgStatus, fg: estilos.fgStatus, bold: true, align: 'center' },
+          { val: codigosOt || 'Sin OT', bg: rowBg, fg: '#334155', bold: false, align: 'left' },
+          { val: c.material || '', bg: rowBg, fg: '#334155', bold: false, align: 'left' }
+        ];
 
-      const contenidoCsv = '\uFEFF' + [encabezados.map(escaparCsvCelda).join(';'), ...filas].join('\r\n');
-      const blob = new Blob([contenidoCsv], { type: 'text/csv;charset=utf-8;' });
+        return `<tr>${celdas.map(cell =>
+          `<td style="background-color:${cell.bg};color:${cell.fg};font-weight:${cell.bold ? 'bold' : 'normal'};text-align:${cell.align};border:1px solid #cbd5e1;padding:6px 8px;mso-number-format:'\\@';">${escaparHtmlExcel(cell.val)}</td>`
+        ).join('')}</tr>`;
+      }).join('');
+
+      const htmlExcel = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8">
+          <!--[if gte mso 9]><xml>
+            <x:ExcelWorkbook>
+              <x:ExcelWorksheets>
+                <x:ExcelWorksheet>
+                  <x:Name>Contenedores FKOP</x:Name>
+                  <x:WorksheetOptions>
+                    <x:DisplayGridlines/>
+                  </x:WorksheetOptions>
+                </x:ExcelWorksheet>
+              </x:ExcelWorksheets>
+            </x:ExcelWorkbook>
+          </xml><![endif]-->
+        </head>
+        <body>
+          <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;">
+            <thead>
+              <tr>
+                ${encabezados.map(h =>
+                  `<th style="background-color:#2f5597;color:#ffffff;font-weight:bold;text-align:center;border:1px solid #1f3864;padding:8px 10px;">${escaparHtmlExcel(h)}</th>`
+                ).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${filasHtml}
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\uFEFF' + htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
 
       const proyFiltro = document.getElementById('expProyecto').value;
@@ -2762,7 +2832,7 @@
 
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `${partesNombre.join('_')}.csv`);
+      link.setAttribute('download', `${partesNombre.join('_')}.xls`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
