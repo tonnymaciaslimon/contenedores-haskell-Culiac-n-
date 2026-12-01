@@ -1151,15 +1151,29 @@
       padding: 0;
     }
 
-    .range-badge {
-      min-width: 48px;
-      text-align: center;
+    .pct-manual-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
       background: var(--azul-metalico);
       color: #ffffff;
       font-size: 0.78rem;
       font-weight: 800;
-      padding: 4px 8px;
+      padding: 3px 7px;
       border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .pct-manual-input {
+      width: 48px !important;
+      padding: 3px 4px !important;
+      border: 1px solid rgba(255, 255, 255, 0.25) !important;
+      border-radius: 6px !important;
+      background: #18283b !important;
+      color: #ffffff !important;
+      font-size: 0.78rem !important;
+      font-weight: 800 !important;
+      text-align: center;
     }
 
     .modal-actions {
@@ -1452,8 +1466,11 @@
         <div class="form-group">
           <label>Porcentaje de Material (0% a 100%)</label>
           <div class="range-row">
-            <input type="range" id="llenado" min="0" max="100" step="5" value="0" oninput="actualizarBadgeLlenado('llenado', 'llenadoBadge')">
-            <span class="range-badge" id="llenadoBadge">0%</span>
+            <input type="range" id="llenado" min="0" max="100" step="1" value="0" oninput="sincronizarPorcentajeDesdeRange('llenado', 'llenadoNum')">
+            <div class="pct-manual-wrap">
+              <input type="number" id="llenadoNum" class="pct-manual-input" min="0" max="100" step="1" value="0" oninput="sincronizarPorcentajeDesdeNumero('llenado', 'llenadoNum', false)" onblur="sincronizarPorcentajeDesdeNumero('llenado', 'llenadoNum', true)">
+              <span>%</span>
+            </div>
           </div>
         </div>
 
@@ -1527,8 +1544,11 @@
         <div class="form-group">
           <label>Porcentaje de Material (0% a 100%)</label>
           <div class="range-row">
-            <input type="range" id="cargaLlenado" min="0" max="100" step="5" value="0" oninput="actualizarBadgeLlenado('cargaLlenado', 'cargaLlenadoBadge')">
-            <span class="range-badge" id="cargaLlenadoBadge">0%</span>
+            <input type="range" id="cargaLlenado" min="0" max="100" step="1" value="0" oninput="sincronizarPorcentajeDesdeRange('cargaLlenado', 'cargaLlenadoNum')">
+            <div class="pct-manual-wrap">
+              <input type="number" id="cargaLlenadoNum" class="pct-manual-input" min="0" max="100" step="1" value="0" oninput="sincronizarPorcentajeDesdeNumero('cargaLlenado', 'cargaLlenadoNum', false)" onblur="sincronizarPorcentajeDesdeNumero('cargaLlenado', 'cargaLlenadoNum', true)">
+              <span>%</span>
+            </div>
           </div>
         </div>
 
@@ -1693,27 +1713,27 @@
       "#7F1D1D": "Tinto"
     };
 
-    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v17')) || [...PROYECTOS_BASE];
+    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v18')) || [...PROYECTOS_BASE];
     PROYECTOS_BASE.forEach(p => {
       if (!proyectos.includes(p)) proyectos.push(p);
     });
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v17')) || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v18')) || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => {
       if (!supervisores.includes(s)) supervisores.push(s);
     });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v17')) || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v18')) || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => {
       if (!lideres.includes(l)) lideres.push(l);
     });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v17')) || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v18')) || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => {
       if (!disciplinas.includes(d)) disciplinas.push(d);
     });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v17')) || [
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v18')) || [
       {
         clave: "CONT-101",
         capacidad: "40 pies",
@@ -1815,10 +1835,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       sincronizarCatalogos();
-      localStorage.setItem('proyectos_contenedores_v17', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v17', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v17', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v17', JSON.stringify(disciplinas));
+      localStorage.setItem('proyectos_contenedores_v18', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v18', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v18', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v18', JSON.stringify(disciplinas));
       poblarSelectProyectos();
       poblarSelectPersonas();
       poblarSelectDisciplinas();
@@ -1954,7 +1974,7 @@
 
       if (!disciplinas.includes(disciplina)) {
         disciplinas.push(disciplina);
-        localStorage.setItem('disciplinas_contenedores_v17', JSON.stringify(disciplinas));
+        localStorage.setItem('disciplinas_contenedores_v18', JSON.stringify(disciplinas));
         poblarSelectDisciplinas();
       }
 
@@ -2302,11 +2322,11 @@
     function guardarDatos() {
       sincronizarCatalogos();
       try {
-        localStorage.setItem('contenedores_v17', JSON.stringify(contenedores));
-        localStorage.setItem('proyectos_contenedores_v17', JSON.stringify(proyectos));
-        localStorage.setItem('supervisores_contenedores_v17', JSON.stringify(supervisores));
-        localStorage.setItem('lideres_contenedores_v17', JSON.stringify(lideres));
-        localStorage.setItem('disciplinas_contenedores_v17', JSON.stringify(disciplinas));
+        localStorage.setItem('contenedores_v18', JSON.stringify(contenedores));
+        localStorage.setItem('proyectos_contenedores_v18', JSON.stringify(proyectos));
+        localStorage.setItem('supervisores_contenedores_v18', JSON.stringify(supervisores));
+        localStorage.setItem('lideres_contenedores_v18', JSON.stringify(lideres));
+        localStorage.setItem('disciplinas_contenedores_v18', JSON.stringify(disciplinas));
       } catch (err) {
         alert('El almacenamiento local del navegador está lleno por las fotos. Quita alguna foto antigua para liberar espacio.');
       }
@@ -2319,9 +2339,47 @@
       renderizarListado();
     }
 
-    function actualizarBadgeLlenado(inputId, badgeId) {
-      const val = document.getElementById(inputId).value;
-      document.getElementById(badgeId).innerText = `${val}%`;
+    function asignarPorcentaje(rangeId, numId, valor, formatearInput = true) {
+      const rangeEl = document.getElementById(rangeId);
+      const numEl = document.getElementById(numId);
+      const clamped = Math.min(100, Math.max(0, Math.round(Number(valor) || 0)));
+      if (rangeEl) rangeEl.value = clamped;
+      if (numEl && formatearInput) numEl.value = clamped;
+      return clamped;
+    }
+
+    function sincronizarPorcentajeDesdeRange(rangeId, numId) {
+      const rangeEl = document.getElementById(rangeId);
+      const val = rangeEl ? rangeEl.value : 0;
+      asignarPorcentaje(rangeId, numId, val, true);
+    }
+
+    function sincronizarPorcentajeDesdeNumero(rangeId, numId, corregirVacios = false) {
+      const numEl = document.getElementById(numId);
+      const rangeEl = document.getElementById(rangeId);
+      if (!numEl || !rangeEl) return;
+
+      const raw = numEl.value.trim();
+      if (raw === '') {
+        if (corregirVacios) {
+          asignarPorcentaje(rangeId, numId, 0, true);
+        } else {
+          rangeEl.value = 0;
+        }
+        return;
+      }
+
+      const parsed = Number(raw);
+      if (Number.isNaN(parsed)) {
+        if (corregirVacios) asignarPorcentaje(rangeId, numId, 0, true);
+        return;
+      }
+
+      const clamped = Math.min(100, Math.max(0, Math.round(parsed)));
+      rangeEl.value = clamped;
+      if (corregirVacios || parsed !== clamped) {
+        numEl.value = clamped;
+      }
     }
 
     function obtenerEstatusContenedor(c) {
@@ -2655,8 +2713,7 @@
       formOtFotosActuales = [];
       actualizarHintFotosOt('form');
       renderizarBorradorOts('form');
-      document.getElementById('llenado').value = 0;
-      actualizarBadgeLlenado('llenado', 'llenadoBadge');
+      asignarPorcentaje('llenado', 'llenadoNum', 0, true);
       poblarSelectProyectos();
       document.getElementById('modalForm').classList.add('active');
     }
@@ -2683,8 +2740,7 @@
       formOtFotosActuales = [];
       actualizarHintFotosOt('form');
       renderizarBorradorOts('form');
-      document.getElementById('llenado').value = Number(c.llenado) || 0;
-      actualizarBadgeLlenado('llenado', 'llenadoBadge');
+      asignarPorcentaje('llenado', 'llenadoNum', Number(c.llenado) || 0, true);
       document.getElementById('material').value = c.material || '';
       document.getElementById('modalForm').classList.add('active');
     }
@@ -2706,6 +2762,8 @@
       if (supervisorSel && !supervisores.includes(supervisorSel)) supervisores.push(supervisorSel);
       if (liderSel && !lideres.includes(liderSel)) lideres.push(liderSel);
 
+      const pctFinal = asignarPorcentaje('llenado', 'llenadoNum', document.getElementById('llenadoNum').value, true);
+
       const data = {
         clave: claveInput,
         capacidad: document.getElementById('capacidad').value,
@@ -2716,7 +2774,7 @@
         patio: document.getElementById('patio').value,
         zona: document.getElementById('zona').value,
         ordenesTrabajo: formOtsBorrador.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] })),
-        llenado: Number(document.getElementById('llenado').value) || 0,
+        llenado: pctFinal,
         material: document.getElementById('material').value.trim()
       };
 
@@ -2745,8 +2803,7 @@
       cargaOtFotosActuales = [];
       actualizarHintFotosOt('carga');
       renderizarBorradorOts('carga');
-      document.getElementById('cargaLlenado').value = Number(c.llenado) || 0;
-      actualizarBadgeLlenado('cargaLlenado', 'cargaLlenadoBadge');
+      asignarPorcentaje('cargaLlenado', 'cargaLlenadoNum', Number(c.llenado) || 0, true);
       document.getElementById('cargaMaterial').value = c.material || '';
       document.getElementById('modalCarga').classList.add('active');
     }
@@ -2754,11 +2811,12 @@
     function guardarCargaRapida(e) {
       e.preventDefault();
       const index = parseInt(document.getElementById('cargaIndex').value, 10);
+      const pctFinal = asignarPorcentaje('cargaLlenado', 'cargaLlenadoNum', document.getElementById('cargaLlenadoNum').value, true);
       contenedores[index].ordenesTrabajo = cargaOtsBorrador.map(o => ({
         ...o,
         fotos: Array.isArray(o.fotos) ? [...o.fotos] : []
       }));
-      contenedores[index].llenado = Number(document.getElementById('cargaLlenado').value) || 0;
+      contenedores[index].llenado = pctFinal;
       contenedores[index].material = document.getElementById('cargaMaterial').value.trim();
       guardarDatos();
       cerrarModal('modalCarga');
