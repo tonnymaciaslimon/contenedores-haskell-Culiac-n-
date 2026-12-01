@@ -36,10 +36,11 @@
     .main-header {
       background: var(--azul-metalico);
       color: white;
-      padding: 0.9rem 1.2rem;
+      padding: 0.75rem 1rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       position: sticky;
       top: 0;
       z-index: 100;
@@ -50,31 +51,57 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
-    .brand-icon {
-      background: rgba(0, 180, 216, 0.18);
-      border: 1px solid rgba(0, 180, 216, 0.45);
-      padding: 8px;
-      border-radius: 10px;
+    .brand-logo-wrap {
+      width: 58px;
+      height: 38px;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #05080f;
+      border: 1px solid rgba(0, 180, 216, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-fallback-icon {
+      display: none;
       font-size: 1.15rem;
     }
 
     .brand h1 {
-      font-size: 1.05rem;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .subtitle {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--azul-capri);
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-actions {
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .btn-proyectos-header {
@@ -488,6 +515,16 @@
       border-radius: 5px;
     }
 
+    .tag-pallets {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
     /* CUADRO DE INFORMACIÓN DE PROYECTO CON COLOR FÍSICO DESVANECIDO */
     .project-info-box {
       border-radius: 10px;
@@ -618,6 +655,144 @@
       color: var(--azul-metalico);
     }
 
+    /* ÓRDENES DE TRABAJO Y MATERIAL */
+    .ot-section-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      margin-bottom: 8px;
+    }
+
+    .ot-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--azul-metalico);
+    }
+
+    .ot-total-pallets {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+    }
+
+    .ot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ot-item-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid var(--azul-capri);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.74rem;
+    }
+
+    .ot-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .ot-code {
+      font-weight: 800;
+      color: var(--azul-metalico);
+    }
+
+    .ot-disciplina-pill {
+      background: #0f1c2e;
+      color: #00e5ff;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .ot-pallets-badge {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .ot-item-desc {
+      color: #475569;
+      font-size: 0.71rem;
+      line-height: 1.3;
+    }
+
+    .ot-empty-msg {
+      font-size: 0.72rem;
+      color: #64748b;
+      font-style: italic;
+    }
+
+    /* CONSTRUCTOR DE ÓRDENES DE TRABAJO DENTRO DE MODALES */
+    .ot-builder-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0.7rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .ot-builder-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--azul-metalico);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ot-draft-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .ot-draft-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.74rem;
+    }
+
+    .btn-remove-ot {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     /* MATERIAL Y PORCENTAJE DE LLENADO */
     .material-box {
       background: #f8fafc;
@@ -740,7 +915,7 @@
     .modal-content {
       background: white;
       width: 100%;
-      max-width: 460px;
+      max-width: 475px;
       border-radius: 16px;
       padding: 1.2rem;
       max-height: 90vh;
@@ -882,7 +1057,10 @@
   <!-- ENCABEZADO -->
   <header class="main-header">
     <div class="brand">
-      <div class="brand-icon">📦</div>
+      <div class="brand-logo-wrap">
+        <img src="logo-fkop.png" alt="Logo FKOP" class="brand-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+        <span class="brand-fallback-icon">📦</span>
+      </div>
       <div>
         <h1>Contenedores en FKOP</h1>
         <p class="subtitle">Patio 1 &amp; Patio 2 · Zonas 1 a 5</p>
@@ -947,7 +1125,7 @@
 
       <div class="search-box">
         <span>🔍</span>
-        <input type="text" id="searchInput" placeholder="Buscar por contenedor, proyecto, supervisor, líder o color..." oninput="manejarBusqueda()">
+        <input type="text" id="searchInput" placeholder="Buscar por contenedor, OT, disciplina, proyecto, supervisor o color..." oninput="manejarBusqueda()">
       </div>
 
       <!-- OPCIÓN SUGERIDA CUANDO TERMINA CON ESPACIO -->
@@ -1062,6 +1240,45 @@
           </div>
         </div>
 
+        <!-- ÓRDENES DE TRABAJO Y PALLETS / TARIMAS -->
+        <div class="ot-builder-box">
+          <div class="ot-builder-title">
+            <span>📋 Órdenes de Trabajo (Pallets / Tarimas)</span>
+            <span id="formTotalPalletsBadge" style="font-size:0.7rem;color:#0369a1;">0 tarimas</span>
+          </div>
+
+          <div class="form-row" style="margin-bottom:6px;">
+            <div class="form-group" style="margin-bottom:0;flex:1.2;">
+              <label>Orden de Trabajo (OT)</label>
+              <input type="text" id="formOtCodigo" placeholder="Ej. OT-204" style="text-transform:uppercase;">
+            </div>
+            <div class="form-group" style="margin-bottom:0;flex:0.8;">
+              <label>Pallets / Tarimas</label>
+              <input type="number" id="formOtPallets" min="1" step="1" placeholder="Ej. 4">
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:6px;">
+            <div class="form-group" style="margin-bottom:0;flex:1.2;">
+              <label>Disciplina</label>
+              <select id="formOtDisciplinaSelect"></select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;flex:1;">
+              <label>Otra disciplina (opcional)</label>
+              <input type="text" id="formOtDisciplinaCustom" placeholder="Ej. HVAC / Tubería">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:6px;">
+            <label>Material / Tarima (opcional)</label>
+            <input type="text" id="formOtMaterial" placeholder="Ej. 4 tarimas con anclajes y placas base">
+          </div>
+
+          <button type="button" class="btn btn-capri" style="width:100%;" onclick="agregarOtDesde('form')">+ Agregar Orden de Trabajo</button>
+
+          <div class="ot-draft-list" id="formOtLista"></div>
+        </div>
+
         <div class="form-group">
           <label>Porcentaje de Material (0% a 100%)</label>
           <div class="range-row">
@@ -1071,8 +1288,8 @@
         </div>
 
         <div class="form-group">
-          <label>Comentario del Material Dentro</label>
-          <textarea id="material" rows="2" placeholder="Ej. Polines de madera, varilla, herramienta... (dejar vacío si no tiene material)"></textarea>
+          <label>Comentario General del Material Dentro</label>
+          <textarea id="material" rows="2" placeholder="Ej. Acomodo general, observaciones del patio... (dejar vacío si no hay nota extra)"></textarea>
         </div>
 
         <div class="modal-actions">
@@ -1083,15 +1300,53 @@
     </div>
   </div>
 
-  <!-- MODAL RÁPIDO DE MATERIAL Y LLENADO -->
+  <!-- MODAL RÁPIDO DE MATERIAL, ÓRDENES DE TRABAJO Y LLENADO -->
   <div class="modal" id="modalCarga">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Material y Llenado <span id="cargaClaveTag"></span></h3>
+        <h3>Órdenes y Llenado <span id="cargaClaveTag"></span></h3>
         <span class="close-btn" onclick="cerrarModal('modalCarga')">&times;</span>
       </div>
       <form onsubmit="guardarCargaRapida(event)">
         <input type="hidden" id="cargaIndex">
+
+        <div class="ot-builder-box">
+          <div class="ot-builder-title">
+            <span>📋 Órdenes de Trabajo en Contenedor</span>
+            <span id="cargaTotalPalletsBadge" style="font-size:0.7rem;color:#0369a1;">0 tarimas</span>
+          </div>
+
+          <div class="form-row" style="margin-bottom:6px;">
+            <div class="form-group" style="margin-bottom:0;flex:1.2;">
+              <label>Orden de Trabajo (OT)</label>
+              <input type="text" id="cargaOtCodigo" placeholder="Ej. OT-205" style="text-transform:uppercase;">
+            </div>
+            <div class="form-group" style="margin-bottom:0;flex:0.8;">
+              <label>Pallets / Tarimas</label>
+              <input type="number" id="cargaOtPallets" min="1" step="1" placeholder="Ej. 3">
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:6px;">
+            <div class="form-group" style="margin-bottom:0;flex:1.2;">
+              <label>Disciplina</label>
+              <select id="cargaOtDisciplinaSelect"></select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;flex:1;">
+              <label>Otra disciplina (opcional)</label>
+              <input type="text" id="cargaOtDisciplinaCustom" placeholder="Ej. Eléctrica / Conduit">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:6px;">
+            <label>Material / Tarima (opcional)</label>
+            <input type="text" id="cargaOtMaterial" placeholder="Ej. 3 tarimas con charola y cable">
+          </div>
+
+          <button type="button" class="btn btn-capri" style="width:100%;" onclick="agregarOtDesde('carga')">+ Agregar Orden de Trabajo</button>
+
+          <div class="ot-draft-list" id="cargaOtLista"></div>
+        </div>
 
         <div class="form-group">
           <label>Porcentaje de Material (0% a 100%)</label>
@@ -1102,8 +1357,8 @@
         </div>
 
         <div class="form-group">
-          <label>Comentario del Material Dentro</label>
-          <textarea id="cargaMaterial" rows="3" placeholder="Describe el material que tiene dentro..."></textarea>
+          <label>Comentario General del Material Dentro</label>
+          <textarea id="cargaMaterial" rows="2" placeholder="Describe observaciones generales del material..."></textarea>
         </div>
 
         <div class="modal-actions">
@@ -1218,6 +1473,16 @@
       "Arq. Nohelia García"
     ];
 
+    const DISCIPLINAS_BASE = [
+      "Estructura",
+      "Mecánica / Piping",
+      "Eléctrica",
+      "Instrumentación / Control",
+      "Civil / Arquitectura",
+      "Acabados / Carpintería",
+      "General"
+    ];
+
     const COLORES_PRINCIPALES = {
       "#EAB308": "Amarillo",
       "#DC2626": "Rojo",
@@ -1227,51 +1492,243 @@
       "#7F1D1D": "Tinto"
     };
 
-    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v12')) || [...PROYECTOS_BASE];
+    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v14')) || [...PROYECTOS_BASE];
     PROYECTOS_BASE.forEach(p => {
       if (!proyectos.includes(p)) proyectos.push(p);
     });
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v12')) || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v14')) || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => {
       if (!supervisores.includes(s)) supervisores.push(s);
     });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v12')) || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v14')) || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => {
       if (!lideres.includes(l)) lideres.push(l);
     });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v12')) || [
-      { clave: "CONT-101", capacidad: "40 pies", proyecto: "Antananarivo Housing", supervisor: "Tonny Macías", liderProyecto: "Arq. Rodolfo López", color: "#2563EB", patio: "Patio 1", zona: "Zona 1", llenado: 100, material: "Paneles y tornillería de vivienda" },
-      { clave: "CONT-102", capacidad: "20 pies", proyecto: "Toluca", supervisor: "Fernando Valdez", liderProyecto: "Ing. Omar Gastelum", color: "#16A34A", patio: "Patio 1", zona: "Zona 1", llenado: 0, material: "" },
-      { clave: "CONT-401", capacidad: "40 pies", proyecto: "Antananarivo Templo", supervisor: "Angel Rubio", liderProyecto: "Arq. Eduardo García", color: "#EAB308", patio: "Patio 2", zona: "Zona 1", llenado: 55, material: "Acero estructural y anclajes" },
-      { clave: "CONT-201", capacidad: "20 pies", proyecto: "Brazzaville", supervisor: "Tonny Macías", liderProyecto: "Arq. Homer Lima", color: "#DC2626", patio: "Patio 1", zona: "Zona 2", llenado: 80, material: "Tubería y conexiones hidráulicas" },
-      { clave: "CONT-301", capacidad: "40 pies", proyecto: "Cuernavaca Templo", supervisor: "Fernando Valdez", liderProyecto: "Arq. Nohelia García", color: "#64748B", patio: "Patio 1", zona: "Zona 3", llenado: 0, material: "" },
-      { clave: "CONT-501", capacidad: "20 pies", proyecto: "Cuernavaca Housing", supervisor: "Angel Rubio", liderProyecto: "Arq. Rodolfo López", color: "#7F1D1D", patio: "Patio 2", zona: "Zona 4", llenado: 100, material: "Cancelaría y accesorios completos" }
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v14')) || [...DISCIPLINAS_BASE];
+    DISCIPLINAS_BASE.forEach(d => {
+      if (!disciplinas.includes(d)) disciplinas.push(d);
+    });
+
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v14')) || [
+      {
+        clave: "CONT-101",
+        capacidad: "40 pies",
+        proyecto: "Antananarivo Housing",
+        supervisor: "Tonny Macías",
+        liderProyecto: "Arq. Rodolfo López",
+        color: "#2563EB",
+        patio: "Patio 1",
+        zona: "Zona 1",
+        llenado: 100,
+        material: "Tarimas acomodadas por frente de trabajo",
+        ordenesTrabajo: [
+          { ot: "OT-101", disciplina: "Estructura", pallets: 6, material: "Columnas, placas y tornillería" },
+          { ot: "OT-104", disciplina: "Eléctrica", pallets: 4, material: "Tubería conduit y registros" }
+        ]
+      },
+      {
+        clave: "CONT-102",
+        capacidad: "20 pies",
+        proyecto: "Toluca",
+        supervisor: "Fernando Valdez",
+        liderProyecto: "Ing. Omar Gastelum",
+        color: "#16A34A",
+        patio: "Patio 1",
+        zona: "Zona 1",
+        llenado: 0,
+        material: "",
+        ordenesTrabajo: []
+      },
+      {
+        clave: "CONT-401",
+        capacidad: "40 pies",
+        proyecto: "Antananarivo Templo",
+        supervisor: "Angel Rubio",
+        liderProyecto: "Arq. Eduardo García",
+        color: "#EAB308",
+        patio: "Patio 2",
+        zona: "Zona 1",
+        llenado: 55,
+        material: "Listo para completar siguiente tarima",
+        ordenesTrabajo: [
+          { ot: "OT-210", disciplina: "Mecánica / Piping", pallets: 5, material: "Válvulas, codos y soportes" }
+        ]
+      },
+      {
+        clave: "CONT-201",
+        capacidad: "20 pies",
+        proyecto: "Brazzaville",
+        supervisor: "Tonny Macías",
+        liderProyecto: "Arq. Homer Lima",
+        color: "#DC2626",
+        patio: "Patio 1",
+        zona: "Zona 2",
+        llenado: 80,
+        material: "Tubería y conexiones hidráulicas",
+        ordenesTrabajo: [
+          { ot: "OT-305", disciplina: "Mecánica / Piping", pallets: 4, material: "Tubería PVC y conexiones" },
+          { ot: "OT-309", disciplina: "Civil / Arquitectura", pallets: 2, material: "Selladores y anclas químicas" }
+        ]
+      },
+      {
+        clave: "CONT-301",
+        capacidad: "40 pies",
+        proyecto: "Cuernavaca Templo",
+        supervisor: "Fernando Valdez",
+        liderProyecto: "Arq. Nohelia García",
+        color: "#64748B",
+        patio: "Patio 1",
+        zona: "Zona 3",
+        llenado: 0,
+        material: "",
+        ordenesTrabajo: []
+      },
+      {
+        clave: "CONT-501",
+        capacidad: "20 pies",
+        proyecto: "Cuernavaca Housing",
+        supervisor: "Angel Rubio",
+        liderProyecto: "Arq. Rodolfo López",
+        color: "#7F1D1D",
+        patio: "Patio 2",
+        zona: "Zona 4",
+        llenado: 100,
+        material: "Cancelaría y accesorios completos",
+        ordenesTrabajo: [
+          { ot: "OT-512", disciplina: "Acabados / Carpintería", pallets: 5, material: "Marcos, puertas y herrajes" }
+        ]
+      }
     ];
 
     let patioFiltro = 'Todos';
     let zonaFiltro = 'Todas';
     let sugerenciaActual = '';
     let tabEquipoActual = 'supervisores';
+    let formOtsBorrador = [];
+    let cargaOtsBorrador = [];
 
     document.addEventListener('DOMContentLoaded', () => {
       sincronizarCatalogos();
-      localStorage.setItem('proyectos_contenedores_v12', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v12', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v12', JSON.stringify(lideres));
+      localStorage.setItem('proyectos_contenedores_v14', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v14', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v14', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v14', JSON.stringify(disciplinas));
       poblarSelectProyectos();
       poblarSelectPersonas();
+      poblarSelectDisciplinas();
       renderizarListado();
     });
 
     function sincronizarCatalogos() {
       contenedores.forEach(c => {
+        if (!Array.isArray(c.ordenesTrabajo)) c.ordenesTrabajo = [];
         if (c.proyecto && !proyectos.includes(c.proyecto)) proyectos.push(c.proyecto);
         if (c.supervisor && !supervisores.includes(c.supervisor)) supervisores.push(c.supervisor);
         if (c.liderProyecto && !lideres.includes(c.liderProyecto)) lideres.push(c.liderProyecto);
+        c.ordenesTrabajo.forEach(item => {
+          if (item.disciplina && !disciplinas.includes(item.disciplina)) {
+            disciplinas.push(item.disciplina);
+          }
+        });
       });
+    }
+
+    function poblarSelectDisciplinas() {
+      const ids = ['formOtDisciplinaSelect', 'cargaOtDisciplinaSelect'];
+      ids.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const actual = sel.value;
+        sel.innerHTML = disciplinas.map(d =>
+          `<option value="${d.replace(/"/g, '&quot;')}">${d}</option>`
+        ).join('');
+        if (actual && disciplinas.includes(actual)) sel.value = actual;
+      });
+    }
+
+    function calcularTotalPallets(ordenes) {
+      if (!Array.isArray(ordenes)) return 0;
+      return ordenes.reduce((acc, item) => acc + (Number(item.pallets) || 0), 0);
+    }
+
+    function agregarOtDesde(origen) {
+      const esForm = origen === 'form';
+      const codigoEl = document.getElementById(esForm ? 'formOtCodigo' : 'cargaOtCodigo');
+      const palletsEl = document.getElementById(esForm ? 'formOtPallets' : 'cargaOtPallets');
+      const discSelEl = document.getElementById(esForm ? 'formOtDisciplinaSelect' : 'cargaOtDisciplinaSelect');
+      const discCustomEl = document.getElementById(esForm ? 'formOtDisciplinaCustom' : 'cargaOtDisciplinaCustom');
+      const matEl = document.getElementById(esForm ? 'formOtMaterial' : 'cargaOtMaterial');
+
+      const ot = codigoEl.value.trim().toUpperCase();
+      const pallets = Math.max(1, parseInt(palletsEl.value, 10) || 1);
+      const disciplina = discCustomEl.value.trim() || discSelEl.value.trim() || 'General';
+      const material = matEl.value.trim();
+
+      if (!ot) {
+        alert('Escribe el número o clave de la Orden de Trabajo (OT).');
+        codigoEl.focus();
+        return;
+      }
+
+      if (!disciplinas.includes(disciplina)) {
+        disciplinas.push(disciplina);
+        localStorage.setItem('disciplinas_contenedores_v14', JSON.stringify(disciplinas));
+        poblarSelectDisciplinas();
+      }
+
+      const nuevaOt = { ot, disciplina, pallets, material };
+      if (esForm) {
+        formOtsBorrador.push(nuevaOt);
+      } else {
+        cargaOtsBorrador.push(nuevaOt);
+      }
+
+      codigoEl.value = '';
+      palletsEl.value = '';
+      discCustomEl.value = '';
+      matEl.value = '';
+      renderizarBorradorOts(origen);
+    }
+
+    function eliminarOtBorrador(origen, idx) {
+      if (origen === 'form') {
+        formOtsBorrador.splice(idx, 1);
+      } else {
+        cargaOtsBorrador.splice(idx, 1);
+      }
+      renderizarBorradorOts(origen);
+    }
+
+    function renderizarBorradorOts(origen) {
+      const esForm = origen === 'form';
+      const lista = esForm ? formOtsBorrador : cargaOtsBorrador;
+      const cont = document.getElementById(esForm ? 'formOtLista' : 'cargaOtLista');
+      const badge = document.getElementById(esForm ? 'formTotalPalletsBadge' : 'cargaTotalPalletsBadge');
+
+      const totalPallets = calcularTotalPallets(lista);
+      badge.innerText = `${lista.length} OT · ${totalPallets} tarima(s)`;
+
+      if (!lista.length) {
+        cont.innerHTML = `<div class="ot-empty-msg">Sin órdenes de trabajo agregadas todavía.</div>`;
+        return;
+      }
+
+      cont.innerHTML = lista.map((item, idx) => `
+        <div class="ot-draft-item">
+          <div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px;">
+              <span class="ot-code">${item.ot}</span>
+              <span class="ot-disciplina-pill">${item.disciplina}</span>
+              <span class="ot-pallets-badge">${item.pallets} tarima(s)</span>
+            </div>
+            ${item.material ? `<div class="ot-item-desc">${item.material}</div>` : ''}
+          </div>
+          <button type="button" class="btn-remove-ot" onclick="eliminarOtBorrador('${origen}', ${idx})" title="Quitar OT">✕</button>
+        </div>
+      `).join('');
     }
 
     function poblarSelectPersonas(supSel = '', lidSel = '') {
@@ -1462,15 +1919,17 @@
 
     function guardarDatos() {
       sincronizarCatalogos();
-      localStorage.setItem('contenedores_v12', JSON.stringify(contenedores));
-      localStorage.setItem('proyectos_contenedores_v12', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v12', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v12', JSON.stringify(lideres));
+      localStorage.setItem('contenedores_v14', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v14', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v14', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v14', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v14', JSON.stringify(disciplinas));
       poblarSelectProyectos();
       poblarSelectPersonas(
         document.getElementById('supervisor')?.value || '',
         document.getElementById('liderProyecto')?.value || ''
       );
+      poblarSelectDisciplinas();
       renderizarListado();
     }
 
@@ -1482,6 +1941,7 @@
     function obtenerEstatusContenedor(c) {
       const pct = Number(c.llenado) || 0;
       const tieneMaterial = Boolean(c.material && c.material.trim() !== '');
+      const tieneOts = Array.isArray(c.ordenesTrabajo) && c.ordenesTrabajo.length > 0;
 
       if (pct >= 100) {
         return {
@@ -1494,7 +1954,7 @@
         };
       }
 
-      if (pct === 0 && !tieneMaterial) {
+      if (pct === 0 && !tieneMaterial && !tieneOts) {
         return {
           tipo: 'vacio',
           texto: 'Vacío',
@@ -1633,6 +2093,13 @@
         const estiloColor = obtenerEstiloColorDesvanecido(c.color);
         const cumplePatio = (patioFiltro === 'Todos' || c.patio === patioFiltro);
         const cumpleZona = (zonaFiltro === 'Todas' || c.zona === zonaFiltro);
+        const ots = Array.isArray(c.ordenesTrabajo) ? c.ordenesTrabajo : [];
+        const cumpleOts = ots.some(item =>
+          (item.ot && item.ot.toLowerCase().includes(busqueda)) ||
+          (item.disciplina && item.disciplina.toLowerCase().includes(busqueda)) ||
+          (item.material && item.material.toLowerCase().includes(busqueda))
+        );
+
         const cumpleSearch =
           !busqueda ||
           c.clave.toLowerCase().includes(busqueda) ||
@@ -1644,7 +2111,8 @@
           estiloColor.nombre.toLowerCase().includes(busqueda) ||
           estiloColor.hex.toLowerCase().includes(busqueda) ||
           (c.capacidad && c.capacidad.toLowerCase().includes(busqueda)) ||
-          (c.material && c.material.toLowerCase().includes(busqueda));
+          (c.material && c.material.toLowerCase().includes(busqueda)) ||
+          cumpleOts;
         return cumplePatio && cumpleZona && cumpleSearch;
       });
 
@@ -1667,11 +2135,28 @@
           const colorStyle = obtenerEstiloColorDesvanecido(c.color);
           const estatus = obtenerEstatusContenedor(c);
           const tieneMaterial = Boolean(c.material && c.material.trim() !== '');
+          const ots = Array.isArray(c.ordenesTrabajo) ? c.ordenesTrabajo : [];
+          const totalPallets = calcularTotalPallets(ots);
 
           const indicadorDerecha = `
             <button type="button" class="btn-status-pulse ${estatus.pulseClass}" title="Estado: ${estatus.texto} — clic para actualizar llenado" onclick="abrirModalCarga(${idx})">${estatus.simbolo}</button>
             <span class="badge-status ${estatus.badgeClass}">${estatus.texto}</span>
           `;
+
+          const otsHtml = ots.length
+            ? `<div class="ot-list">${ots.map(item => `
+                <div class="ot-item-card">
+                  <div class="ot-item-top">
+                    <span class="ot-code">📌 ${item.ot}</span>
+                    <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+                      <span class="ot-disciplina-pill">${item.disciplina || 'General'}</span>
+                      <span class="ot-pallets-badge">${Number(item.pallets) || 1} tarima(s)</span>
+                    </div>
+                  </div>
+                  ${item.material ? `<div class="ot-item-desc">${item.material}</div>` : ''}
+                </div>
+              `).join('')}</div>`
+            : `<div class="ot-empty-msg">Sin órdenes de trabajo registradas en este contenedor.</div>`;
 
           return `
             <div class="cont-card">
@@ -1684,6 +2169,7 @@
                 <span class="tag-patio">${c.patio}</span>
                 <span class="tag-zona">${c.zona}</span>
                 <span class="tag-capacidad">📏 ${cap}</span>
+                ${totalPallets > 0 ? `<span class="tag-pallets">🪵 ${totalPallets} tarima(s)</span>` : ''}
               </div>
 
               <div class="project-info-box" style="background: ${colorStyle.bgFaded}; border: 1px solid ${colorStyle.borderFaded}; color: ${colorStyle.textColor};">
@@ -1710,9 +2196,19 @@
                 </div>
               </div>
 
+              <div class="ot-section-box">
+                <div class="ot-section-header">
+                  <span>📋 Órdenes de Trabajo del Proyecto</span>
+                  <span class="ot-total-pallets">${ots.length} OT · ${totalPallets} tarima(s)</span>
+                </div>
+                ${otsHtml}
+              </div>
+
               <div class="material-box">
-                <div class="material-comment ${!tieneMaterial ? 'sin-material' : ''}">
-                  ${tieneMaterial ? `🧱 <strong>Material:</strong> ${c.material}` : '🟢 Sin material dentro (vacío)'}
+                <div class="material-comment ${(!tieneMaterial && totalPallets === 0) ? 'sin-material' : ''}">
+                  ${tieneMaterial
+                    ? `🧱 <strong>Nota:</strong> ${c.material}`
+                    : (totalPallets > 0 ? `📦 Material organizado en ${totalPallets} tarima(s)` : '🟢 Sin material dentro (vacío)')}
                 </div>
                 <div class="fill-header">
                   <span>Porcentaje de material</span>
@@ -1755,6 +2251,7 @@
     function abrirModalNuevo() {
       poblarSelectProyectos();
       poblarSelectPersonas('', '');
+      poblarSelectDisciplinas();
       document.getElementById('modalTitle').innerText = 'Nuevo Contenedor';
       document.getElementById('editIndex').value = '-1';
       document.getElementById('contenedorForm').reset();
@@ -1763,6 +2260,8 @@
       document.getElementById('liderProyecto').value = '';
       document.getElementById('colorContenedor').value = '#2563EB';
       actualizarEtiquetaColor('Azul');
+      formOtsBorrador = [];
+      renderizarBorradorOts('form');
       document.getElementById('llenado').value = 0;
       actualizarBadgeLlenado('llenado', 'llenadoBadge');
       poblarSelectProyectos();
@@ -1773,6 +2272,7 @@
       const c = contenedores[index];
       poblarSelectProyectos(c.proyecto);
       poblarSelectPersonas(c.supervisor || '', c.liderProyecto || '');
+      poblarSelectDisciplinas();
       document.getElementById('modalTitle').innerText = 'Editar Contenedor';
       document.getElementById('editIndex').value = index;
       document.getElementById('clave').value = c.clave;
@@ -1784,6 +2284,8 @@
       actualizarEtiquetaColor();
       document.getElementById('patio').value = c.patio;
       document.getElementById('zona').value = c.zona;
+      formOtsBorrador = Array.isArray(c.ordenesTrabajo) ? c.ordenesTrabajo.map(o => ({ ...o })) : [];
+      renderizarBorradorOts('form');
       document.getElementById('llenado').value = Number(c.llenado) || 0;
       actualizarBadgeLlenado('llenado', 'llenadoBadge');
       document.getElementById('material').value = c.material || '';
@@ -1816,6 +2318,7 @@
         color: normalizarHex(document.getElementById('colorContenedor').value),
         patio: document.getElementById('patio').value,
         zona: document.getElementById('zona').value,
+        ordenesTrabajo: formOtsBorrador.map(o => ({ ...o })),
         llenado: Number(document.getElementById('llenado').value) || 0,
         material: document.getElementById('material').value.trim()
       };
@@ -1832,8 +2335,15 @@
 
     function abrirModalCarga(index) {
       const c = contenedores[index];
+      poblarSelectDisciplinas();
       document.getElementById('cargaIndex').value = index;
       document.getElementById('cargaClaveTag').innerText = `(${c.clave})`;
+      document.getElementById('cargaOtCodigo').value = '';
+      document.getElementById('cargaOtPallets').value = '';
+      document.getElementById('cargaOtDisciplinaCustom').value = '';
+      document.getElementById('cargaOtMaterial').value = '';
+      cargaOtsBorrador = Array.isArray(c.ordenesTrabajo) ? c.ordenesTrabajo.map(o => ({ ...o })) : [];
+      renderizarBorradorOts('carga');
       document.getElementById('cargaLlenado').value = Number(c.llenado) || 0;
       actualizarBadgeLlenado('cargaLlenado', 'cargaLlenadoBadge');
       document.getElementById('cargaMaterial').value = c.material || '';
@@ -1843,6 +2353,7 @@
     function guardarCargaRapida(e) {
       e.preventDefault();
       const index = parseInt(document.getElementById('cargaIndex').value, 10);
+      contenedores[index].ordenesTrabajo = cargaOtsBorrador.map(o => ({ ...o }));
       contenedores[index].llenado = Number(document.getElementById('cargaLlenado').value) || 0;
       contenedores[index].material = document.getElementById('cargaMaterial').value.trim();
       guardarDatos();
