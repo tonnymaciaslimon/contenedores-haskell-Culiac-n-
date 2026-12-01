@@ -732,7 +732,7 @@
       flex-shrink: 0;
     }
 
-    /* CROQUIS VERTICAL (PUNTO 0.00 ARRIBA -> PUERTA ABAJO; IMPARES DERECHA / PARES IZQUIERDA) */
+    /* CROQUIS VERTICAL A ESCALA REAL DE MEDIDAS */
     .croquis-summary-strip {
       display: flex;
       justify-content: space-between;
@@ -759,7 +759,7 @@
     .vtop-header-bar {
       background: #0f1c2e;
       color: #00e5ff;
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 800;
       text-align: center;
       padding: 5px 8px;
@@ -772,7 +772,7 @@
       grid-template-columns: 1fr 1fr;
       gap: 6px;
       margin-bottom: 5px;
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       font-weight: 800;
       text-align: center;
     }
@@ -793,6 +793,15 @@
       padding: 3px 6px;
     }
 
+    .vtop-ruler-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: #64748b;
+      padding: 0 2px 3px 2px;
+    }
+
     .vtop-scroll {
       max-height: 360px;
       overflow-y: auto;
@@ -802,13 +811,11 @@
     .vtop-container-frame {
       position: relative;
       width: 100%;
-      background: repeating-linear-gradient(
-        180deg,
-        #f8fafc 0px,
-        #f8fafc 26px,
-        #e2e8f0 26px,
-        #e2e8f0 27px
-      );
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(to right, rgba(15, 28, 46, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 28, 46, 0.08) 1px, transparent 1px);
+      background-size: 25% 28px;
       border: 2.5px solid #0f1c2e;
       border-radius: 6px;
       overflow: hidden;
@@ -819,21 +826,21 @@
       top: 0;
       bottom: 0;
       left: 50%;
-      border-left: 1.5px dashed rgba(15, 28, 46, 0.25);
+      border-left: 1.5px dashed rgba(15, 28, 46, 0.35);
       pointer-events: none;
     }
 
     .vtop-pallet-box {
       position: absolute;
-      border-radius: 6px;
-      padding: 4px 6px;
+      border-radius: 5px;
+      padding: 2px 4px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       overflow: hidden;
       border-width: 1.5px;
       border-style: solid;
-      box-shadow: 0 1px 3px rgba(15, 28, 46, 0.14);
+      box-shadow: 0 1px 3px rgba(15, 28, 46, 0.16);
       transition: transform 0.12s ease;
     }
 
@@ -844,29 +851,29 @@
     }
 
     .vtop-pallet-num {
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       font-weight: 800;
       color: #0f1c2e;
-      line-height: 1.15;
+      line-height: 1.05;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .vtop-pallet-dims {
-      font-size: 0.62rem;
+      font-size: 0.58rem;
       font-weight: 700;
       color: #0369a1;
-      line-height: 1.15;
+      line-height: 1.05;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .vtop-pallet-note {
-      font-size: 0.59rem;
+      font-size: 0.55rem;
       color: #334155;
-      line-height: 1.15;
+      line-height: 1.05;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1543,11 +1550,11 @@
     <section id="zonasContainer"></section>
   </main>
 
-  <!-- MODAL CROQUIS VERTICAL -->
+  <!-- MODAL CROQUIS VERTICAL A ESCALA -->
   <div class="modal" id="modalCroquis">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 id="croquisModalTitle">Croquis Vertical de Tarimas</h3>
+        <h3 id="croquisModalTitle">Croquis Vertical a Escala</h3>
         <span class="close-btn" onclick="cerrarModal('modalCroquis')">&times;</span>
       </div>
       <div id="croquisModalContenido"></div>
@@ -1675,21 +1682,21 @@
           </div>
         </div>
 
-        <!-- CROQUIS VERTICAL DESDE PUNTO 0 (IMPARES DERECHA / PARES IZQUIERDA) -->
+        <!-- CROQUIS VERTICAL A ESCALA REAL -->
         <div class="tarima-builder-box">
           <div class="tarima-builder-title">
-            <span>📐 Croquis Vertical (Punto 0 · Impares Der / Pares Izq)</span>
+            <span>📐 Croquis Vertical a Escala (Largo × Ancho Real)</span>
             <span id="formTarimasResumenBadge" style="font-size:0.69rem;color:#0369a1;">0 tarima(s) · 0%</span>
           </div>
 
           <div class="form-row" style="margin-bottom:6px;">
             <div class="form-group" style="margin-bottom:0;">
               <label>Largo tarima (m)</label>
-              <input type="number" id="formTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.20">
+              <input type="number" id="formTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.10">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Ancho tarima (m)</label>
-              <input type="number" id="formTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.00">
+              <input type="number" id="formTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.15">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Alto (m, opc.)</label>
@@ -1801,18 +1808,18 @@
 
         <div class="tarima-builder-box">
           <div class="tarima-builder-title">
-            <span>📐 Croquis Vertical (Punto 0 · Impares Der / Pares Izq)</span>
+            <span>📐 Croquis Vertical a Escala (Largo × Ancho Real)</span>
             <span id="cargaTarimasResumenBadge" style="font-size:0.69rem;color:#0369a1;">0 tarima(s) · 0%</span>
           </div>
 
           <div class="form-row" style="margin-bottom:6px;">
             <div class="form-group" style="margin-bottom:0;">
               <label>Largo tarima (m)</label>
-              <input type="number" id="cargaTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.20">
+              <input type="number" id="cargaTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.10">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Ancho tarima (m)</label>
-              <input type="number" id="cargaTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.00">
+              <input type="number" id="cargaTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.20">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Alto (m, opc.)</label>
@@ -2053,19 +2060,19 @@
       "40 pies": { largo: 12.03, ancho: 2.35 }
     };
 
-    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v25')) || [...PROYECTOS_BASE];
+    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v26')) || [...PROYECTOS_BASE];
     PROYECTOS_BASE.forEach(p => { if (!proyectos.includes(p)) proyectos.push(p); });
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v25')) || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v26')) || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => { if (!supervisores.includes(s)) supervisores.push(s); });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v25')) || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v26')) || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => { if (!lideres.includes(l)) lideres.push(l); });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v25')) || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v26')) || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => { if (!disciplinas.includes(d)) disciplinas.push(d); });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v25')) || [
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v26')) || [
       {
         clave: "CONT-101",
         capacidad: "40 pies",
@@ -2080,8 +2087,8 @@
         llenado: 100,
         material: "Tarimas acomodadas por frente de trabajo",
         tarimasCroquis: [
-          { numero: 1, lado: "derecha", largo: 1.20, ancho: 1.00, alto: 1.10, nota: "OT-101 · Columnas" },
-          { numero: 2, lado: "izquierda", largo: 1.20, ancho: 1.00, alto: 0.95, nota: "OT-104 · Conduit" }
+          { numero: 1, lado: "derecha", largo: 1.10, ancho: 1.15, alto: 1.10, nota: "OT-101 · Columnas" },
+          { numero: 2, lado: "izquierda", largo: 1.10, ancho: 1.20, alto: 0.95, nota: "OT-104 · Conduit" }
         ],
         ordenesTrabajo: [
           { ot: "OT-101", disciplina: "Estructura", pallets: 6, material: "Columnas, placas y tornillería", fotos: [] },
@@ -2192,10 +2199,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       sincronizarCatalogos();
-      localStorage.setItem('proyectos_contenedores_v25', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v25', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v25', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v25', JSON.stringify(disciplinas));
+      localStorage.setItem('proyectos_contenedores_v26', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v26', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v26', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v26', JSON.stringify(disciplinas));
       poblarSelectProyectos();
       poblarSelectPersonas();
       poblarSelectDisciplinas();
@@ -2275,19 +2282,22 @@
       const l = Number(t.largo) || 0;
       const a = Number(t.ancho) || 0;
       const h = Number(t.alto) || 0;
-      const base = `${l.toFixed(2)}m × ${a.toFixed(2)}m`;
-      return h > 0 ? `${base} × ${h.toFixed(2)}m` : base;
+      const base = `${l.toFixed(2)}m largo × ${a.toFixed(2)}m ancho`;
+      return h > 0 ? `${base} × ${h.toFixed(2)}m alto` : base;
     }
 
-    /* CROQUIS VERTICAL DESDE PUNTO 0 (ARRIBA = 0.00m FONDO -> ABAJO = PUERTA; IMPARES DERECHA / PARES IZQUIERDA) */
+    /* CROQUIS VERTICAL A ESCALA REAL:
+       - Largo de tarima (m) -> proporción vertical real respecto a largoContenedor (m) desde punto 0.00 m
+       - Ancho de tarima (m) -> proporción horizontal real respecto a anchoContenedor (m)
+       - Impares (#1, #3, #5...) alineados pegados a la pared DERECHA; Pares (#2, #4, #6...) alineados pegados a la pared IZQUIERDA */
     function renderizarCroquisHtml(lista, capacidadContenedor = '20 pies', largoCont = 0, anchoCont = 0) {
       const tarimas = Array.isArray(lista) ? lista : [];
       const res = calcularResumenTarimas(tarimas, largoCont, anchoCont);
       const lCont = res.largoContenedor > 0 ? res.largoContenedor : 5.90;
       const aCont = res.anchoContenedor > 0 ? res.anchoContenedor : 2.35;
 
-      const pxPorMetroLargo = 42;
-      const frameHeightPx = Math.max(190, Math.round(lCont * pxPorMetroLargo));
+      const pxPorMetroLargo = 40;
+      const frameHeightPx = Math.max(180, Math.round(lCont * pxPorMetroLargo));
 
       let cursorDerMetros = 0;
       let cursorIzqMetros = 0;
@@ -2295,16 +2305,16 @@
       const cajasHtml = tarimas.map((t, idx) => {
         const num = idx + 1;
         const esImpar = num % 2 === 1;
-        const lTar = Math.max(0.15, Number(t.largo) || 0.8);
-        const aTar = Math.max(0.15, Number(t.ancho) || 0.8);
+        const lTar = Math.max(0.05, Number(t.largo) || 0.5);
+        const aTar = Math.max(0.05, Math.min(aCont, Number(t.ancho) || 0.5));
 
-        const topPx = esImpar
-          ? Math.round((cursorDerMetros / lCont) * frameHeightPx)
-          : Math.round((cursorIzqMetros / lCont) * frameHeightPx);
+        const metroInicio = esImpar ? cursorDerMetros : cursorIzqMetros;
+        const topPx = Math.round((metroInicio / lCont) * frameHeightPx);
+        const heightPx = Math.max(16, Math.min(frameHeightPx - topPx, Math.round((lTar / lCont) * frameHeightPx)));
 
-        const heightPx = Math.max(30, Math.min(frameHeightPx - topPx, Math.round((lTar / lCont) * frameHeightPx)));
-        const widthPct = Math.min(48, Math.max(18, (aTar / aCont) * 48));
-        const leftPct = esImpar ? (50 + (49 - widthPct)) : 1;
+        /* Ancho proporcional real respecto al ancho total del contenedor */
+        const widthPct = Math.min(100, Math.max(4, (aTar / aCont) * 100));
+        const leftPct = esImpar ? (100 - widthPct) : 0;
 
         if (esImpar) {
           cursorDerMetros += lTar;
@@ -2314,15 +2324,18 @@
 
         const bgColor = esImpar ? 'rgba(224, 242, 254, 0.96)' : 'rgba(254, 243, 199, 0.96)';
         const borderColor = esImpar ? '#0284c7' : '#d97706';
+        const compacto = heightPx < 28;
 
         return `
-          <div class="vtop-pallet-box" style="top:${topPx}px;height:${heightPx}px;left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;background:${bgColor};border-color:${borderColor};" title="#${num} (${esImpar ? 'Derecha · Impar' : 'Izquierda · Par'}) · ${formatearMedidasTarima(t)}${t.nota ? ' · ' + t.nota : ''}">
-            <div class="vtop-pallet-num">#${num} · ${esImpar ? 'Der' : 'Izq'}</div>
-            <div class="vtop-pallet-dims">${lTar.toFixed(2)}×${aTar.toFixed(2)}m</div>
-            ${t.nota ? `<div class="vtop-pallet-note">${t.nota}</div>` : ''}
+          <div class="vtop-pallet-box" style="top:${topPx}px;height:${heightPx}px;left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;background:${bgColor};border-color:${borderColor};" title="#${num} (${esImpar ? 'Derecha · Impar' : 'Izquierda · Par'}) · ${formatearMedidasTarima(t)} · Desde ${metroInicio.toFixed(2)}m${t.nota ? ' · ' + t.nota : ''}">
+            <div class="vtop-pallet-num">#${num} (${esImpar ? 'Der' : 'Izq'})</div>
+            <div class="vtop-pallet-dims">${lTar.toFixed(2)}L × ${aTar.toFixed(2)}A m</div>
+            ${(!compact && t.nota) ? `<div class="vtop-pallet-note">${t.nota}</div>` : ''}
           </div>
         `;
       }).join('');
+
+      const mitadAncho = (aCont / 2).toFixed(2);
 
       return `
         <div class="croquis-summary-strip">
@@ -2331,15 +2344,20 @@
           <span>📊 Ocupación: ${res.porcentajeCalculado}%</span>
         </div>
         <div class="vtop-wrapper">
-          <div class="vtop-header-bar">⬆️ PUNTO 0.00 m (FONDO DEL CONTENEDOR) · ${capacidadContenedor} (${lCont.toFixed(2)}m × ${aCont.toFixed(2)}m)</div>
+          <div class="vtop-header-bar">⬆️ PUNTO 0.00 m (FONDO) · Escala real ${lCont.toFixed(2)}m largo × ${aCont.toFixed(2)}m ancho</div>
           <div class="vtop-sides-header">
-            <div class="vtop-side-left">⬅️ IZQUIERDA · PARES (#2, #4, #6...)</div>
-            <div class="vtop-side-right">DERECHA · IMPARES (#1, #3, #5...) ➡️</div>
+            <div class="vtop-side-left">⬅️ IZQUIERDA · PARES (#2, #4...)</div>
+            <div class="vtop-side-right">DERECHA · IMPARES (#1, #3...) ➡️</div>
+          </div>
+          <div class="vtop-ruler-top">
+            <span>0.00m</span>
+            <span>Centro ${mitadAncho}m</span>
+            <span>${aCont.toFixed(2)}m</span>
           </div>
           <div class="vtop-scroll">
             <div class="vtop-container-frame" style="height:${frameHeightPx}px;">
               <div class="vtop-center-divider"></div>
-              ${cajasHtml || `<div class="vtop-empty">A partir del punto 0.00 m se acomodarán las tarimas en orden: #1 a la derecha, #2 a la izquierda, etc.</div>`}
+              ${cajasHtml || `<div class="vtop-empty">A partir del punto 0.00 m se acomodarán las tarimas a escala real: #1 a la derecha, #2 a la izquierda, etc.</div>`}
             </div>
           </div>
           <div class="vtop-footer-bar">⬇️ PUERTA (${lCont.toFixed(2)} m)</div>
@@ -2356,7 +2374,7 @@
       const anchoCont = Number(c.anchoContenedor) > 0 ? Number(c.anchoContenedor) : refMed.ancho;
       const tarimas = Array.isArray(c.tarimasCroquis) ? c.tarimasCroquis : [];
 
-      document.getElementById('croquisModalTitle').innerText = `Croquis Vertical · ${c.clave} (${c.patio} · ${c.zona})`;
+      document.getElementById('croquisModalTitle').innerText = `Croquis Vertical a Escala · ${c.clave} (${c.patio} · ${c.zona})`;
       document.getElementById('croquisModalContenido').innerHTML = `
         <div style="font-size:0.78rem;color:#475569;margin-bottom:8px;">
           <strong>Proyecto:</strong> ${c.proyecto} · <strong>Contenedor:</strong> ${cap} (${largoCont.toFixed(2)}m largo × ${anchoCont.toFixed(2)}m ancho)
@@ -2640,7 +2658,7 @@
 
       if (!disciplinas.includes(disciplina)) {
         disciplinas.push(disciplina);
-        localStorage.setItem('disciplinas_contenedores_v25', JSON.stringify(disciplinas));
+        localStorage.setItem('disciplinas_contenedores_v26', JSON.stringify(disciplinas));
         poblarSelectDisciplinas();
       }
 
@@ -2994,11 +3012,11 @@
     function guardarDatos() {
       sincronizarCatalogos();
       try {
-        localStorage.setItem('contenedores_v25', JSON.stringify(contenedores));
-        localStorage.setItem('proyectos_contenedores_v25', JSON.stringify(proyectos));
-        localStorage.setItem('supervisores_contenedores_v25', JSON.stringify(supervisores));
-        localStorage.setItem('lideres_contenedores_v25', JSON.stringify(lideres));
-        localStorage.setItem('disciplinas_contenedores_v25', JSON.stringify(disciplinas));
+        localStorage.setItem('contenedores_v26', JSON.stringify(contenedores));
+        localStorage.setItem('proyectos_contenedores_v26', JSON.stringify(proyectos));
+        localStorage.setItem('supervisores_contenedores_v26', JSON.stringify(supervisores));
+        localStorage.setItem('lideres_contenedores_v26', JSON.stringify(lideres));
+        localStorage.setItem('disciplinas_contenedores_v26', JSON.stringify(disciplinas));
       } catch (err) {
         alert('El almacenamiento local del navegador está lleno por las fotos. Quita alguna foto antigua para liberar espacio.');
       }
@@ -3293,9 +3311,9 @@
                 </div>
               </div>
 
-              <button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquis(${idx})" title="Clic para abrir el croquis vertical de tarimas">
+              <button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquis(${idx})" title="Clic para abrir el croquis vertical a escala">
                 <div class="croquis-trigger-main">
-                  <span class="croquis-trigger-title">📐 Croquis vertical (Punto 0 · Impares Der / Pares Izq)</span>
+                  <span class="croquis-trigger-title">📐 Croquis vertical a escala (Impares Der / Pares Izq)</span>
                   <span class="croquis-trigger-sub">${resTarimas.total} tarima(s) · ${resTarimas.areaOcupada}/${resTarimas.areaContenedor} m² (${resTarimas.porcentajeCalculado}% calculado)</span>
                 </div>
                 <span class="croquis-trigger-action">Ver croquis →</span>
