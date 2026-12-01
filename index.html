@@ -2191,12 +2191,15 @@
 
   <script>
     const PROYECTOS_BASE = [
-      { nombre: "Antananarivo Housing", tipo: "Internacional" },
       { nombre: "Antananarivo Templo", tipo: "Internacional" },
-      { nombre: "Brazzaville", tipo: "Internacional" },
-      { nombre: "Toluca", tipo: "Nacional" },
+      { nombre: "Antananarivo Housing", tipo: "Internacional" },
+      { nombre: "Brazzaville Templo", tipo: "Internacional" },
+      { nombre: "Brazzaville Housing", tipo: "Internacional" },
       { nombre: "Cuernavaca Templo", tipo: "Nacional" },
-      { nombre: "Cuernavaca Housing", tipo: "Nacional" }
+      { nombre: "Cuernavaca Housing", tipo: "Nacional" },
+      { nombre: "Toluca", tipo: "Nacional" },
+      { nombre: "Chihuahua", tipo: "Nacional" },
+      { nombre: "Culiacán", tipo: "Nacional" }
     ];
 
     const LIMITES_PESO_TONELADAS = {
@@ -2242,6 +2245,59 @@
       "40 pies": { largo: 12.03, ancho: 2.35 }
     };
 
+    function construirContenedoresIniciales() {
+      const lista = [];
+      const zonas = ["Zona 1", "Zona 2", "Zona 3", "Zona 4", "Zona 5"];
+      const colores = ["#2563EB", "#EAB308", "#16A34A", "#DC2626", "#64748B", "#7F1D1D"];
+
+      // 4 contenedores iniciales en Patio 1
+      for (let i = 1; i <= 4; i++) {
+        const proy = PROYECTOS_BASE[(i - 1) % PROYECTOS_BASE.length];
+        lista.push({
+          clave: `CONT-P1-${String(i).padStart(3, '0')}`,
+          capacidad: i % 2 === 0 ? "40 pies" : "20 pies",
+          largoContenedor: i % 2 === 0 ? 12.03 : 5.90,
+          anchoContenedor: 2.35,
+          proyecto: proy.nombre,
+          supervisor: SUPERVISORES_BASE[(i - 1) % SUPERVISORES_BASE.length],
+          liderProyecto: LIDERES_BASE[(i - 1) % LIDERES_BASE.length],
+          color: colores[(i - 1) % colores.length],
+          patio: "Patio 1",
+          zona: zonas[(i - 1) % zonas.length],
+          llenado: 0,
+          pesoExtraTon: 0,
+          material: "",
+          tarimasCroquis: [],
+          ordenesTrabajo: []
+        });
+      }
+
+      // 94 contenedores iniciales en Patio 2 (Total = 98)
+      for (let i = 1; i <= 94; i++) {
+        const proy = PROYECTOS_BASE[(i - 1) % PROYECTOS_BASE.length];
+        const es40 = i % 3 === 0;
+        lista.push({
+          clave: `CONT-P2-${String(i).padStart(3, '0')}`,
+          capacidad: es40 ? "40 pies" : "20 pies",
+          largoContenedor: es40 ? 12.03 : 5.90,
+          anchoContenedor: 2.35,
+          proyecto: proy.nombre,
+          supervisor: SUPERVISORES_BASE[(i - 1) % SUPERVISORES_BASE.length],
+          liderProyecto: LIDERES_BASE[(i - 1) % LIDERES_BASE.length],
+          color: colores[(i - 1) % colores.length],
+          patio: "Patio 2",
+          zona: zonas[(i - 1) % zonas.length],
+          llenado: 0,
+          pesoExtraTon: 0,
+          material: "",
+          tarimasCroquis: [],
+          ordenesTrabajo: []
+        });
+      }
+
+      return lista;
+    }
+
     function normalizarCatalogoProyectos(raw) {
       const lista = Array.isArray(raw) ? raw : [];
       const mapa = new Map();
@@ -2269,43 +2325,19 @@
     }
 
     let proyectos = normalizarCatalogoProyectos(
-      JSON.parse(localStorage.getItem('proyectos_contenedores_v29') || localStorage.getItem('proyectos_contenedores_v28') || localStorage.getItem('proyectos_contenedores_v27') || 'null')
+      JSON.parse(localStorage.getItem('proyectos_contenedores_v30') || 'null')
     );
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v29') || localStorage.getItem('supervisores_contenedores_v28') || localStorage.getItem('supervisores_contenedores_v27') || 'null') || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v30') || 'null') || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => { if (!supervisores.includes(s)) supervisores.push(s); });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v29') || localStorage.getItem('lideres_contenedores_v28') || localStorage.getItem('lideres_contenedores_v27') || 'null') || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v30') || 'null') || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => { if (!lideres.includes(l)) lideres.push(l); });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v29') || localStorage.getItem('disciplinas_contenedores_v28') || localStorage.getItem('disciplinas_contenedores_v27') || 'null') || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v30') || 'null') || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => { if (!disciplinas.includes(d)) disciplinas.push(d); });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v29') || localStorage.getItem('contenedores_v28') || localStorage.getItem('contenedores_v27') || 'null') || [
-      {
-        clave: "CONT-101",
-        capacidad: "40 pies",
-        largoContenedor: 12.03,
-        anchoContenedor: 2.35,
-        proyecto: "Antananarivo Housing",
-        supervisor: "Tonny Macías",
-        liderProyecto: "Arq. Rodolfo López",
-        color: "#2563EB",
-        patio: "Patio 1",
-        zona: "Zona 1",
-        llenado: 100,
-        pesoExtraTon: 0,
-        material: "Tarimas acomodadas por frente de trabajo",
-        tarimasCroquis: [
-          { numero: 1, lado: "derecha", largo: 1.10, ancho: 1.15, alto: 1.10, pesoTon: 8.50, nota: "OT-101 · Columnas" },
-          { numero: 2, lado: "izquierda", largo: 1.10, ancho: 1.20, alto: 0.95, pesoTon: 8.20, nota: "OT-104 · Conduit" }
-        ],
-        ordenesTrabajo: [
-          { ot: "OT-101", disciplina: "Estructura", pallets: 6, material: "Columnas, placas y tornillería", fotos: [] },
-          { ot: "OT-104", disciplina: "Eléctrica", pallets: 4, material: "Tubería conduit y registros", fotos: [] }
-        ]
-      }
-    ];
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v30') || 'null') || construirContenedoresIniciales();
 
     let patioFiltro = 'Todos';
     let zonaFiltro = 'Todas';
@@ -2345,11 +2377,11 @@
     }
 
     function persistirLocalStorage() {
-      localStorage.setItem('contenedores_v29', JSON.stringify(contenedores));
-      localStorage.setItem('proyectos_contenedores_v29', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v29', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v29', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v29', JSON.stringify(disciplinas));
+      localStorage.setItem('contenedores_v30', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v30', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v30', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v30', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v30', JSON.stringify(disciplinas));
     }
 
     function sincronizarCatalogos() {
