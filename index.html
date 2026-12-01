@@ -695,8 +695,16 @@
       border: 1px solid #cbd5e1;
       border-left: 3px solid var(--azul-capri);
       border-radius: 8px;
-      padding: 6px 8px;
+      padding: 7px 9px;
       font-size: 0.74rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .ot-item-card:hover {
+      border-color: var(--azul-capri);
+      box-shadow: 0 2px 6px rgba(0, 180, 216, 0.15);
+      transform: translateY(-1px);
     }
 
     .ot-item-top {
@@ -731,10 +739,26 @@
       border-radius: 999px;
     }
 
+    .ot-photos-badge {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
     .ot-item-desc {
       color: #475569;
       font-size: 0.71rem;
       line-height: 1.3;
+    }
+
+    .ot-item-hint {
+      color: #0284c7;
+      font-size: 0.66rem;
+      font-weight: 700;
+      margin-top: 3px;
     }
 
     .ot-empty-msg {
@@ -760,6 +784,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+
+    .photo-count-hint {
+      font-size: 0.69rem;
+      color: #0369a1;
+      font-weight: 700;
+      margin-top: 4px;
     }
 
     .ot-draft-list {
@@ -791,6 +822,101 @@
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    /* MODAL DETALLE DE ORDEN DE TRABAJO */
+    .ot-detail-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .ot-detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+    }
+
+    .ot-detail-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .ot-detail-label {
+      display: block;
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .ot-detail-val {
+      font-weight: 700;
+      color: var(--azul-metalico);
+    }
+
+    .ot-detail-photos-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0.8rem;
+    }
+
+    .ot-detail-photos-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ot-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .ot-gallery-thumb-wrap {
+      position: relative;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+
+    .ot-gallery-photo {
+      width: 100%;
+      height: 88px;
+      object-fit: cover;
+      cursor: pointer;
+      display: block;
+    }
+
+    .ot-photo-del-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(220, 38, 38, 0.9);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* MATERIAL Y PORCENTAJE DE LLENADO */
@@ -908,6 +1034,11 @@
       padding: 1rem;
     }
 
+    #modalFotoZoom {
+      z-index: 1200;
+      background: rgba(5, 10, 18, 0.88);
+    }
+
     .modal.active {
       display: flex;
     }
@@ -915,7 +1046,7 @@
     .modal-content {
       background: white;
       width: 100%;
-      max-width: 475px;
+      max-width: 485px;
       border-radius: 16px;
       padding: 1.2rem;
       max-height: 90vh;
@@ -964,6 +1095,12 @@
       border-radius: 8px;
       font-size: 0.85rem;
       color: var(--text-dark);
+    }
+
+    .form-group input[type="file"] {
+      padding: 6px;
+      background: #ffffff;
+      font-size: 0.76rem;
     }
 
     .form-row {
@@ -1128,7 +1265,7 @@
         <input type="text" id="searchInput" placeholder="Buscar por contenedor, OT, disciplina, proyecto, supervisor o color..." oninput="manejarBusqueda()">
       </div>
 
-      <!-- OPCIÓN SUGERIDA CUANDO TERMINA CON ESPACIO -->
+      <!-- OPCIÓN SUGERIDA CUANDO SE ESCRIBE UN ESPACIO AL FINAL -->
       <div class="search-suggestion-bar" id="searchSuggestionBar">
         <span>Opción escrita:</span>
         <button type="button" class="suggestion-chip" id="suggestionChipBtn" onclick="aplicarSugerenciaBusqueda()"></button>
@@ -1240,17 +1377,17 @@
           </div>
         </div>
 
-        <!-- ÓRDENES DE TRABAJO Y PALLETS / TARIMAS -->
+        <!-- ÓRDENES DE TRABAJO, PALLETS / TARIMAS Y FOTOS -->
         <div class="ot-builder-box">
           <div class="ot-builder-title">
             <span>📋 Órdenes de Trabajo (Pallets / Tarimas)</span>
-            <span id="formTotalPalletsBadge" style="font-size:0.7rem;color:#0369a1;">0 tarimas</span>
+            <span id="formTotalPalletsBadge" style="font-size:0.7rem;color:#0369a1;">0 OT · 0 tarima(s)</span>
           </div>
 
           <div class="form-row" style="margin-bottom:6px;">
             <div class="form-group" style="margin-bottom:0;flex:1.2;">
               <label>Orden de Trabajo (OT)</label>
-              <input type="text" id="formOtCodigo" placeholder="Ej. OT-204" style="text-transform:uppercase;">
+              <input type="text" id="formOtCodigo" placeholder="Ej. OT-204" style="text-transform: uppercase;">
             </div>
             <div class="form-group" style="margin-bottom:0;flex:0.8;">
               <label>Pallets / Tarimas</label>
@@ -1272,6 +1409,12 @@
           <div class="form-group" style="margin-bottom:6px;">
             <label>Material / Tarima (opcional)</label>
             <input type="text" id="formOtMaterial" placeholder="Ej. 4 tarimas con anclajes y placas base">
+          </div>
+
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>📷 Fotos / Hojas de la OT (puedes seleccionar varias)</label>
+            <input type="file" id="formOtFotosInput" accept="image/*" multiple onchange="manejarSeleccionFotos('form', this)">
+            <div class="photo-count-hint" id="formOtFotosHint">Sin fotos seleccionadas</div>
           </div>
 
           <button type="button" class="btn btn-capri" style="width:100%;" onclick="agregarOtDesde('form')">+ Agregar Orden de Trabajo</button>
@@ -1313,13 +1456,13 @@
         <div class="ot-builder-box">
           <div class="ot-builder-title">
             <span>📋 Órdenes de Trabajo en Contenedor</span>
-            <span id="cargaTotalPalletsBadge" style="font-size:0.7rem;color:#0369a1;">0 tarimas</span>
+            <span id="cargaTotalPalletsBadge" style="font-size:0.7rem;color:#0369a1;">0 OT · 0 tarima(s)</span>
           </div>
 
           <div class="form-row" style="margin-bottom:6px;">
             <div class="form-group" style="margin-bottom:0;flex:1.2;">
               <label>Orden de Trabajo (OT)</label>
-              <input type="text" id="cargaOtCodigo" placeholder="Ej. OT-205" style="text-transform:uppercase;">
+              <input type="text" id="cargaOtCodigo" placeholder="Ej. OT-205" style="text-transform: uppercase;">
             </div>
             <div class="form-group" style="margin-bottom:0;flex:0.8;">
               <label>Pallets / Tarimas</label>
@@ -1341,6 +1484,12 @@
           <div class="form-group" style="margin-bottom:6px;">
             <label>Material / Tarima (opcional)</label>
             <input type="text" id="cargaOtMaterial" placeholder="Ej. 3 tarimas con charola y cable">
+          </div>
+
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>📷 Fotos / Hojas de la OT (puedes seleccionar varias)</label>
+            <input type="file" id="cargaOtFotosInput" accept="image/*" multiple onchange="manejarSeleccionFotos('carga', this)">
+            <div class="photo-count-hint" id="cargaOtFotosHint">Sin fotos seleccionadas</div>
           </div>
 
           <button type="button" class="btn btn-capri" style="width:100%;" onclick="agregarOtDesde('carga')">+ Agregar Orden de Trabajo</button>
@@ -1366,6 +1515,31 @@
           <button type="submit" class="btn btn-capri">Actualizar</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETALLE DE ORDEN DE TRABAJO -->
+  <div class="modal" id="modalDetalleOt">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="detalleOtTitulo">Detalle de Orden de Trabajo</h3>
+        <span class="close-btn" onclick="cerrarModal('modalDetalleOt')">&times;</span>
+      </div>
+      <div id="detalleOtContenido"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-capri" onclick="cerrarModal('modalDetalleOt')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ZOOM DE FOTO -->
+  <div class="modal" id="modalFotoZoom" onclick="cerrarModal('modalFotoZoom')">
+    <div class="modal-content" style="background:#0f1c2e;color:#ffffff;max-width:540px;" onclick="event.stopPropagation()">
+      <div class="modal-header" style="border-bottom-color:rgba(255,255,255,0.12);margin-bottom:0.75rem;">
+        <h3 id="zoomFotoTitulo" style="color:#ffffff;">Evidencia de OT</h3>
+        <span class="close-btn" style="color:#ffffff;" onclick="cerrarModal('modalFotoZoom')">&times;</span>
+      </div>
+      <img id="zoomFotoImg" src="" alt="Foto de orden de trabajo" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:#05080f;">
     </div>
   </div>
 
@@ -1492,27 +1666,27 @@
       "#7F1D1D": "Tinto"
     };
 
-    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v14')) || [...PROYECTOS_BASE];
+    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v16')) || [...PROYECTOS_BASE];
     PROYECTOS_BASE.forEach(p => {
       if (!proyectos.includes(p)) proyectos.push(p);
     });
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v14')) || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v16')) || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => {
       if (!supervisores.includes(s)) supervisores.push(s);
     });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v14')) || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v16')) || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => {
       if (!lideres.includes(l)) lideres.push(l);
     });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v14')) || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v16')) || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => {
       if (!disciplinas.includes(d)) disciplinas.push(d);
     });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v14')) || [
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v16')) || [
       {
         clave: "CONT-101",
         capacidad: "40 pies",
@@ -1525,8 +1699,8 @@
         llenado: 100,
         material: "Tarimas acomodadas por frente de trabajo",
         ordenesTrabajo: [
-          { ot: "OT-101", disciplina: "Estructura", pallets: 6, material: "Columnas, placas y tornillería" },
-          { ot: "OT-104", disciplina: "Eléctrica", pallets: 4, material: "Tubería conduit y registros" }
+          { ot: "OT-101", disciplina: "Estructura", pallets: 6, material: "Columnas, placas y tornillería", fotos: [] },
+          { ot: "OT-104", disciplina: "Eléctrica", pallets: 4, material: "Tubería conduit y registros", fotos: [] }
         ]
       },
       {
@@ -1554,7 +1728,7 @@
         llenado: 55,
         material: "Listo para completar siguiente tarima",
         ordenesTrabajo: [
-          { ot: "OT-210", disciplina: "Mecánica / Piping", pallets: 5, material: "Válvulas, codos y soportes" }
+          { ot: "OT-210", disciplina: "Mecánica / Piping", pallets: 5, material: "Válvulas, codos y soportes", fotos: [] }
         ]
       },
       {
@@ -1569,8 +1743,8 @@
         llenado: 80,
         material: "Tubería y conexiones hidráulicas",
         ordenesTrabajo: [
-          { ot: "OT-305", disciplina: "Mecánica / Piping", pallets: 4, material: "Tubería PVC y conexiones" },
-          { ot: "OT-309", disciplina: "Civil / Arquitectura", pallets: 2, material: "Selladores y anclas químicas" }
+          { ot: "OT-305", disciplina: "Mecánica / Piping", pallets: 4, material: "Tubería PVC y conexiones", fotos: [] },
+          { ot: "OT-309", disciplina: "Civil / Arquitectura", pallets: 2, material: "Selladores y anclas químicas", fotos: [] }
         ]
       },
       {
@@ -1598,7 +1772,7 @@
         llenado: 100,
         material: "Cancelaría y accesorios completos",
         ordenesTrabajo: [
-          { ot: "OT-512", disciplina: "Acabados / Carpintería", pallets: 5, material: "Marcos, puertas y herrajes" }
+          { ot: "OT-512", disciplina: "Acabados / Carpintería", pallets: 5, material: "Marcos, puertas y herrajes", fotos: [] }
         ]
       }
     ];
@@ -1609,13 +1783,15 @@
     let tabEquipoActual = 'supervisores';
     let formOtsBorrador = [];
     let cargaOtsBorrador = [];
+    let formOtFotosActuales = [];
+    let cargaOtFotosActuales = [];
 
     document.addEventListener('DOMContentLoaded', () => {
       sincronizarCatalogos();
-      localStorage.setItem('proyectos_contenedores_v14', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v14', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v14', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v14', JSON.stringify(disciplinas));
+      localStorage.setItem('proyectos_contenedores_v16', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v16', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v16', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v16', JSON.stringify(disciplinas));
       poblarSelectProyectos();
       poblarSelectPersonas();
       poblarSelectDisciplinas();
@@ -1629,11 +1805,86 @@
         if (c.supervisor && !supervisores.includes(c.supervisor)) supervisores.push(c.supervisor);
         if (c.liderProyecto && !lideres.includes(c.liderProyecto)) lideres.push(c.liderProyecto);
         c.ordenesTrabajo.forEach(item => {
+          if (!Array.isArray(item.fotos)) item.fotos = [];
           if (item.disciplina && !disciplinas.includes(item.disciplina)) {
             disciplinas.push(item.disciplina);
           }
         });
       });
+    }
+
+    function comprimirImagenDataUrl(file, maxSize = 760, quality = 0.62) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height && width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else if (height > width && height > maxSize) {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            } else if (width > maxSize) {
+              width = maxSize;
+              height = maxSize;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function procesarArchivosAImagenes(files) {
+      const lista = Array.from(files || []);
+      const resultado = [];
+      for (const file of lista) {
+        if (!file.type.startsWith('image/')) continue;
+        try {
+          const dataUrl = await comprimirImagenDataUrl(file);
+          resultado.push(dataUrl);
+        } catch (err) {
+          console.error('Error al procesar imagen:', err);
+        }
+      }
+      return resultado;
+    }
+
+    async function manejarSeleccionFotos(origen, inputEl) {
+      const nuevas = await procesarArchivosAImagenes(inputEl.files);
+      if (!nuevas.length) return;
+
+      if (origen === 'form') {
+        formOtFotosActuales.push(...nuevas);
+      } else {
+        cargaOtFotosActuales.push(...nuevas);
+      }
+
+      inputEl.value = '';
+      actualizarHintFotosOt(origen);
+    }
+
+    function actualizarHintFotosOt(origen) {
+      const esForm = origen === 'form';
+      const total = (esForm ? formOtFotosActuales : cargaOtFotosActuales).length;
+      const hint = document.getElementById(esForm ? 'formOtFotosHint' : 'cargaOtFotosHint');
+      if (!hint) return;
+      hint.innerText = total > 0
+        ? `${total} foto(s) lista(s) para adjuntar a esta OT`
+        : 'Sin fotos seleccionadas';
     }
 
     function poblarSelectDisciplinas() {
@@ -1666,6 +1917,7 @@
       const pallets = Math.max(1, parseInt(palletsEl.value, 10) || 1);
       const disciplina = discCustomEl.value.trim() || discSelEl.value.trim() || 'General';
       const material = matEl.value.trim();
+      const fotos = (esForm ? formOtFotosActuales : cargaOtFotosActuales).slice();
 
       if (!ot) {
         alert('Escribe el número o clave de la Orden de Trabajo (OT).');
@@ -1675,21 +1927,24 @@
 
       if (!disciplinas.includes(disciplina)) {
         disciplinas.push(disciplina);
-        localStorage.setItem('disciplinas_contenedores_v14', JSON.stringify(disciplinas));
+        localStorage.setItem('disciplinas_contenedores_v16', JSON.stringify(disciplinas));
         poblarSelectDisciplinas();
       }
 
-      const nuevaOt = { ot, disciplina, pallets, material };
+      const nuevaOt = { ot, disciplina, pallets, material, fotos };
       if (esForm) {
         formOtsBorrador.push(nuevaOt);
+        formOtFotosActuales = [];
       } else {
         cargaOtsBorrador.push(nuevaOt);
+        cargaOtFotosActuales = [];
       }
 
       codigoEl.value = '';
       palletsEl.value = '';
       discCustomEl.value = '';
       matEl.value = '';
+      actualizarHintFotosOt(origen);
       renderizarBorradorOts(origen);
     }
 
@@ -1716,19 +1971,119 @@
         return;
       }
 
-      cont.innerHTML = lista.map((item, idx) => `
-        <div class="ot-draft-item">
-          <div>
-            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px;">
-              <span class="ot-code">${item.ot}</span>
-              <span class="ot-disciplina-pill">${item.disciplina}</span>
-              <span class="ot-pallets-badge">${item.pallets} tarima(s)</span>
+      cont.innerHTML = lista.map((item, idx) => {
+        const numFotos = Array.isArray(item.fotos) ? item.fotos.length : 0;
+        return `
+          <div class="ot-draft-item">
+            <div>
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px;">
+                <span class="ot-code">${item.ot}</span>
+                <span class="ot-disciplina-pill">${item.disciplina}</span>
+                <span class="ot-pallets-badge">${item.pallets} tarima(s)</span>
+                ${numFotos > 0 ? `<span class="ot-photos-badge">📷 ${numFotos}</span>` : ''}
+              </div>
+              ${item.material ? `<div class="ot-item-desc">${item.material}</div>` : ''}
             </div>
-            ${item.material ? `<div class="ot-item-desc">${item.material}</div>` : ''}
+            <button type="button" class="btn-remove-ot" onclick="eliminarOtBorrador('${origen}', ${idx})" title="Quitar OT">✕</button>
           </div>
-          <button type="button" class="btn-remove-ot" onclick="eliminarOtBorrador('${origen}', ${idx})" title="Quitar OT">✕</button>
+        `;
+      }).join('');
+    }
+
+    function abrirDetalleOt(contIdx, otIdx) {
+      const c = contenedores[contIdx];
+      if (!c || !Array.isArray(c.ordenesTrabajo) || !c.ordenesTrabajo[otIdx]) return;
+      const item = c.ordenesTrabajo[otIdx];
+      if (!Array.isArray(item.fotos)) item.fotos = [];
+      const fotos = item.fotos;
+
+      document.getElementById('detalleOtTitulo').innerText = `${item.ot} · ${c.clave}`;
+
+      const galeriaHtml = fotos.length
+        ? `<div class="ot-gallery-grid">${fotos.map((src, i) => `
+            <div class="ot-gallery-thumb-wrap">
+              <img src="${src}" alt="Hoja ${i + 1} de ${item.ot}" class="ot-gallery-photo" onclick="abrirZoomFoto('${item.ot} — Hoja/Foto ${i + 1}', ${contIdx}, ${otIdx}, ${i})">
+              <button type="button" class="ot-photo-del-btn" onclick="eliminarFotoDeOtGuardada(${contIdx}, ${otIdx}, ${i})" title="Eliminar foto">✕</button>
+            </div>
+          `).join('')}</div>`
+        : `<div class="ot-empty-msg">Sin fotos adjuntas todavía. Usa el botón de arriba para agregar hojas o fotos de esta OT.</div>`;
+
+      document.getElementById('detalleOtContenido').innerHTML = `
+        <div class="ot-detail-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:1rem;color:#0f1c2e;">📌 Orden: ${item.ot}</strong>
+            <span class="ot-disciplina-pill">${item.disciplina || 'General'}</span>
+          </div>
+
+          <div class="ot-detail-grid">
+            <div class="ot-detail-box">
+              <span class="ot-detail-label">Contenedor Cargado</span>
+              <span class="ot-detail-val">📦 ${c.clave} (${c.capacidad || '20 pies'})</span>
+            </div>
+            <div class="ot-detail-box">
+              <span class="ot-detail-label">Ubicación Actual</span>
+              <span class="ot-detail-val">📍 ${c.patio} · ${c.zona}</span>
+            </div>
+            <div class="ot-detail-box">
+              <span class="ot-detail-label">Proyecto</span>
+              <span class="ot-detail-val">🏗️ ${c.proyecto}</span>
+            </div>
+            <div class="ot-detail-box">
+              <span class="ot-detail-label">Pallets / Tarimas</span>
+              <span class="ot-detail-val">🪵 ${Number(item.pallets) || 1} tarima(s)</span>
+            </div>
+          </div>
+
+          <div style="margin-top:8px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:7px 9px;font-size:0.78rem;">
+            <span class="ot-detail-label">Material / Carga en Tarima</span>
+            <span style="color:#1e293b;">${item.material ? item.material : 'Sin descripción de material registrada.'}</span>
+          </div>
         </div>
-      `).join('');
+
+        <div class="ot-detail-photos-box">
+          <div class="ot-detail-photos-header">
+            <span style="font-size:0.78rem;font-weight:800;color:#0f1c2e;">📷 Hojas / Fotos de la OT (${fotos.length})</span>
+            <label class="btn btn-capri" style="cursor:pointer;margin:0;padding:6px 11px;">
+              + Agregar fotos
+              <input type="file" accept="image/*" multiple style="display:none;" onchange="agregarFotosDesdeDetalle(${contIdx}, ${otIdx}, this)">
+            </label>
+          </div>
+          ${galeriaHtml}
+        </div>
+      `;
+
+      document.getElementById('modalDetalleOt').classList.add('active');
+    }
+
+    async function agregarFotosDesdeDetalle(contIdx, otIdx, inputEl) {
+      const item = contenedores[contIdx]?.ordenesTrabajo?.[otIdx];
+      if (!item) return;
+      const nuevas = await procesarArchivosAImagenes(inputEl.files);
+      inputEl.value = '';
+      if (!nuevas.length) return;
+
+      if (!Array.isArray(item.fotos)) item.fotos = [];
+      item.fotos.push(...nuevas);
+      guardarDatos();
+      abrirDetalleOt(contIdx, otIdx);
+    }
+
+    function eliminarFotoDeOtGuardada(contIdx, otIdx, fotoIdx) {
+      const item = contenedores[contIdx]?.ordenesTrabajo?.[otIdx];
+      if (!item || !Array.isArray(item.fotos)) return;
+      if (confirm('¿Quitar esta foto de la orden de trabajo?')) {
+        item.fotos.splice(fotoIdx, 1);
+        guardarDatos();
+        abrirDetalleOt(contIdx, otIdx);
+      }
+    }
+
+    function abrirZoomFoto(titulo, contIdx, otIdx, fotoIdx) {
+      const src = contenedores[contIdx]?.ordenesTrabajo?.[otIdx]?.fotos?.[fotoIdx];
+      if (!src) return;
+      document.getElementById('zoomFotoTitulo').innerText = titulo;
+      document.getElementById('zoomFotoImg').src = src;
+      document.getElementById('modalFotoZoom').classList.add('active');
     }
 
     function poblarSelectPersonas(supSel = '', lidSel = '') {
@@ -1919,11 +2274,15 @@
 
     function guardarDatos() {
       sincronizarCatalogos();
-      localStorage.setItem('contenedores_v14', JSON.stringify(contenedores));
-      localStorage.setItem('proyectos_contenedores_v14', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v14', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v14', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v14', JSON.stringify(disciplinas));
+      try {
+        localStorage.setItem('contenedores_v16', JSON.stringify(contenedores));
+        localStorage.setItem('proyectos_contenedores_v16', JSON.stringify(proyectos));
+        localStorage.setItem('supervisores_contenedores_v16', JSON.stringify(supervisores));
+        localStorage.setItem('lideres_contenedores_v16', JSON.stringify(lideres));
+        localStorage.setItem('disciplinas_contenedores_v16', JSON.stringify(disciplinas));
+      } catch (err) {
+        alert('El almacenamiento local del navegador está lleno por las fotos. Quita alguna foto antigua para liberar espacio.');
+      }
       poblarSelectProyectos();
       poblarSelectPersonas(
         document.getElementById('supervisor')?.value || '',
@@ -2144,18 +2503,23 @@
           `;
 
           const otsHtml = ots.length
-            ? `<div class="ot-list">${ots.map(item => `
-                <div class="ot-item-card">
-                  <div class="ot-item-top">
-                    <span class="ot-code">📌 ${item.ot}</span>
-                    <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-                      <span class="ot-disciplina-pill">${item.disciplina || 'General'}</span>
-                      <span class="ot-pallets-badge">${Number(item.pallets) || 1} tarima(s)</span>
+            ? `<div class="ot-list">${ots.map((item, oIdx) => {
+                const numFotos = Array.isArray(item.fotos) ? item.fotos.length : 0;
+                return `
+                  <div class="ot-item-card" onclick="abrirDetalleOt(${idx}, ${oIdx})" title="Ver detalle y fotos de ${item.ot}">
+                    <div class="ot-item-top">
+                      <span class="ot-code">📌 ${item.ot}</span>
+                      <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+                        <span class="ot-disciplina-pill">${item.disciplina || 'General'}</span>
+                        <span class="ot-pallets-badge">${Number(item.pallets) || 1} tarima(s)</span>
+                        ${numFotos > 0 ? `<span class="ot-photos-badge">📷 ${numFotos}</span>` : ''}
+                      </div>
                     </div>
+                    ${item.material ? `<div class="ot-item-desc">${item.material}</div>` : ''}
+                    <div class="ot-item-hint">Toca para ver detalle, contenedor y fotos →</div>
                   </div>
-                  ${item.material ? `<div class="ot-item-desc">${item.material}</div>` : ''}
-                </div>
-              `).join('')}</div>`
+                `;
+              }).join('')}</div>`
             : `<div class="ot-empty-msg">Sin órdenes de trabajo registradas en este contenedor.</div>`;
 
           return `
@@ -2261,6 +2625,8 @@
       document.getElementById('colorContenedor').value = '#2563EB';
       actualizarEtiquetaColor('Azul');
       formOtsBorrador = [];
+      formOtFotosActuales = [];
+      actualizarHintFotosOt('form');
       renderizarBorradorOts('form');
       document.getElementById('llenado').value = 0;
       actualizarBadgeLlenado('llenado', 'llenadoBadge');
@@ -2284,7 +2650,11 @@
       actualizarEtiquetaColor();
       document.getElementById('patio').value = c.patio;
       document.getElementById('zona').value = c.zona;
-      formOtsBorrador = Array.isArray(c.ordenesTrabajo) ? c.ordenesTrabajo.map(o => ({ ...o })) : [];
+      formOtsBorrador = Array.isArray(c.ordenesTrabajo)
+        ? c.ordenesTrabajo.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] }))
+        : [];
+      formOtFotosActuales = [];
+      actualizarHintFotosOt('form');
       renderizarBorradorOts('form');
       document.getElementById('llenado').value = Number(c.llenado) || 0;
       actualizarBadgeLlenado('llenado', 'llenadoBadge');
@@ -2318,7 +2688,7 @@
         color: normalizarHex(document.getElementById('colorContenedor').value),
         patio: document.getElementById('patio').value,
         zona: document.getElementById('zona').value,
-        ordenesTrabajo: formOtsBorrador.map(o => ({ ...o })),
+        ordenesTrabajo: formOtsBorrador.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] })),
         llenado: Number(document.getElementById('llenado').value) || 0,
         material: document.getElementById('material').value.trim()
       };
@@ -2342,7 +2712,11 @@
       document.getElementById('cargaOtPallets').value = '';
       document.getElementById('cargaOtDisciplinaCustom').value = '';
       document.getElementById('cargaOtMaterial').value = '';
-      cargaOtsBorrador = Array.isArray(c.ordenesTrabajo) ? c.ordenesTrabajo.map(o => ({ ...o })) : [];
+      cargaOtsBorrador = Array.isArray(c.ordenesTrabajo)
+        ? c.ordenesTrabajo.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] }))
+        : [];
+      cargaOtFotosActuales = [];
+      actualizarHintFotosOt('carga');
       renderizarBorradorOts('carga');
       document.getElementById('cargaLlenado').value = Number(c.llenado) || 0;
       actualizarBadgeLlenado('cargaLlenado', 'cargaLlenadoBadge');
@@ -2353,7 +2727,10 @@
     function guardarCargaRapida(e) {
       e.preventDefault();
       const index = parseInt(document.getElementById('cargaIndex').value, 10);
-      contenedores[index].ordenesTrabajo = cargaOtsBorrador.map(o => ({ ...o }));
+      contenedores[index].ordenesTrabajo = cargaOtsBorrador.map(o => ({
+        ...o,
+        fotos: Array.isArray(o.fotos) ? [...o.fotos] : []
+      }));
       contenedores[index].llenado = Number(document.getElementById('cargaLlenado').value) || 0;
       contenedores[index].material = document.getElementById('cargaMaterial').value.trim();
       guardarDatos();
