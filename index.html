@@ -874,135 +874,162 @@
       color: #334155;
     }
 
+    /* ESTILOS DEL PLANO TÉCNICO MEJORADO DE ACUERDO A LA IMAGEN DE REFERENCIA */
     .vtop-wrapper {
       background: #ffffff;
-      border: 2px solid #0f1c2e;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
-      padding: 8px;
+      padding: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
     }
 
     .vtop-header-bar {
       background: #0f1c2e;
       color: #00e5ff;
-      font-size: 0.65rem;
+      font-size: 0.68rem;
       font-weight: 800;
       text-align: center;
-      padding: 5px 8px;
+      padding: 6px;
       border-radius: 6px;
-      margin-bottom: 5px;
-    }
-
-    .vtop-sides-header {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 5px;
-      font-size: 0.64rem;
-      font-weight: 800;
-      text-align: center;
-    }
-
-    .vtop-side-left {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-      border-radius: 6px;
-      padding: 3px 6px;
-    }
-
-    .vtop-side-right {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #7dd3fc;
-      border-radius: 6px;
-      padding: 3px 6px;
-    }
-
-    .vtop-ruler-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.58rem;
-      font-weight: 700;
-      color: #64748b;
-      padding: 0 2px 3px 2px;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
     }
 
     .vtop-scroll {
-      max-height: 360px;
+      max-height: 480px;
       overflow-y: auto;
-      padding-right: 2px;
+      padding: 10px 18px 25px 18px;
+      background: #ffffff;
     }
 
-    .vtop-container-frame {
+    .cad-top-cota {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: monospace;
+      font-size: 0.62rem;
+      font-weight: bold;
+      color: #1e293b;
+      border-bottom: 1.5px solid #000;
+      padding-bottom: 2px;
+      margin-bottom: 6px;
       position: relative;
-      width: 100%;
-      background-color: #f8fafc;
-      background-image:
-        linear-gradient(to right, rgba(15, 28, 46, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15, 28, 46, 0.08) 1px, transparent 1px);
-      background-size: 25% 28px;
-      border: 2.5px solid #0f1c2e;
-      border-radius: 6px;
-      overflow: hidden;
     }
 
-    .vtop-center-divider {
+    .cad-top-cota::before, .cad-top-cota::after {
+      content: '';
       position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      border-left: 1.5px dashed rgba(15, 28, 46, 0.35);
+      bottom: -4px;
+      width: 1px;
+      height: 6px;
+      background: #000;
+    }
+    .cad-top-cota::before { left: 0; }
+    .cad-top-cota::after { right: 0; }
+
+    .cad-container-outer {
+      position: relative;
+      margin: 0 auto;
+      border-left: 5px solid #1e293b;
+      border-right: 5px solid #1e293b;
+      border-top: 5px solid #1e293b;
+      background-color: #fafafa;
+      background-image: repeating-linear-gradient(0deg, #f1f5f9, #f1f5f9 1px, transparent 1px, transparent 14px);
+    }
+
+    .cad-doors-draw {
+      position: absolute;
+      bottom: -18px;
+      left: -5px;
+      right: -5px;
+      height: 18px;
+      display: flex;
+      justify-content: space-between;
       pointer-events: none;
     }
 
-    .vtop-pallet-box {
+    .cad-door-panel-left {
+      width: 38%;
+      height: 100%;
+      border-left: 2px solid #000;
+      border-bottom: 2px dashed #000;
+      transform: skewY(25deg);
+      transform-origin: top left;
+    }
+
+    .cad-door-panel-right {
+      width: 38%;
+      height: 100%;
+      border-right: 2px solid #000;
+      border-bottom: 2px dashed #000;
+      transform: skewY(-25deg);
+      transform-origin: top right;
+    }
+
+    .cad-pallet-item {
       position: absolute;
-      border-radius: 5px;
-      padding: 2px 4px;
+      border: 1.5px solid #000;
+      background: #ffffff;
+      box-sizing: border-box;
       display: flex;
       flex-direction: column;
+      align-items: center;
       justify-content: center;
-      overflow: hidden;
-      border-width: 1.5px;
-      border-style: solid;
-      box-shadow: 0 1px 3px rgba(15, 28, 46, 0.16);
-      transition: transform 0.12s ease;
+      font-family: monospace;
+      padding: 1px;
+      transition: all 0.15s ease;
+      cursor: pointer;
     }
 
-    .vtop-pallet-box:hover {
-      z-index: 5;
-      transform: scale(1.015);
-      border-color: #0f1c2e;
+    .cad-pallet-item:hover {
+      background: #e0f2fe !important;
+      border-color: #0284c7 !important;
+      z-index: 10 !important;
     }
 
-    .vtop-pallet-num {
-      font-size: 0.65rem;
-      font-weight: 800;
-      color: #0f1c2e;
-      line-height: 1.05;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .cad-num-tag {
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: #000;
+      line-height: 1;
     }
 
-    .vtop-pallet-dims {
-      font-size: 0.58rem;
+    .cad-dim-tag {
+      font-size: 0.52rem;
       font-weight: 700;
-      color: #0369a1;
-      line-height: 1.05;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      color: #334155;
+      line-height: 1;
+      margin-top: 1px;
     }
 
-    .vtop-pallet-note {
-      font-size: 0.55rem;
-      color: #334155;
-      line-height: 1.05;
+    .cad-note-tag {
+      font-size: 0.5rem;
+      color: #0369a1;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-top: 1px;
+      max-width: 95%;
+    }
+
+    .cad-side-cota {
+      position: absolute;
+      left: -16px;
+      top: 0;
+      bottom: 0;
+      width: 12px;
+      border-left: 1px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cad-side-cota-txt {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: monospace;
+      font-size: 0.58rem;
+      font-weight: bold;
+      color: #000;
     }
 
     .vtop-footer-bar {
@@ -1013,7 +1040,7 @@
       text-align: center;
       padding: 5px 8px;
       border-radius: 6px;
-      margin-top: 5px;
+      margin-top: 22px;
     }
 
     .vtop-empty {
@@ -1426,7 +1453,7 @@
       background: rgba(255, 255, 255, 0.9);
       border: 1px solid rgba(15, 28, 46, 0.16);
       padding: 6px 9px;
-      border-radius: 9px;
+      border-radius: 999px;
       cursor: pointer;
       font-size: 0.78rem;
     }
@@ -1687,11 +1714,11 @@
     <section id="zonasContainer"></section>
   </main>
 
-  <!-- MODAL CROQUIS VERTICAL A ESCALA -->
+  <!-- MODAL CROQUIS VERTICAL A ESCALA REAL DE PLANO -->
   <div class="modal" id="modalCroquis">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 id="croquisModalTitle">Croquis Vertical a Escala</h3>
+        <h3 id="croquisModalTitle">Croquis Técnico a Escala</h3>
         <span class="close-btn" onclick="cerrarModal('modalCroquis')">&times;</span>
       </div>
       <div id="croquisModalContenido"></div>
@@ -1822,18 +1849,18 @@
 
         <div class="tarima-builder-box">
           <div class="tarima-builder-title">
-            <span id="formTarimaBuilderHeading">📐 Croquis a Escala y Peso por Tarima</span>
+            <span id="formTarimaBuilderHeading">📐 Croquis Plano a Escala y Peso por Tarima</span>
             <span id="formTarimasResumenBadge" style="font-size:0.69rem;color:#0369a1;">0 tarima(s) · 0.00 / 22.00 t</span>
           </div>
 
           <div class="form-row" style="margin-bottom:6px;">
             <div class="form-group" style="margin-bottom:0;">
               <label>Largo (m)</label>
-              <input type="number" id="formTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.10">
+              <input type="number" id="formTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.00">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Ancho (m)</label>
-              <input type="number" id="formTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.15">
+              <input type="number" id="formTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.00">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Alto (m, opc.)</label>
@@ -1966,18 +1993,18 @@
 
         <div class="tarima-builder-box">
           <div class="tarima-builder-title">
-            <span id="cargaTarimaBuilderHeading">📐 Croquis a Escala y Peso por Tarima</span>
+            <span id="cargaTarimaBuilderHeading">📐 Croquis Plano a Escala y Peso por Tarima</span>
             <span id="cargaTarimasResumenBadge" style="font-size:0.69rem;color:#0369a1;">0 tarima(s) · 0.00 / 22.00 t</span>
           </div>
 
           <div class="form-row" style="margin-bottom:6px;">
             <div class="form-group" style="margin-bottom:0;">
               <label>Largo (m)</label>
-              <input type="number" id="cargaTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.10">
+              <input type="number" id="cargaTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.00">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Ancho (m)</label>
-              <input type="number" id="cargaTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.20">
+              <input type="number" id="cargaTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.00">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Alto (m, opc.)</label>
@@ -2666,8 +2693,8 @@
       const l = Number(t.largo) || 0;
       const a = Number(t.ancho) || 0;
       const h = Number(t.alto) || 0;
-      const base = `${l.toFixed(2)}m largo × ${a.toFixed(2)}m ancho`;
-      return h > 0 ? `${base} × ${h.toFixed(2)}m alto` : base;
+      const base = `${l.toFixed(2)}m × ${a.toFixed(2)}m`;
+      return h > 0 ? `${base} × ${h.toFixed(2)}m` : base;
     }
 
     function formatearPesoTarima(t) {
@@ -2675,6 +2702,7 @@
       return `${p.toFixed(2)} t`;
     }
 
+    /* RENDERIZADO MEJORADO DEL CROQUIS PLANO (ESTILO PLANO TÉCNICO CAD DE REFERENCIA) */
     function renderizarCroquisHtml(lista, capacidadContenedor = '20 pies', largoCont = 0, anchoCont = 0, nombreProyecto = '', pesoExtraTon = 0) {
       const tarimas = Array.isArray(lista) ? lista : [];
       const res = calcularResumenTarimas(tarimas, largoCont, anchoCont, pesoExtraTon);
@@ -2682,8 +2710,9 @@
       const lCont = res.largoContenedor > 0 ? res.largoContenedor : 5.90;
       const aCont = res.anchoContenedor > 0 ? res.anchoContenedor : 2.35;
 
-      const pxPorMetroLargo = 40;
-      const frameHeightPx = Math.max(180, Math.round(lCont * pxPorMetroLargo));
+      const pxPorMetro = 46;
+      const frameWidthPx = Math.round(aCont * pxPorMetro);
+      const frameHeightPx = Math.round(lCont * pxPorMetro);
 
       let cursorDerMetros = 0;
       let cursorIzqMetros = 0;
@@ -2691,16 +2720,14 @@
       const cajasHtml = tarimas.map((t, idx) => {
         const num = idx + 1;
         const esImpar = num % 2 === 1;
-        const lTar = Math.max(0.05, Number(t.largo) || 0.5);
-        const aTar = Math.max(0.05, Math.min(aCont, Number(t.ancho) || 0.5));
+        const lTar = Math.max(0.05, Number(t.largo) || 1.0);
+        const aTar = Math.max(0.05, Math.min(aCont, Number(t.ancho) || 1.0));
         const pesoTar = Number(t.pesoTon) || 0;
-        const semTar = evaluarSemaforoTarima(pesoTar, nombreProyecto).sem;
 
         const metroInicio = esImpar ? cursorDerMetros : cursorIzqMetros;
         const topPx = Math.round((metroInicio / lCont) * frameHeightPx);
-        const heightPx = Math.max(16, Math.min(frameHeightPx - topPx, Math.round((lTar / lCont) * frameHeightPx)));
-
-        const widthPct = Math.min(100, Math.max(4, (aTar / aCont) * 100));
+        const heightPx = Math.max(18, Math.round((lTar / lCont) * frameHeightPx));
+        const widthPct = Math.min(100, Math.max(8, (aTar / aCont) * 100));
         const leftPct = esImpar ? (100 - widthPct) : 0;
 
         if (esImpar) {
@@ -2709,18 +2736,14 @@
           cursorIzqMetros += lTar;
         }
 
-        const compacto = heightPx < 28;
-
         return `
-          <div class="vtop-pallet-box" style="top:${topPx}px;height:${heightPx}px;left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;background:${semTar.bgSuave};border-color:${semTar.colorHex};" title="#${num} (${esImpar ? 'Derecha · Impar' : 'Izquierda · Par'}) · ${formatearMedidasTarima(t)} · Peso: ${pesoTar.toFixed(2)} t${t.nota ? ' · ' + t.nota : ''}">
-            <div class="vtop-pallet-num" style="color:${semTar.textoOscuro};">#${num} (${esImpar ? 'Der' : 'Izq'}) · ${pesoTar.toFixed(2)}t</div>
-            <div class="vtop-pallet-dims">${lTar.toFixed(2)}L × ${aTar.toFixed(2)}A m</div>
-            ${(!compact && t.nota) ? `<div class="vtop-pallet-note">${t.nota}</div>` : ''}
+          <div class="cad-pallet-item" style="top:${topPx}px;height:${heightPx}px;left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;" title="#${num} (${esImpar ? 'Derecha' : 'Izquierda'}) · ${formatearMedidasTarima(t)} · ${pesoTar.toFixed(2)} t${t.nota ? ' · ' + t.nota : ''}">
+            <div class="cad-num-tag">#${num}</div>
+            <div class="cad-dim-tag">${lTar.toFixed(2)}m × ${aTar.toFixed(2)}m</div>
+            ${heightPx > 30 && t.nota ? `<div class="cad-note-tag">${t.nota}</div>` : ''}
           </div>
         `;
       }).join('');
-
-      const mitadAncho = (aCont / 2).toFixed(2);
 
       return `
         <div class="croquis-summary-strip">
@@ -2728,28 +2751,36 @@
           <span>⚖️ Peso: ${res.pesoTotalTon.toFixed(2)} / ${evPeso.limiteTon.toFixed(2)} t</span>
           <span>📊 Área: ${res.porcentajeCalculado}%</span>
         </div>
-        <div class="peso-alert-banner ${evPeso.sem.bannerClass}" style="margin-bottom:8px;">
-          <div>${evPeso.tituloAlerta}</div>
-          <div style="font-weight:600;margin-top:2px;">${evPeso.mensajeAlerta}</div>
-        </div>
         <div class="vtop-wrapper">
-          <div class="vtop-header-bar">⬆️ PUNTO 0.00 m (FONDO) · Escala real ${lCont.toFixed(2)}m largo × ${aCont.toFixed(2)}m ancho</div>
-          <div class="vtop-sides-header">
-            <div class="vtop-side-left">⬅️ IZQUIERDA · PARES (#2, #4...)</div>
-            <div class="vtop-side-right">DERECHA · IMPARES (#1, #3...) ➡️</div>
-          </div>
-          <div class="vtop-ruler-top">
-            <span>0.00m</span>
-            <span>Centro ${mitadAncho}m</span>
-            <span>${aCont.toFixed(2)}m</span>
-          </div>
+          <div class="vtop-header-bar">📐 PLANO DE DISTRIBUCIÓN INTERNA · ${capacidadContenedor.toUpperCase()}</div>
+
           <div class="vtop-scroll">
-            <div class="vtop-container-frame" style="height:${frameHeightPx}px;">
-              <div class="vtop-center-divider"></div>
-              ${cajasHtml || `<div class="vtop-empty">A partir del punto 0.00 m se acomodarán las tarimas a escala real: #1 a la derecha, #2 a la izquierda, etc.</div>`}
+            <div style="width:${frameWidthPx}px; margin:0 auto; position:relative;">
+
+              <!-- Cotas superiores de ancho (igual a referencia de imagen) -->
+              <div class="cad-top-cota">
+                <span>◀ 1.00m ▶</span>
+                <span>0.35m</span>
+                <span>◀ 1.00m ▶</span>
+              </div>
+
+              <!-- Contenedor plano CAD -->
+              <div class="cad-container-outer" style="width:${frameWidthPx}px; height:${frameHeightPx}px;">
+                <div class="cad-side-cota">
+                  <span class="cad-side-cota-txt">LARGO REAL ${lCont.toFixed(2)} m</span>
+                </div>
+                ${cajasHtml}
+
+                <!-- Puertas abiertas de contenedor en la parte inferior -->
+                <div class="cad-doors-draw">
+                  <div class="cad-door-panel-left"></div>
+                  <div class="cad-door-panel-right"></div>
+                </div>
+              </div>
+
             </div>
           </div>
-          <div class="vtop-footer-bar">⬇️ PUERTA (${lCont.toFixed(2)} m)</div>
+          <div class="vtop-footer-bar">🚪 PUERTAS DEL CONTENEDOR (ACCESO / CARGA)</div>
         </div>
       `;
     }
@@ -2765,7 +2796,7 @@
       const infoProy = obtenerProyectoInfo(c.proyecto);
       const limPeso = obtenerLimitePesoPorProyecto(c.proyecto);
 
-      document.getElementById('croquisModalTitle').innerText = `Croquis Vertical a Escala · ${c.clave} (${c.patio} · ${c.zona})`;
+      document.getElementById('croquisModalTitle').innerText = `Croquis Técnico a Escala · ${c.clave} (${c.patio} · ${c.zona})`;
       document.getElementById('croquisModalContenido').innerHTML = `
         <div style="font-size:0.78rem;color:#475569;margin-bottom:8px;">
           <strong>Proyecto:</strong> ${c.proyecto} (${infoProy.tipo} · Máx. ${limPeso.limiteTon} t) · <strong>Contenedor:</strong> ${cap} (${largoCont.toFixed(2)}m × ${anchoCont.toFixed(2)}m)
@@ -2936,7 +2967,7 @@
       document.getElementById(esForm ? 'formTarimaPesoUnidad' : 'cargaTarimaPesoUnidad').value = 't';
       document.getElementById(esForm ? 'formTarimaNota' : 'cargaTarimaNota').value = '';
 
-      document.getElementById(esForm ? 'formTarimaBuilderHeading' : 'cargaTarimaBuilderHeading').innerText = '📐 Croquis a Escala y Peso por Tarima';
+      document.getElementById(esForm ? 'formTarimaBuilderHeading' : 'cargaTarimaBuilderHeading').innerText = '📐 Croquis Plano a Escala y Peso por Tarima';
       document.getElementById(esForm ? 'formBtnGuardarTarima' : 'cargaBtnGuardarTarima').innerText = '+ Agregar Tarima';
       document.getElementById(esForm ? 'formBtnCancelarEditTarima' : 'cargaBtnCancelarEditTarima').style.display = 'none';
     }
@@ -3491,7 +3522,6 @@
       const baseHex = normalizarHex(hex);
       const { r, g, b } = hexToRgb(baseHex);
 
-      // 1) Tarjeta principal del contenedor: muy desvanecida sobre blanco
       const rCard = Math.round(255 * 0.90 + r * 0.10);
       const gCard = Math.round(255 * 0.90 + g * 0.10);
       const bCard = Math.round(255 * 0.90 + b * 0.10);
@@ -3500,7 +3530,6 @@
       const gCardBorder = Math.round(255 * 0.72 + g * 0.28);
       const bCardBorder = Math.round(255 * 0.72 + b * 0.28);
 
-      // 2) Tarjeta de proyecto y supervisor: mismo color pero tono más subido
       const rProy = Math.round(255 * 0.68 + r * 0.32);
       const gProy = Math.round(255 * 0.68 + g * 0.32);
       const bProy = Math.round(255 * 0.68 + b * 0.32);
@@ -3509,7 +3538,6 @@
       const gProyBorder = Math.round(g * 0.75);
       const bProyBorder = Math.round(b * 0.75);
 
-      // Texto oscuro de alto contraste para no perder legibilidad
       const rText = Math.min(35, Math.round(r * 0.20));
       const gText = Math.min(35, Math.round(g * 0.20));
       const bText = Math.min(35, Math.round(b * 0.20));
@@ -3888,7 +3916,7 @@
                 ${totalTarimasSincronizado > 0 ? `<span class="tag-pallets">🪵 ${totalTarimasSincronizado} tarima(s)</span>` : ''}
               </div>
 
-              <!-- 1. PROYECTO Y SUPERVISOR (TONO MÁS SUBIDO DEL COLOR DEL CONTENEDOR) -->
+              <!-- 1. PROYECTO Y SUPERVISOR -->
               <div class="project-info-box" style="background: ${colorStyle.projectBg}; border-color: ${colorStyle.projectBorder}; color: ${colorStyle.projectText};">
                 <div class="project-info-top">
                   <div class="project-info-main">
@@ -3922,10 +3950,10 @@
                 <span class="ot-trigger-action">Ver OTs (${ots.length}) →</span>
               </button>
 
-              <!-- 3. CROQUIS VERTICAL -->
-              <button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquis(${idx})" title="Clic para abrir el croquis vertical a escala">
+              <!-- 3. CROQUIS VERTICAL PLANO DE REFERENCIA CAD -->
+              <button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquis(${idx})" title="Clic para abrir el croquis técnico estilo plano">
                 <div class="croquis-trigger-main">
-                  <span class="croquis-trigger-title">📐 Croquis vertical a escala (Impares Der / Pares Izq)</span>
+                  <span class="croquis-trigger-title">📐 Croquis Técnico Plano (Impares Der / Pares Izq)</span>
                   <span class="croquis-trigger-sub">${totalTarimasSincronizado} tarima(s) · ${resTarimas.pesoTotalTon.toFixed(2)}/${evPeso.limiteTon.toFixed(2)} t · ${resTarimas.porcentajeCalculado}% área</span>
                 </div>
                 <span class="croquis-trigger-action">Ver croquis →</span>
