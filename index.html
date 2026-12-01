@@ -735,6 +735,59 @@
       flex-shrink: 0;
     }
 
+    /* BOTÓN / TEXTO CLICKEABLE PARA ABRIR ÓRDENES DE TRABAJO */
+    .ot-trigger-btn {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--azul-metalico);
+      border-radius: 10px;
+      padding: 0.65rem 0.78rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .ot-trigger-btn:hover {
+      background: #f1f5f9;
+      transform: translateY(-1px);
+    }
+
+    .ot-trigger-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .ot-trigger-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--azul-metalico);
+    }
+
+    .ot-trigger-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .ot-trigger-action {
+      background: var(--azul-capri);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .croquis-summary-strip {
       display: flex;
       justify-content: space-between;
@@ -907,47 +960,19 @@
     }
 
     /* ÓRDENES DE TRABAJO Y MATERIAL */
-    .ot-section-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 0.65rem 0.75rem;
-      margin-bottom: 8px;
-    }
-
-    .ot-section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-      font-size: 0.73rem;
-      font-weight: 800;
-      color: var(--azul-metalico);
-    }
-
-    .ot-total-pallets {
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.66rem;
-      font-weight: 800;
-    }
-
     .ot-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .ot-item-card {
-      background: #ffffff;
+      background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-left: 3px solid var(--azul-capri);
       border-radius: 8px;
-      padding: 7px 9px;
-      font-size: 0.74rem;
+      padding: 8px 10px;
+      font-size: 0.76rem;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
     }
@@ -964,7 +989,7 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
 
     .ot-code {
@@ -1001,19 +1026,19 @@
 
     .ot-item-desc {
       color: #475569;
-      font-size: 0.71rem;
-      line-height: 1.3;
+      font-size: 0.72rem;
+      line-height: 1.35;
     }
 
     .ot-item-hint {
       color: #0284c7;
-      font-size: 0.66rem;
+      font-size: 0.67rem;
       font-weight: 700;
-      margin-top: 3px;
+      margin-top: 4px;
     }
 
     .ot-empty-msg {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: #64748b;
       font-style: italic;
     }
@@ -1283,6 +1308,10 @@
       justify-content: center;
       z-index: 1000;
       padding: 1rem;
+    }
+
+    #modalDetalleOt {
+      z-index: 1100;
     }
 
     #modalFotoZoom {
@@ -1562,6 +1591,21 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-capri" id="btnIrAgregarTarimaCroquis">+ Agregar / Editar Tarimas</button>
         <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalCroquis')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ÓRDENES DE TRABAJO CARGADAS EN EL CONTENEDOR -->
+  <div class="modal" id="modalOtsContenedor">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="otsContenedorModalTitle">Órdenes de Trabajo Cargadas</h3>
+        <span class="close-btn" onclick="cerrarModal('modalOtsContenedor')">&times;</span>
+      </div>
+      <div id="otsContenedorModalContenido"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-capri" id="btnIrAgregarOtContenedor">+ Agregar / Editar OT</button>
+        <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalOtsContenedor')">Cerrar</button>
       </div>
     </div>
   </div>
@@ -2066,27 +2110,27 @@
       "40 pies": { largo: 12.03, ancho: 2.35 }
     };
 
-    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v22')) || [...PROYECTOS_BASE];
+    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v23')) || [...PROYECTOS_BASE];
     PROYECTOS_BASE.forEach(p => {
       if (!proyectos.includes(p)) proyectos.push(p);
     });
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v22')) || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v23')) || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => {
       if (!supervisores.includes(s)) supervisores.push(s);
     });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v22')) || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v23')) || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => {
       if (!lideres.includes(l)) lideres.push(l);
     });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v22')) || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v23')) || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => {
       if (!disciplinas.includes(d)) disciplinas.push(d);
     });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v22')) || [
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v23')) || [
       {
         clave: "CONT-101",
         capacidad: "40 pies",
@@ -2213,10 +2257,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       sincronizarCatalogos();
-      localStorage.setItem('proyectos_contenedores_v22', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v22', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v22', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v22', JSON.stringify(disciplinas));
+      localStorage.setItem('proyectos_contenedores_v23', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v23', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v23', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v23', JSON.stringify(disciplinas));
       poblarSelectProyectos();
       poblarSelectPersonas();
       poblarSelectDisciplinas();
@@ -2376,6 +2420,55 @@
       };
 
       document.getElementById('modalCroquis').classList.add('active');
+    }
+
+    function abrirModalOtsContenedor(contIdx) {
+      const c = contenedores[contIdx];
+      if (!c) return;
+      const ots = Array.isArray(c.ordenesTrabajo) ? c.ordenesTrabajo : [];
+      const totalPallets = calcularTotalPallets(ots);
+
+      document.getElementById('otsContenedorModalTitle').innerText = `Órdenes de Trabajo · ${c.clave}`;
+
+      const listaHtml = ots.length
+        ? `<div class="ot-list">${ots.map((item, oIdx) => {
+            const numFotos = Array.isArray(item.fotos) ? item.fotos.length : 0;
+            return `
+              <div class="ot-item-card" onclick="abrirDetalleOt(${contIdx}, ${oIdx})" title="Ver detalle y fotos de ${item.ot}">
+                <div class="ot-item-top">
+                  <span class="ot-code">📌 ${item.ot}</span>
+                  <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+                    <span class="ot-disciplina-pill">${item.disciplina || 'General'}</span>
+                    <span class="ot-pallets-badge">${Number(item.pallets) || 1} tarima(s)</span>
+                    ${numFotos > 0 ? `<span class="ot-photos-badge">📷 ${numFotos}</span>` : ''}
+                  </div>
+                </div>
+                ${item.material ? `<div class="ot-item-desc">${item.material}</div>` : ''}
+                <div class="ot-item-hint">Toca para ver detalle completo y fotos →</div>
+              </div>
+            `;
+          }).join('')}</div>`
+        : `<div class="ot-empty-msg">No hay órdenes de trabajo cargadas en este contenedor todavía.</div>`;
+
+      document.getElementById('otsContenedorModalContenido').innerHTML = `
+        <div class="croquis-summary-strip">
+          <span>📋 Total OT: ${ots.length}</span>
+          <span>🪵 Total Tarimas: ${totalPallets}</span>
+          <span>📍 ${c.patio} · ${c.zona}</span>
+        </div>
+        <div style="font-size:0.78rem;color:#475569;margin-bottom:8px;">
+          <strong>Proyecto:</strong> ${c.proyecto}
+        </div>
+        ${listaHtml}
+      `;
+
+      const btnAgregar = document.getElementById('btnIrAgregarOtContenedor');
+      btnAgregar.onclick = () => {
+        cerrarModal('modalOtsContenedor');
+        abrirModalCarga(contIdx);
+      };
+
+      document.getElementById('modalOtsContenedor').classList.add('active');
     }
 
     function recalcularPorcentajeTarimas(origen) {
@@ -2600,7 +2693,7 @@
 
       if (!disciplinas.includes(disciplina)) {
         disciplinas.push(disciplina);
-        localStorage.setItem('disciplinas_contenedores_v22', JSON.stringify(disciplinas));
+        localStorage.setItem('disciplinas_contenedores_v23', JSON.stringify(disciplinas));
         poblarSelectDisciplinas();
       }
 
@@ -2739,6 +2832,9 @@
       item.fotos.push(...nuevas);
       guardarDatos();
       abrirDetalleOt(contIdx, otIdx);
+      if (document.getElementById('modalOtsContenedor').classList.contains('active')) {
+        abrirModalOtsContenedor(contIdx);
+      }
     }
 
     function eliminarFotoDeOtGuardada(contIdx, otIdx, fotoIdx) {
@@ -2748,6 +2844,9 @@
         item.fotos.splice(fotoIdx, 1);
         guardarDatos();
         abrirDetalleOt(contIdx, otIdx);
+        if (document.getElementById('modalOtsContenedor').classList.contains('active')) {
+          abrirModalOtsContenedor(contIdx);
+        }
       }
     }
 
@@ -2948,11 +3047,11 @@
     function guardarDatos() {
       sincronizarCatalogos();
       try {
-        localStorage.setItem('contenedores_v22', JSON.stringify(contenedores));
-        localStorage.setItem('proyectos_contenedores_v22', JSON.stringify(proyectos));
-        localStorage.setItem('supervisores_contenedores_v22', JSON.stringify(supervisores));
-        localStorage.setItem('lideres_contenedores_v22', JSON.stringify(lideres));
-        localStorage.setItem('disciplinas_contenedores_v22', JSON.stringify(disciplinas));
+        localStorage.setItem('contenedores_v23', JSON.stringify(contenedores));
+        localStorage.setItem('proyectos_contenedores_v23', JSON.stringify(proyectos));
+        localStorage.setItem('supervisores_contenedores_v23', JSON.stringify(supervisores));
+        localStorage.setItem('lideres_contenedores_v23', JSON.stringify(lideres));
+        localStorage.setItem('disciplinas_contenedores_v23', JSON.stringify(disciplinas));
       } catch (err) {
         alert('El almacenamiento local del navegador está lleno por las fotos. Quita alguna foto antigua para liberar espacio.');
       }
@@ -3225,25 +3324,9 @@
             <span class="badge-status ${estatus.badgeClass}">${estatus.texto}</span>
           `;
 
-          const otsHtml = ots.length
-            ? `<div class="ot-list">${ots.map((item, oIdx) => {
-                const numFotos = Array.isArray(item.fotos) ? item.fotos.length : 0;
-                return `
-                  <div class="ot-item-card" onclick="abrirDetalleOt(${idx}, ${oIdx})" title="Ver detalle y fotos de ${item.ot}">
-                    <div class="ot-item-top">
-                      <span class="ot-code">📌 ${item.ot}</span>
-                      <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-                        <span class="ot-disciplina-pill">${item.disciplina || 'General'}</span>
-                        <span class="ot-pallets-badge">${Number(item.pallets) || 1} tarima(s)</span>
-                        ${numFotos > 0 ? `<span class="ot-photos-badge">📷 ${numFotos}</span>` : ''}
-                      </div>
-                    </div>
-                    ${item.material ? `<div class="ot-item-desc">${item.material}</div>` : ''}
-                    <div class="ot-item-hint">Toca para ver detalle, contenedor y fotos →</div>
-                  </div>
-                `;
-              }).join('')}</div>`
-            : `<div class="ot-empty-msg">Sin órdenes de trabajo registradas en este contenedor.</div>`;
+          const otsResumenTexto = ots.length
+            ? `${ots.length} OT cargada(s) · ${totalPallets} tarima(s)`
+            : 'Sin órdenes de trabajo cargadas';
 
           return `
             <div class="cont-card">
@@ -3292,13 +3375,13 @@
                 <span class="croquis-trigger-action">Ver croquis →</span>
               </button>
 
-              <div class="ot-section-box">
-                <div class="ot-section-header">
-                  <span>📋 Órdenes de Trabajo del Proyecto</span>
-                  <span class="ot-total-pallets">${ots.length} OT · ${totalPallets} tarima(s)</span>
+              <button type="button" class="ot-trigger-btn" onclick="abrirModalOtsContenedor(${idx})" title="Clic para abrir todas las órdenes de trabajo cargadas">
+                <div class="ot-trigger-main">
+                  <span class="ot-trigger-title">📋 Órdenes de trabajo del contenedor</span>
+                  <span class="ot-trigger-sub">${otsResumenTexto}</span>
                 </div>
-                ${otsHtml}
-              </div>
+                <span class="ot-trigger-action">Ver OTs (${ots.length}) →</span>
+              </button>
 
               <div class="material-box">
                 <div class="material-comment ${(!tieneMaterial && totalPallets === 0 && resTarimas.total === 0) ? 'sin-material' : ''}">
