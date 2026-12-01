@@ -3,107 +3,127 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Control de Contenedores | Patio 1 & 2</title>
+  <title>Control de Contenedores</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- ENCABEZADO -->
+  <!-- ENCABEZADO SUPERIOR -->
   <header class="main-header">
-    <div class="header-content">
-      <div class="brand">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+    <div class="brand">
+      <div class="brand-icon">📦</div>
+      <div>
         <h1>Control de Contenedores</h1>
+        <p class="subtitle">Patio 1 & Patio 2 | Zonas 1 a 5</p>
       </div>
-      <button class="btn btn-capri" onclick="abrirModalNuevo()">+ Nuevo Contenedor</button>
     </div>
+    <button class="btn-add-header" onclick="abrirModalNuevo()">+</button>
   </header>
 
   <main class="container">
     
-    <!-- MÉTRICAS Y RESUMEN -->
+    <!-- TARJETAS DE MÉTRICAS -->
     <section class="stats-grid">
       <div class="stat-card">
-        <div class="stat-title">Total Contenedores</div>
+        <div class="stat-header">
+          <span class="stat-title">TOTAL CONTENEDORES</span>
+          <span class="stat-icon">📦</span>
+        </div>
         <div class="stat-value" id="totalCount">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-title">Patio 1</div>
+        <div class="stat-header">
+          <span class="stat-title">EN PATIO 1</span>
+          <span class="stat-icon">🏭</span>
+        </div>
         <div class="stat-value" id="patio1Count">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-title">Patio 2</div>
+        <div class="stat-header">
+          <span class="stat-title">EN PATIO 2</span>
+          <span class="stat-icon">🏭</span>
+        </div>
         <div class="stat-value" id="patio2Count">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-title">Proyectos Activos</div>
+        <div class="stat-header">
+          <span class="stat-title">PROYECTOS ACTIVOS</span>
+          <span class="stat-icon">🏗️</span>
+        </div>
         <div class="stat-value" id="proyectosCount">0</div>
       </div>
     </section>
 
-    <!-- PANELES DE CONTROL -->
-    <section class="controls-card">
-      
-      <!-- SELECCIÓN DE PATIO -->
-      <div class="patio-tabs">
-        <button class="patio-tab active" id="tab-todos" onclick="seleccionarPatio('Todos')">Todos los Patios</button>
-        <button class="patio-tab" id="tab-patio1" onclick="seleccionarPatio('Patio 1')">Patio 1</button>
-        <button class="patio-tab" id="tab-patio2" onclick="seleccionarPatio('Patio 2')">Patio 2</button>
+    <!-- SELECTOR DE PATIO -->
+    <section class="patio-selector-card">
+      <div class="patio-pills">
+        <button class="patio-pill active" id="tab-todos" onclick="seleccionarPatio('Todos')">
+          <span class="pill-icon">📍</span>
+          <span>Todos los Patios</span>
+        </button>
+        <button class="patio-pill" id="tab-patio1" onclick="seleccionarPatio('Patio 1')">
+          <span class="pill-icon">📍</span>
+          <span>Patio 1</span>
+        </button>
+        <button class="patio-pill" id="tab-patio2" onclick="seleccionarPatio('Patio 2')">
+          <span class="pill-icon">📍</span>
+          <span>Patio 2</span>
+        </button>
       </div>
 
-      <!-- FILTROS POR ZONA (1 AL 5) -->
-      <div class="zona-filters">
-        <span class="filter-label">Zonas:</span>
-        <button class="zona-btn active" id="zona-todas" onclick="seleccionarZona('Todas')">Todas</button>
-        <button class="zona-btn" id="zona-1" onclick="seleccionarZona('Zona 1')">Zona 1</button>
-        <button class="zona-btn" id="zona-2" onclick="seleccionarZona('Zona 2')">Zona 2</button>
-        <button class="zona-btn" id="zona-3" onclick="seleccionarZona('Zona 3')">Zona 3</button>
-        <button class="zona-btn" id="zona-4" onclick="seleccionarZona('Zona 4')">Zona 4</button>
-        <button class="zona-btn" id="zona-5" onclick="seleccionarZona('Zona 5')">Zona 5</button>
+      <!-- BÚSQUEDA Y FILTRO DE ZONAS -->
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Buscar por Clave, ej. CONT-101..." oninput="renderizarListado()">
       </div>
 
-      <!-- BÚSQUEDA RÁPIDA -->
-      <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="Buscar por Clave, Proyecto o Estado..." oninput="renderizarGrid()">
+      <div class="zona-horizontal-scroll">
+        <span class="zona-label">ZONA</span>
+        <button class="zona-chip active" id="zona-todas" onclick="seleccionarZona('Todas')">Todas</button>
+        <button class="zona-chip" id="zona-1" onclick="seleccionarZona('Zona 1')">Zona 1</button>
+        <button class="zona-chip" id="zona-2" onclick="seleccionarZona('Zona 2')">Zona 2</button>
+        <button class="zona-chip" id="zona-3" onclick="seleccionarZona('Zona 3')">Zona 3</button>
+        <button class="zona-chip" id="zona-4" onclick="seleccionarZona('Zona 4')">Zona 4</button>
+        <button class="zona-chip" id="zona-5" onclick="seleccionarZona('Zona 5')">Zona 5</button>
       </div>
     </section>
 
-    <!-- CUADRÍCULA DE CONTENEDORES -->
-    <section class="containers-grid" id="containersGrid">
-      <!-- Generado dinámicamente -->
+    <!-- CONTENEDORES AGRUPADOS POR ZONAS -->
+    <section id="zonasContainer" class="zonas-container">
+      <!-- Se genera dinámicamente por JS dividiendo de Zona 1 a Zona 5 -->
     </section>
   </main>
 
-  <!-- MODAL DE NUEVO / EDITAR CONTENEDOR -->
+  <!-- MODAL NUEVO / EDITAR CONTENEDOR -->
   <div class="modal" id="modalForm">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 id="modalTitle">Nuevo Contenedor</h2>
+        <h3 id="modalTitle">Nuevo Contenedor</h3>
         <span class="close-btn" onclick="cerrarModal('modalForm')">&times;</span>
       </div>
       <form id="contenedorForm" onsubmit="guardarContenedor(event)">
         <input type="hidden" id="editIndex">
         
         <div class="form-group">
-          <label for="clave">Clave de Identificación *</label>
-          <input type="text" id="clave" required placeholder="Ej: C-101" style="text-transform: uppercase;">
+          <label>Clave de Identificación *</label>
+          <input type="text" id="clave" required placeholder="Ej. CONT-101" style="text-transform: uppercase;">
         </div>
 
         <div class="form-group">
-          <label for="proyecto">Proyecto Asignado *</label>
-          <input type="text" id="proyecto" required placeholder="Ej: Obra Norte / Estructuras">
+          <label>Proyecto Asignado *</label>
+          <input type="text" id="proyecto" required placeholder="Ej. Minería El Centralito">
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label for="patio">Patio *</label>
+            <label>Patio *</label>
             <select id="patio" required>
               <option value="Patio 1">Patio 1</option>
               <option value="Patio 2">Patio 2</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="zona">Zona *</label>
+            <label>Zona *</label>
             <select id="zona" required>
               <option value="Zona 1">Zona 1</option>
               <option value="Zona 2">Zona 2</option>
@@ -115,32 +135,38 @@
         </div>
 
         <div class="form-group">
-          <label for="estado">Estado</label>
+          <label>Estado</label>
           <select id="estado">
-            <option value="Disponible">Disponible</option>
             <option value="En Uso">En Uso</option>
+            <option value="Disponible">Disponible</option>
+            <option value="Reservado">Reservado</option>
             <option value="Mantenimiento">Mantenimiento</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label for="notas">Observaciones / Notas</label>
-          <textarea id="notas" rows="2" placeholder="Detalles de contenido, estado físico, etc."></textarea>
+          <label>Detalles / Tipo de Contenedor</label>
+          <input type="text" id="tipo" placeholder="Ej. 40 Pies High Cube">
+        </div>
+
+        <div class="form-group">
+          <label>Observaciones</label>
+          <textarea id="notas" rows="2" placeholder="Cargado con material de minería..."></textarea>
         </div>
 
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalForm')">Cancelar</button>
-          <button type="submit" class="btn btn-capri">Guardar Registro</button>
+          <button type="submit" class="btn btn-capri">Guardar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL DE MOVER UBICACIÓN -->
+  <!-- MODAL MOVER DE ZONA / PATIO -->
   <div class="modal" id="modalMover">
     <div class="modal-content">
       <div class="modal-header">
-        <h2>Mover Contenedor <span id="moverClaveTag"></span></h2>
+        <h3>Reubicar Contenedor <span id="moverClaveTag"></span></h3>
         <span class="close-btn" onclick="cerrarModal('modalMover')">&times;</span>
       </div>
       <form id="moverForm" onsubmit="confirmarMovimiento(event)">
@@ -148,14 +174,14 @@
         
         <div class="form-row">
           <div class="form-group">
-            <label for="nuevoPatio">Nuevo Patio</label>
+            <label>Nuevo Patio</label>
             <select id="nuevoPatio" required>
               <option value="Patio 1">Patio 1</option>
               <option value="Patio 2">Patio 2</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="nuevaZona">Nueva Zona</label>
+            <label>Nueva Zona</label>
             <select id="nuevaZona" required>
               <option value="Zona 1">Zona 1</option>
               <option value="Zona 2">Zona 2</option>
@@ -168,7 +194,7 @@
 
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalMover')">Cancelar</button>
-          <button type="submit" class="btn btn-capri">Confirmar Reubicación</button>
+          <button type="submit" class="btn btn-capri">Confirmar Mover</button>
         </div>
       </form>
     </div>
