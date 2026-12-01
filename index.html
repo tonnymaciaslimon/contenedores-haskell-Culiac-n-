@@ -368,8 +368,11 @@
       border-radius: 14px;
       padding: 1rem;
       margin-bottom: 0.75rem;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      border-width: 1.5px;
+      border-style: solid;
+      border-color: #e2e8f0;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .cont-header {
@@ -529,7 +532,7 @@
       padding: 0.62rem 0.75rem;
       margin-bottom: 8px;
       border: 1.5px solid #cbd5e1;
-      background: #f8fafc;
+      background: rgba(255, 255, 255, 0.85);
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
@@ -635,6 +638,8 @@
       padding: 0.68rem 0.78rem;
       margin-bottom: 8px;
       font-size: 0.82rem;
+      border-width: 1.5px;
+      border-style: solid;
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
@@ -659,13 +664,14 @@
       gap: 6px;
       margin-top: 8px;
       padding-top: 7px;
-      border-top: 1px dashed rgba(15, 28, 46, 0.18);
+      border-top: 1px dashed rgba(15, 28, 46, 0.22);
       font-size: 0.74rem;
     }
 
     .project-role-item {
-      background: rgba(255, 255, 255, 0.62);
-      border: 1px solid rgba(15, 28, 46, 0.12);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 28, 46, 0.16);
+      color: #0f1c2e;
       border-radius: 7px;
       padding: 4px 7px;
       line-height: 1.25;
@@ -676,20 +682,21 @@
       font-size: 0.62rem;
       font-weight: 800;
       text-transform: uppercase;
-      opacity: 0.82;
+      color: #334155;
       margin-bottom: 1px;
     }
 
     .project-role-value {
-      font-weight: 700;
+      font-weight: 800;
+      color: #0f1c2e;
     }
 
     .color-swatch-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: rgba(255, 255, 255, 0.84);
-      border: 1px solid rgba(15, 28, 46, 0.16);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(15, 28, 46, 0.2);
       color: #0f1c2e;
       padding: 2px 8px;
       border-radius: 999px;
@@ -760,7 +767,7 @@
 
     .croquis-trigger-btn {
       width: 100%;
-      background: #f0f9ff;
+      background: rgba(240, 249, 255, 0.92);
       border: 1px solid #7dd3fc;
       border-left: 4px solid var(--azul-capri);
       border-radius: 10px;
@@ -814,7 +821,7 @@
 
     .ot-trigger-btn {
       width: 100%;
-      background: #f8fafc;
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid #cbd5e1;
       border-left: 4px solid var(--azul-metalico);
       border-radius: 10px;
@@ -830,7 +837,7 @@
     }
 
     .ot-trigger-btn:hover {
-      background: #f1f5f9;
+      background: #ffffff;
       transform: translateY(-1px);
     }
 
@@ -1304,7 +1311,7 @@
 
     .ot-gallery-thumb-wrap {
       position: relative;
-      border-radius: 9px;
+      border-radius: 8px;
       overflow: hidden;
       border: 1px solid #cbd5e1;
       background: #ffffff;
@@ -1337,8 +1344,8 @@
     }
 
     .material-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(15, 28, 46, 0.14);
       border-radius: 10px;
       padding: 0.65rem 0.75rem;
       margin-top: 6px;
@@ -1405,7 +1412,7 @@
     .btn-mover-wide:hover { background: #18283b; }
 
     .btn-carga-rapida {
-      background: #e0f2fe;
+      background: rgba(255, 255, 255, 0.9);
       color: #0369a1;
       border: 1px solid #7dd3fc;
       padding: 8px 10px;
@@ -1416,8 +1423,8 @@
     }
 
     .btn-icon-action {
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(15, 28, 46, 0.16);
       padding: 6px 9px;
       border-radius: 9px;
       cursor: pointer;
@@ -2250,7 +2257,6 @@
       const zonas = ["Zona 1", "Zona 2", "Zona 3", "Zona 4", "Zona 5"];
       const colores = ["#2563EB", "#EAB308", "#16A34A", "#DC2626", "#64748B", "#7F1D1D"];
 
-      // 4 contenedores iniciales en Patio 1
       for (let i = 1; i <= 4; i++) {
         const proy = PROYECTOS_BASE[(i - 1) % PROYECTOS_BASE.length];
         lista.push({
@@ -2272,7 +2278,6 @@
         });
       }
 
-      // 94 contenedores iniciales en Patio 2 (Total = 98)
       for (let i = 1; i <= 94; i++) {
         const proy = PROYECTOS_BASE[(i - 1) % PROYECTOS_BASE.length];
         const es40 = i % 3 === 0;
@@ -2325,19 +2330,19 @@
     }
 
     let proyectos = normalizarCatalogoProyectos(
-      JSON.parse(localStorage.getItem('proyectos_contenedores_v30') || 'null')
+      JSON.parse(localStorage.getItem('proyectos_contenedores_v32') || localStorage.getItem('proyectos_contenedores_v31') || 'null')
     );
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v30') || 'null') || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v32') || localStorage.getItem('supervisores_contenedores_v31') || 'null') || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => { if (!supervisores.includes(s)) supervisores.push(s); });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v30') || 'null') || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v32') || localStorage.getItem('lideres_contenedores_v31') || 'null') || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => { if (!lideres.includes(l)) lideres.push(l); });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v30') || 'null') || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v32') || localStorage.getItem('disciplinas_contenedores_v31') || 'null') || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => { if (!disciplinas.includes(d)) disciplinas.push(d); });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v30') || 'null') || construirContenedoresIniciales();
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v32') || localStorage.getItem('contenedores_v31') || 'null') || construirContenedoresIniciales();
 
     let patioFiltro = 'Todos';
     let zonaFiltro = 'Todas';
@@ -2377,11 +2382,11 @@
     }
 
     function persistirLocalStorage() {
-      localStorage.setItem('contenedores_v30', JSON.stringify(contenedores));
-      localStorage.setItem('proyectos_contenedores_v30', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v30', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v30', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v30', JSON.stringify(disciplinas));
+      localStorage.setItem('contenedores_v32', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v32', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v32', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v32', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v32', JSON.stringify(disciplinas));
     }
 
     function sincronizarCatalogos() {
@@ -3482,28 +3487,41 @@
       };
     }
 
-    function obtenerEstiloColorDesvanecido(hex) {
+    function obtenerEstilosColorContenedor(hex) {
       const baseHex = normalizarHex(hex);
       const { r, g, b } = hexToRgb(baseHex);
 
-      const rSoft = Math.round(255 * 0.82 + r * 0.18);
-      const gSoft = Math.round(255 * 0.82 + g * 0.18);
-      const bSoft = Math.round(255 * 0.82 + b * 0.18);
+      // 1) Tarjeta principal del contenedor: muy desvanecida sobre blanco
+      const rCard = Math.round(255 * 0.90 + r * 0.10);
+      const gCard = Math.round(255 * 0.90 + g * 0.10);
+      const bCard = Math.round(255 * 0.90 + b * 0.10);
 
-      const rBorder = Math.round(255 * 0.62 + r * 0.38);
-      const gBorder = Math.round(255 * 0.62 + g * 0.38);
-      const bBorder = Math.round(255 * 0.62 + b * 0.38);
+      const rCardBorder = Math.round(255 * 0.72 + r * 0.28);
+      const gCardBorder = Math.round(255 * 0.72 + g * 0.28);
+      const bCardBorder = Math.round(255 * 0.72 + b * 0.28);
 
-      const rText = Math.round(r * 0.36);
-      const gText = Math.round(g * 0.36);
-      const bText = Math.round(b * 0.36);
+      // 2) Tarjeta de proyecto y supervisor: mismo color pero tono más subido
+      const rProy = Math.round(255 * 0.68 + r * 0.32);
+      const gProy = Math.round(255 * 0.68 + g * 0.32);
+      const bProy = Math.round(255 * 0.68 + b * 0.32);
+
+      const rProyBorder = Math.round(r * 0.75);
+      const gProyBorder = Math.round(g * 0.75);
+      const bProyBorder = Math.round(b * 0.75);
+
+      // Texto oscuro de alto contraste para no perder legibilidad
+      const rText = Math.min(35, Math.round(r * 0.20));
+      const gText = Math.min(35, Math.round(g * 0.20));
+      const bText = Math.min(35, Math.round(b * 0.20));
 
       return {
         hex: baseHex,
         nombre: obtenerNombreColor(baseHex),
-        bgFaded: `rgb(${rSoft}, ${gSoft}, ${bSoft})`,
-        borderFaded: `rgb(${rBorder}, ${gBorder}, ${bBorder})`,
-        textColor: `rgb(${rText}, ${gText}, ${bText})`
+        cardBg: `rgb(${rCard}, ${gCard}, ${bCard})`,
+        cardBorder: `rgb(${rCardBorder}, ${gCardBorder}, ${bCardBorder})`,
+        projectBg: `rgb(${rProy}, ${gProy}, ${bProy})`,
+        projectBorder: `rgb(${rProyBorder}, ${gProyBorder}, ${bProyBorder})`,
+        projectText: `rgb(${rText}, ${gText}, ${bText})`
       };
     }
 
@@ -3779,7 +3797,7 @@
       document.getElementById('proyectosCount').innerText = proyectosActivos.size;
 
       const filtrados = contenedores.filter(c => {
-        const estiloColor = obtenerEstiloColorDesvanecido(c.color);
+        const estiloColor = obtenerEstilosColorContenedor(c.color);
         const infoProy = obtenerProyectoInfo(c.proyecto);
         const cumplePatio = (patioFiltro === 'Todos' || c.patio === patioFiltro);
         const cumpleZona = (zonaFiltro === 'Todas' || c.zona === zonaFiltro);
@@ -3833,7 +3851,7 @@
           const anchoCont = Number(c.anchoContenedor) > 0 ? Number(c.anchoContenedor) : refMed.ancho;
           const supTexto = c.supervisor && c.supervisor.trim() ? c.supervisor.trim() : 'Sin asignar';
           const lidTexto = c.liderProyecto && c.liderProyecto.trim() ? c.liderProyecto.trim() : 'Sin asignar';
-          const colorStyle = obtenerEstiloColorDesvanecido(c.color);
+          const colorStyle = obtenerEstilosColorContenedor(c.color);
           const estatus = obtenerEstatusContenedor(c);
           const tieneMaterial = Boolean(c.material && c.material.trim() !== '');
           const ots = Array.isArray(c.ordenesTrabajo) ? c.ordenesTrabajo : [];
@@ -3856,7 +3874,7 @@
             : `<span class="tag-tipo-nac">🇲🇽 Nacional (Máx. ${evPeso.limiteTon}t)</span>`;
 
           return `
-            <div class="cont-card">
+            <div class="cont-card" style="background: ${colorStyle.cardBg}; border-color: ${colorStyle.cardBorder};">
               <div class="cont-header">
                 <span class="cont-clave">${c.clave}</span>
                 <div class="status-area">${indicadorDerecha}</div>
@@ -3870,7 +3888,8 @@
                 ${totalTarimasSincronizado > 0 ? `<span class="tag-pallets">🪵 ${totalTarimasSincronizado} tarima(s)</span>` : ''}
               </div>
 
-              <div class="project-info-box" style="background: ${colorStyle.bgFaded}; border: 1px solid ${colorStyle.borderFaded}; color: ${colorStyle.textColor};">
+              <!-- 1. PROYECTO Y SUPERVISOR (TONO MÁS SUBIDO DEL COLOR DEL CONTENEDOR) -->
+              <div class="project-info-box" style="background: ${colorStyle.projectBg}; border-color: ${colorStyle.projectBorder}; color: ${colorStyle.projectText};">
                 <div class="project-info-top">
                   <div class="project-info-main">
                     <span>🏗️</span>
@@ -3894,8 +3913,16 @@
                 </div>
               </div>
 
-              ${renderizarAlertaPesoHtml(resTarimas.pesoTotalTon, c.proyecto)}
+              <!-- 2. ÓRDENES DE TRABAJO -->
+              <button type="button" class="ot-trigger-btn" onclick="abrirModalOtsContenedor(${idx})" title="Clic para abrir todas las órdenes de trabajo cargadas">
+                <div class="ot-trigger-main">
+                  <span class="ot-trigger-title">📋 Órdenes de trabajo del contenedor</span>
+                  <span class="ot-trigger-sub">${otsResumenTexto}</span>
+                </div>
+                <span class="ot-trigger-action">Ver OTs (${ots.length}) →</span>
+              </button>
 
+              <!-- 3. CROQUIS VERTICAL -->
               <button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquis(${idx})" title="Clic para abrir el croquis vertical a escala">
                 <div class="croquis-trigger-main">
                   <span class="croquis-trigger-title">📐 Croquis vertical a escala (Impares Der / Pares Izq)</span>
@@ -3904,13 +3931,8 @@
                 <span class="croquis-trigger-action">Ver croquis →</span>
               </button>
 
-              <button type="button" class="ot-trigger-btn" onclick="abrirModalOtsContenedor(${idx})" title="Clic para abrir todas las órdenes de trabajo cargadas">
-                <div class="ot-trigger-main">
-                  <span class="ot-trigger-title">📋 Órdenes de trabajo del contenedor</span>
-                  <span class="ot-trigger-sub">${otsResumenTexto}</span>
-                </div>
-                <span class="ot-trigger-action">Ver OTs (${ots.length}) →</span>
-              </button>
+              <!-- 4. PESO Y CAPACIDAD -->
+              ${renderizarAlertaPesoHtml(resTarimas.pesoTotalTon, c.proyecto)}
 
               <div class="material-box">
                 <div class="material-comment ${(!tieneMaterial && totalTarimasSincronizado === 0) ? 'sin-material' : ''}">
