@@ -3,95 +3,735 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Control de Contenedores</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Control de Contenedores | Patio 1 & 2</title>
+  <style>
+    :root {
+      --azul-metalico: #0f1c2e;
+      --azul-metalico-card: #18283b;
+      --azul-capri: #00b4d8;
+      --azul-capri-hover: #0096c7;
+      --bg-color: #f3f6f9;
+      --card-bg: #ffffff;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --verde-vacio: #16a34a;
+      --verde-claro: #dcfce7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      padding-bottom: 50px;
+    }
+
+    /* ENCABEZADO SUPERIOR */
+    .main-header {
+      background: var(--azul-metalico);
+      color: white;
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      background: rgba(0, 180, 216, 0.18);
+      border: 1px solid rgba(0, 180, 216, 0.45);
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 1.15rem;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.72rem;
+      color: var(--azul-capri);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-proyectos-header {
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add-header {
+      background: var(--azul-capri);
+      color: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 180, 216, 0.4);
+    }
+
+    .btn-add-header:hover {
+      background: var(--azul-capri-hover);
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    .container {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 0.85rem;
+    }
+
+    /* MÉTRICAS SUPERIORES */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 0.85rem;
+      border-bottom: 3px solid var(--azul-capri);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-title {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--azul-metalico);
+      margin-top: 4px;
+    }
+
+    /* FILTROS DE PATIO Y ZONA */
+    .patio-selector-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 0.9rem;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .patio-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 0.9rem;
+    }
+
+    .patio-pill {
+      flex: 1;
+      background: #f1f5f9;
+      border: none;
+      padding: 10px 6px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+
+    .patio-pill.active {
+      background: var(--azul-metalico);
+      color: white;
+    }
+
+    .search-box {
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 0.8rem;
+      border: 1px solid transparent;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--azul-capri);
+      background: #ffffff;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      outline: none;
+      font-size: 0.85rem;
+      color: var(--text-dark);
+    }
+
+    .zona-horizontal-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .zona-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .zona-chip {
+      background: #f1f5f9;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .zona-chip.active {
+      background: var(--azul-capri);
+      color: white;
+    }
+
+    /* BLOQUES POR ZONA */
+    .zona-block {
+      margin-bottom: 1.25rem;
+    }
+
+    .zona-block-header {
+      background: var(--azul-metalico-card);
+      color: white;
+      border-left: 4px solid var(--azul-capri);
+      border-radius: 12px;
+      padding: 0.72rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .zona-block-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zona-block-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .zona-block-count {
+      font-size: 0.72rem;
+      color: var(--azul-capri);
+      font-weight: 700;
+    }
+
+    /* TARJETAS DE CONTENEDOR */
+    .cont-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      border: 1px solid #e2e8f0;
+    }
+
+    .cont-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cont-clave {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--azul-metalico);
+    }
+
+    .status-area {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* BOTÓN CIRCULAR PARPADEANTE EN VERDE CUANDO ESTÁ VACÍO */
+    .btn-vacio-pulse {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #86efac;
+      background: var(--verde-vacio);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: pulsoVerde 1.35s infinite;
+      box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.65);
+    }
+
+    @keyframes pulsoVerde {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.75);
+      }
+      70% {
+        transform: scale(1.08);
+        box-shadow: 0 0 0 9px rgba(22, 163, 74, 0);
+      }
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+      }
+    }
+
+    /* INSIGNIAS DE ESTADO */
+    .badge-status {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-vacio {
+      background: var(--verde-claro);
+      color: #15803d;
+    }
+
+    .status-proceso {
+      background: #e0f2fe;
+      color: #0284c7;
+    }
+
+    .status-lleno {
+      background: #0f1c2e;
+      color: #00e5ff;
+    }
+
+    .check-100 {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #00b4d8;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+
+    /* ETIQUETAS PATIO Y ZONA */
+    .tags-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tag-patio {
+      background: var(--azul-metalico);
+      color: white;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .tag-zona {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .cont-detail {
+      font-size: 0.82rem;
+      color: var(--text-dark);
+      margin-bottom: 5px;
+    }
+
+    /* MATERIAL Y PORCENTAJE DE LLENADO */
+    .material-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      margin-top: 8px;
+    }
+
+    .material-comment {
+      font-size: 0.78rem;
+      color: var(--text-dark);
+      margin-bottom: 7px;
+      line-height: 1.35;
+    }
+
+    .material-comment.sin-material {
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    .fill-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--azul-metalico);
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .fill-vacio {
+      background: #22c55e;
+    }
+
+    .fill-proceso {
+      background: var(--azul-capri);
+    }
+
+    .fill-lleno {
+      background: var(--azul-metalico);
+    }
+
+    /* ACCIONES DE TARJETA */
+    .cont-actions-inline {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .btn-mover-wide {
+      flex: 1;
+      background: var(--azul-metalico);
+      color: white;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-mover-wide:hover {
+      background: #18283b;
+    }
+
+    .btn-carga-rapida {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-icon-action {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 6px 9px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.78rem;
+    }
+
+    /* MODALES */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 28, 46, 0.65);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 16px;
+      padding: 1.2rem;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 0.6rem;
+    }
+
+    .modal-header h3 {
+      font-size: 1rem;
+      color: var(--azul-metalico);
+    }
+
+    .close-btn {
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .form-group {
+      margin-bottom: 0.85rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--azul-metalico);
+      margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text-dark);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--azul-capri);
+      padding: 0;
+    }
+
+    .range-badge {
+      min-width: 48px;
+      text-align: center;
+      background: var(--azul-metalico);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .btn-capri {
+      background: var(--azul-capri);
+      color: white;
+    }
+
+    .btn-capri:hover {
+      background: var(--azul-capri-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-dark);
+    }
+  </style>
 </head>
 <body>
 
-  <!-- ENCABEZADO SUPERIOR -->
+  <!-- ENCABEZADO -->
   <header class="main-header">
     <div class="brand">
       <div class="brand-icon">📦</div>
       <div>
         <h1>Control de Contenedores</h1>
-        <p class="subtitle">Patio 1 & Patio 2 | Zonas 1 a 5</p>
+        <p class="subtitle">Patio 1 &amp; Patio 2 · Zonas 1 a 5</p>
       </div>
     </div>
-    <button class="btn-add-header" onclick="abrirModalNuevo()">+</button>
+    <div class="header-actions">
+      <button type="button" class="btn-proyectos-header" onclick="abrirModalProyectos()">🏗️ Proyectos</button>
+      <button type="button" class="btn-add-header" onclick="abrirModalNuevo()" title="Nuevo Contenedor">+</button>
+    </div>
   </header>
 
   <main class="container">
-    
-    <!-- TARJETAS DE MÉTRICAS -->
+    <!-- RESUMEN -->
     <section class="stats-grid">
       <div class="stat-card">
         <div class="stat-header">
           <span class="stat-title">TOTAL CONTENEDORES</span>
-          <span class="stat-icon">📦</span>
+          <span>📦</span>
         </div>
         <div class="stat-value" id="totalCount">0</div>
       </div>
       <div class="stat-card">
         <div class="stat-header">
           <span class="stat-title">EN PATIO 1</span>
-          <span class="stat-icon">🏭</span>
+          <span>🏭</span>
         </div>
         <div class="stat-value" id="patio1Count">0</div>
       </div>
       <div class="stat-card">
         <div class="stat-header">
           <span class="stat-title">EN PATIO 2</span>
-          <span class="stat-icon">🏭</span>
+          <span>🏭</span>
         </div>
         <div class="stat-value" id="patio2Count">0</div>
       </div>
       <div class="stat-card">
         <div class="stat-header">
           <span class="stat-title">PROYECTOS ACTIVOS</span>
-          <span class="stat-icon">🏗️</span>
+          <span>🏗️</span>
         </div>
         <div class="stat-value" id="proyectosCount">0</div>
       </div>
     </section>
 
-    <!-- SELECTOR DE PATIO -->
+    <!-- FILTROS -->
     <section class="patio-selector-card">
       <div class="patio-pills">
-        <button class="patio-pill active" id="tab-todos" onclick="seleccionarPatio('Todos')">
-          <span class="pill-icon">📍</span>
+        <button type="button" class="patio-pill active" id="tab-todos" onclick="seleccionarPatio('Todos')">
+          <span>📍</span>
           <span>Todos los Patios</span>
         </button>
-        <button class="patio-pill" id="tab-patio1" onclick="seleccionarPatio('Patio 1')">
-          <span class="pill-icon">📍</span>
+        <button type="button" class="patio-pill" id="tab-patio1" onclick="seleccionarPatio('Patio 1')">
+          <span>📍</span>
           <span>Patio 1</span>
         </button>
-        <button class="patio-pill" id="tab-patio2" onclick="seleccionarPatio('Patio 2')">
-          <span class="pill-icon">📍</span>
+        <button type="button" class="patio-pill" id="tab-patio2" onclick="seleccionarPatio('Patio 2')">
+          <span>📍</span>
           <span>Patio 2</span>
         </button>
       </div>
 
-      <!-- BÚSQUEDA Y FILTRO DE ZONAS -->
       <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" placeholder="Buscar por Clave, ej. CONT-101..." oninput="renderizarListado()">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Buscar por clave, proyecto o material..." oninput="renderizarListado()">
       </div>
 
       <div class="zona-horizontal-scroll">
         <span class="zona-label">ZONA</span>
-        <button class="zona-chip active" id="zona-todas" onclick="seleccionarZona('Todas')">Todas</button>
-        <button class="zona-chip" id="zona-1" onclick="seleccionarZona('Zona 1')">Zona 1</button>
-        <button class="zona-chip" id="zona-2" onclick="seleccionarZona('Zona 2')">Zona 2</button>
-        <button class="zona-chip" id="zona-3" onclick="seleccionarZona('Zona 3')">Zona 3</button>
-        <button class="zona-chip" id="zona-4" onclick="seleccionarZona('Zona 4')">Zona 4</button>
-        <button class="zona-chip" id="zona-5" onclick="seleccionarZona('Zona 5')">Zona 5</button>
+        <button type="button" class="zona-chip active" id="zona-todas" onclick="seleccionarZona('Todas')">Todas</button>
+        <button type="button" class="zona-chip" id="zona-1" onclick="seleccionarZona('Zona 1')">Zona 1</button>
+        <button type="button" class="zona-chip" id="zona-2" onclick="seleccionarZona('Zona 2')">Zona 2</button>
+        <button type="button" class="zona-chip" id="zona-3" onclick="seleccionarZona('Zona 3')">Zona 3</button>
+        <button type="button" class="zona-chip" id="zona-4" onclick="seleccionarZona('Zona 4')">Zona 4</button>
+        <button type="button" class="zona-chip" id="zona-5" onclick="seleccionarZona('Zona 5')">Zona 5</button>
       </div>
     </section>
 
-    <!-- CONTENEDORES AGRUPADOS POR ZONAS -->
-    <section id="zonasContainer" class="zonas-container">
-      <!-- Se genera dinámicamente por JS dividiendo de Zona 1 a Zona 5 -->
-    </section>
+    <!-- LISTADO POR ZONAS -->
+    <section id="zonasContainer"></section>
   </main>
 
   <!-- MODAL NUEVO / EDITAR CONTENEDOR -->
@@ -103,7 +743,7 @@
       </div>
       <form id="contenedorForm" onsubmit="guardarContenedor(event)">
         <input type="hidden" id="editIndex">
-        
+
         <div class="form-group">
           <label>Clave de Identificación *</label>
           <input type="text" id="clave" required placeholder="Ej. CONT-101" style="text-transform: uppercase;">
@@ -111,7 +751,10 @@
 
         <div class="form-group">
           <label>Proyecto Asignado *</label>
-          <input type="text" id="proyecto" required placeholder="Ej. Minería El Centralito">
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <select id="proyecto" required style="flex: 1;"></select>
+            <button type="button" class="btn btn-capri" onclick="agregarProyectoRapido()">+ Proyecto</button>
+          </div>
         </div>
 
         <div class="form-row">
@@ -135,23 +778,16 @@
         </div>
 
         <div class="form-group">
-          <label>Estado</label>
-          <select id="estado">
-            <option value="En Uso">En Uso</option>
-            <option value="Disponible">Disponible</option>
-            <option value="Reservado">Reservado</option>
-            <option value="Mantenimiento">Mantenimiento</option>
-          </select>
+          <label>Porcentaje de Llenado (0% a 100%)</label>
+          <div class="range-row">
+            <input type="range" id="llenado" min="0" max="100" step="5" value="0" oninput="actualizarBadgeLlenado('llenado', 'llenadoBadge')">
+            <span class="range-badge" id="llenadoBadge">0%</span>
+          </div>
         </div>
 
         <div class="form-group">
-          <label>Detalles / Tipo de Contenedor</label>
-          <input type="text" id="tipo" placeholder="Ej. 40 Pies High Cube">
-        </div>
-
-        <div class="form-group">
-          <label>Observaciones</label>
-          <textarea id="notas" rows="2" placeholder="Cargado con material de minería..."></textarea>
+          <label>Comentario del Material Dentro</label>
+          <textarea id="material" rows="2" placeholder="Ej. Polines de madera, varilla, herramienta... (dejar vacío si no tiene material)"></textarea>
         </div>
 
         <div class="modal-actions">
@@ -162,16 +798,64 @@
     </div>
   </div>
 
+  <!-- MODAL RÁPIDO DE MATERIAL Y LLENADO -->
+  <div class="modal" id="modalCarga">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Material y Llenado <span id="cargaClaveTag"></span></h3>
+        <span class="close-btn" onclick="cerrarModal('modalCarga')">&times;</span>
+      </div>
+      <form onsubmit="guardarCargaRapida(event)">
+        <input type="hidden" id="cargaIndex">
+
+        <div class="form-group">
+          <label>Porcentaje de Llenado</label>
+          <div class="range-row">
+            <input type="range" id="cargaLlenado" min="0" max="100" step="5" value="0" oninput="actualizarBadgeLlenado('cargaLlenado', 'cargaLlenadoBadge')">
+            <span class="range-badge" id="cargaLlenadoBadge">0%</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Comentario del Material Dentro</label>
+          <textarea id="cargaMaterial" rows="3" placeholder="Describe el material que tiene dentro..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalCarga')">Cancelar</button>
+          <button type="submit" class="btn btn-capri">Actualizar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL GESTIÓN DE PROYECTOS -->
+  <div class="modal" id="modalProyectos">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Proyectos</h3>
+        <span class="close-btn" onclick="cerrarModal('modalProyectos')">&times;</span>
+      </div>
+      <form onsubmit="agregarProyectoDesdeModal(event)" style="display: flex; gap: 6px; margin-bottom: 1rem;">
+        <input type="text" id="nuevoProyectoInput" required placeholder="Nuevo proyecto..." style="flex: 1; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.85rem;">
+        <button type="submit" class="btn btn-capri">+ Agregar</button>
+      </form>
+      <div id="listaProyectosModal" style="display: flex; flex-direction: column; gap: 6px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalProyectos')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL MOVER DE ZONA / PATIO -->
   <div class="modal" id="modalMover">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Reubicar Contenedor <span id="moverClaveTag"></span></h3>
+        <h3>Mover Contenedor <span id="moverClaveTag"></span></h3>
         <span class="close-btn" onclick="cerrarModal('modalMover')">&times;</span>
       </div>
-      <form id="moverForm" onsubmit="confirmarMovimiento(event)">
+      <form onsubmit="confirmarMovimiento(event)">
         <input type="hidden" id="moverIndex">
-        
         <div class="form-row">
           <div class="form-group">
             <label>Nuevo Patio</label>
@@ -191,7 +875,6 @@
             </select>
           </div>
         </div>
-
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalMover')">Cancelar</button>
           <button type="submit" class="btn btn-capri">Confirmar Mover</button>
@@ -200,6 +883,402 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script>
+    const PROYECTOS_BASE = [
+      "Antananarivo Housing",
+      "Antananarivo Templo",
+      "Brazzaville",
+      "Toluca",
+      "Cuernavaca Templo",
+      "Cuernavaca Housing"
+    ];
+
+    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v2')) || [...PROYECTOS_BASE];
+    PROYECTOS_BASE.forEach(p => {
+      if (!proyectos.includes(p)) proyectos.push(p);
+    });
+
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v2')) || [
+      { clave: "CONT-101", proyecto: "Antananarivo Housing", patio: "Patio 1", zona: "Zona 1", llenado: 100, material: "Paneles y tornillería de vivienda" },
+      { clave: "CONT-102", proyecto: "Toluca", patio: "Patio 1", zona: "Zona 1", llenado: 0, material: "" },
+      { clave: "CONT-401", proyecto: "Antananarivo Templo", patio: "Patio 2", zona: "Zona 1", llenado: 55, material: "Acero estructural y anclajes" },
+      { clave: "CONT-201", proyecto: "Brazzaville", patio: "Patio 1", zona: "Zona 2", llenado: 80, material: "Tubería y conexiones hidráulicas" },
+      { clave: "CONT-301", proyecto: "Cuernavaca Templo", patio: "Patio 1", zona: "Zona 3", llenado: 0, material: "" },
+      { clave: "CONT-501", proyecto: "Cuernavaca Housing", patio: "Patio 2", zona: "Zona 4", llenado: 100, material: "Cancelaría y accesorios completos" }
+    ];
+
+    let patioFiltro = 'Todos';
+    let zonaFiltro = 'Todas';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      localStorage.setItem('proyectos_contenedores_v2', JSON.stringify(proyectos));
+      poblarSelectProyectos();
+      renderizarListado();
+    });
+
+    function guardarDatos() {
+      localStorage.setItem('contenedores_v2', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v2', JSON.stringify(proyectos));
+      poblarSelectProyectos();
+      renderizarListado();
+    }
+
+    function actualizarBadgeLlenado(inputId, badgeId) {
+      const val = document.getElementById(inputId).value;
+      document.getElementById(badgeId).innerText = `${val}%`;
+    }
+
+    function obtenerEstatusContenedor(c) {
+      const pct = Number(c.llenado) || 0;
+      const tieneMaterial = Boolean(c.material && c.material.trim() !== '');
+
+      if (pct >= 100) {
+        return {
+          tipo: 'lleno',
+          texto: '100% Lleno',
+          badgeClass: 'status-lleno',
+          barClass: 'fill-lleno'
+        };
+      }
+
+      if (pct === 0 && !tieneMaterial) {
+        return {
+          tipo: 'vacio',
+          texto: 'Vacío',
+          badgeClass: 'status-vacio',
+          barClass: 'fill-vacio'
+        };
+      }
+
+      return {
+        tipo: 'proceso',
+        texto: 'En proceso',
+        badgeClass: 'status-proceso',
+        barClass: 'fill-proceso'
+      };
+    }
+
+    function poblarSelectProyectos(seleccionado = '') {
+      const select = document.getElementById('proyecto');
+      if (!select) return;
+
+      contenedores.forEach(c => {
+        if (c.proyecto && !proyectos.includes(c.proyecto)) {
+          proyectos.push(c.proyecto);
+        }
+      });
+
+      select.innerHTML = '';
+      proyectos.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        if (p === seleccionado) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function agregarProyectoRapido() {
+      const nombre = prompt('Nombre del nuevo proyecto:');
+      if (!nombre) return;
+      const limpio = nombre.trim();
+      if (!limpio) return;
+      if (!proyectos.includes(limpio)) {
+        proyectos.push(limpio);
+        guardarDatos();
+      }
+      poblarSelectProyectos(limpio);
+    }
+
+    function abrirModalProyectos() {
+      renderizarListaProyectosModal();
+      document.getElementById('modalProyectos').classList.add('active');
+    }
+
+    function agregarProyectoDesdeModal(e) {
+      e.preventDefault();
+      const input = document.getElementById('nuevoProyectoInput');
+      const nombre = input.value.trim();
+      if (!nombre) return;
+      if (!proyectos.includes(nombre)) {
+        proyectos.push(nombre);
+        guardarDatos();
+      }
+      input.value = '';
+      renderizarListaProyectosModal();
+    }
+
+    function eliminarProyecto(nombre) {
+      if (contenedores.some(c => c.proyecto === nombre)) {
+        alert(`"${nombre}" tiene contenedores asignados.`);
+        return;
+      }
+      if (confirm(`¿Eliminar el proyecto "${nombre}"?`)) {
+        proyectos = proyectos.filter(p => p !== nombre);
+        guardarDatos();
+        renderizarListaProyectosModal();
+      }
+    }
+
+    function renderizarListaProyectosModal() {
+      const cont = document.getElementById('listaProyectosModal');
+      cont.innerHTML = proyectos.map(p => {
+        const total = contenedores.filter(c => c.proyecto === p).length;
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;padding:8px 10px;border-radius:8px;">
+            <div>
+              <div style="font-size:0.82rem;font-weight:700;color:#0f1c2e;">${p}</div>
+              <div style="font-size:0.7rem;color:#64748b;">${total} contenedor(es)</div>
+            </div>
+            <button type="button" onclick="eliminarProyecto('${p.replace(/'/g, "\\'")}')" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:4px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function seleccionarPatio(patio) {
+      patioFiltro = patio;
+      document.querySelectorAll('.patio-pill').forEach(b => b.classList.remove('active'));
+      if (patio === 'Todos') document.getElementById('tab-todos').classList.add('active');
+      if (patio === 'Patio 1') document.getElementById('tab-patio1').classList.add('active');
+      if (patio === 'Patio 2') document.getElementById('tab-patio2').classList.add('active');
+      renderizarListado();
+    }
+
+    function seleccionarZona(zona) {
+      zonaFiltro = zona;
+      document.querySelectorAll('.zona-chip').forEach(b => b.classList.remove('active'));
+      const idBtn = zona === 'Todas' ? 'zona-todas' : `zona-${zona.replace('Zona ', '')}`;
+      document.getElementById(idBtn).classList.add('active');
+      renderizarListado();
+    }
+
+    function renderizarListado() {
+      const zonasContainer = document.getElementById('zonasContainer');
+      const busqueda = document.getElementById('searchInput').value.toLowerCase();
+      zonasContainer.innerHTML = '';
+
+      let p1 = 0, p2 = 0;
+      const proyectosActivos = new Set();
+
+      contenedores.forEach(c => {
+        if (c.patio === 'Patio 1') p1++;
+        if (c.patio === 'Patio 2') p2++;
+        if (c.proyecto) proyectosActivos.add(c.proyecto);
+      });
+
+      document.getElementById('totalCount').innerText = contenedores.length;
+      document.getElementById('patio1Count').innerText = p1;
+      document.getElementById('patio2Count').innerText = p2;
+      document.getElementById('proyectosCount').innerText = proyectosActivos.size;
+
+      const filtrados = contenedores.filter(c => {
+        const cumplePatio = (patioFiltro === 'Todos' || c.patio === patioFiltro);
+        const cumpleZona = (zonaFiltro === 'Todas' || c.zona === zonaFiltro);
+        const cumpleSearch =
+          c.clave.toLowerCase().includes(busqueda) ||
+          c.proyecto.toLowerCase().includes(busqueda) ||
+          (c.material && c.material.toLowerCase().includes(busqueda));
+        return cumplePatio && cumpleZona && cumpleSearch;
+      });
+
+      const zonas = ['Zona 1', 'Zona 2', 'Zona 3', 'Zona 4', 'Zona 5'];
+
+      zonas.forEach(zonaNombre => {
+        if (zonaFiltro !== 'Todas' && zonaFiltro !== zonaNombre) return;
+        const contsEnZona = filtrados.filter(c => c.zona === zonaNombre);
+        if (!contsEnZona.length) return;
+
+        const zonaBlock = document.createElement('div');
+        zonaBlock.className = 'zona-block';
+
+        const cartasHtml = contsEnZona.map(c => {
+          const idx = contenedores.indexOf(c);
+          const pct = Math.min(100, Math.max(0, Number(c.llenado) || 0));
+          const estatus = obtenerEstatusContenedor(c);
+          const tieneMaterial = Boolean(c.material && c.material.trim() !== '');
+
+          let indicadorDerecha = '';
+          if (estatus.tipo === 'vacio') {
+            indicadorDerecha = `
+              <button type="button" class="btn-vacio-pulse" title="Contenedor vacío — clic para registrar material" onclick="abrirModalCarga(${idx})">●</button>
+              <span class="badge-status ${estatus.badgeClass}">${estatus.texto}</span>
+            `;
+          } else if (estatus.tipo === 'lleno') {
+            indicadorDerecha = `
+              <span class="badge-status ${estatus.badgeClass}">
+                <span class="check-100">✓</span> ${estatus.texto}
+              </span>
+            `;
+          } else {
+            indicadorDerecha = `
+              <span class="badge-status ${estatus.badgeClass}">${estatus.texto}</span>
+            `;
+          }
+
+          return `
+            <div class="cont-card">
+              <div class="cont-header">
+                <span class="cont-clave">${c.clave}</span>
+                <div class="status-area">${indicadorDerecha}</div>
+              </div>
+
+              <div class="tags-row">
+                <span class="tag-patio">${c.patio}</span>
+                <span class="tag-zona">${c.zona}</span>
+              </div>
+
+              <div class="cont-detail">🏗️ <strong>Proyecto:</strong> ${c.proyecto}</div>
+
+              <div class="material-box">
+                <div class="material-comment ${!tieneMaterial ? 'sin-material' : ''}">
+                  ${tieneMaterial ? `🧱 <strong>Material:</strong> ${c.material}` : '🟢 Sin material dentro (vacío)'}
+                </div>
+                <div class="fill-header">
+                  <span>Porcentaje de llenado</span>
+                  <span>${pct}%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill ${estatus.barClass}" style="width: ${pct}%;"></div>
+                </div>
+              </div>
+
+              <div class="cont-actions-inline">
+                <button type="button" class="btn-mover-wide" onclick="abrirModalMover(${idx})">📍 Mover</button>
+                <button type="button" class="btn-carga-rapida" onclick="abrirModalCarga(${idx})">📊 Llenado</button>
+                <button type="button" class="btn-icon-action" onclick="editarContenedor(${idx})" title="Editar">✏️</button>
+                <button type="button" class="btn-icon-action" onclick="eliminarContenedor(${idx})" title="Eliminar">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        zonaBlock.innerHTML = `
+          <div class="zona-block-header">
+            <div class="zona-block-left">
+              <span>📍</span>
+              <span class="zona-block-title">${zonaNombre}</span>
+            </div>
+            <span class="zona-block-count">${contsEnZona.length} contenedor(es)</span>
+          </div>
+          ${cartasHtml}
+        `;
+
+        zonasContainer.appendChild(zonaBlock);
+      });
+
+      if (!zonasContainer.innerHTML) {
+        zonasContainer.innerHTML = `<p style="text-align:center;color:#64748b;padding:2rem;">No hay contenedores con este filtro.</p>`;
+      }
+    }
+
+    function abrirModalNuevo() {
+      poblarSelectProyectos();
+      document.getElementById('modalTitle').innerText = 'Nuevo Contenedor';
+      document.getElementById('editIndex').value = '-1';
+      document.getElementById('contenedorForm').reset();
+      document.getElementById('llenado').value = 0;
+      actualizarBadgeLlenado('llenado', 'llenadoBadge');
+      poblarSelectProyectos();
+      document.getElementById('modalForm').classList.add('active');
+    }
+
+    function editarContenedor(index) {
+      const c = contenedores[index];
+      poblarSelectProyectos(c.proyecto);
+      document.getElementById('modalTitle').innerText = 'Editar Contenedor';
+      document.getElementById('editIndex').value = index;
+      document.getElementById('clave').value = c.clave;
+      document.getElementById('proyecto').value = c.proyecto;
+      document.getElementById('patio').value = c.patio;
+      document.getElementById('zona').value = c.zona;
+      document.getElementById('llenado').value = Number(c.llenado) || 0;
+      actualizarBadgeLlenado('llenado', 'llenadoBadge');
+      document.getElementById('material').value = c.material || '';
+      document.getElementById('modalForm').classList.add('active');
+    }
+
+    function guardarContenedor(e) {
+      e.preventDefault();
+      const index = parseInt(document.getElementById('editIndex').value, 10);
+      const claveInput = document.getElementById('clave').value.trim().toUpperCase();
+      const proyectoSel = document.getElementById('proyecto').value.trim();
+
+      if (index === -1 && contenedores.some(c => c.clave === claveInput)) {
+        alert('Esa clave de contenedor ya existe.');
+        return;
+      }
+
+      if (proyectoSel && !proyectos.includes(proyectoSel)) {
+        proyectos.push(proyectoSel);
+      }
+
+      const data = {
+        clave: claveInput,
+        proyecto: proyectoSel,
+        patio: document.getElementById('patio').value,
+        zona: document.getElementById('zona').value,
+        llenado: Number(document.getElementById('llenado').value) || 0,
+        material: document.getElementById('material').value.trim()
+      };
+
+      if (index === -1) {
+        contenedores.push(data);
+      } else {
+        contenedores[index] = data;
+      }
+
+      guardarDatos();
+      cerrarModal('modalForm');
+    }
+
+    function abrirModalCarga(index) {
+      const c = contenedores[index];
+      document.getElementById('cargaIndex').value = index;
+      document.getElementById('cargaClaveTag').innerText = `(${c.clave})`;
+      document.getElementById('cargaLlenado').value = Number(c.llenado) || 0;
+      actualizarBadgeLlenado('cargaLlenado', 'cargaLlenadoBadge');
+      document.getElementById('cargaMaterial').value = c.material || '';
+      document.getElementById('modalCarga').classList.add('active');
+    }
+
+    function guardarCargaRapida(e) {
+      e.preventDefault();
+      const index = parseInt(document.getElementById('cargaIndex').value, 10);
+      contenedores[index].llenado = Number(document.getElementById('cargaLlenado').value) || 0;
+      contenedores[index].material = document.getElementById('cargaMaterial').value.trim();
+      guardarDatos();
+      cerrarModal('modalCarga');
+    }
+
+    function abrirModalMover(index) {
+      const c = contenedores[index];
+      document.getElementById('moverIndex').value = index;
+      document.getElementById('moverClaveTag').innerText = `(${c.clave})`;
+      document.getElementById('nuevoPatio').value = c.patio;
+      document.getElementById('nuevaZona').value = c.zona;
+      document.getElementById('modalMover').classList.add('active');
+    }
+
+    function confirmarMovimiento(e) {
+      e.preventDefault();
+      const index = parseInt(document.getElementById('moverIndex').value, 10);
+      contenedores[index].patio = document.getElementById('nuevoPatio').value;
+      contenedores[index].zona = document.getElementById('nuevaZona').value;
+      guardarDatos();
+      cerrarModal('modalMover');
+    }
+
+    function eliminarContenedor(index) {
+      if (confirm(`¿Eliminar el contenedor ${contenedores[index].clave}?`)) {
+        contenedores.splice(index, 1);
+        guardarDatos();
+      }
+    }
+
+    function cerrarModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+  </script>
 </body>
 </html>
