@@ -510,6 +510,75 @@
       border-radius: 5px;
     }
 
+    .tag-tipo-nac {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .tag-tipo-intl {
+      background: #ede9fe;
+      color: #5b21b6;
+      border: 1px solid #c4b5fd;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    /* ALERTA DE PESO */
+    .peso-monitor-box {
+      border-radius: 10px;
+      padding: 0.62rem 0.75rem;
+      margin-bottom: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .peso-monitor-box.peso-alerta {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+
+    .peso-monitor-box.peso-excedido {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    .peso-monitor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--azul-metalico);
+      margin-bottom: 4px;
+    }
+
+    .peso-alert-banner {
+      font-size: 0.71rem;
+      font-weight: 800;
+      margin-top: 5px;
+      padding: 4px 7px;
+      border-radius: 6px;
+    }
+
+    .peso-alert-banner.warn {
+      background: #fde68a;
+      color: #92400e;
+    }
+
+    .peso-alert-banner.danger {
+      background: #fecaca;
+      color: #991b1b;
+    }
+
     .project-info-box {
       border-radius: 10px;
       padding: 0.68rem 0.78rem;
@@ -1249,6 +1318,9 @@
     .fill-vacio { background: #22c55e; }
     .fill-proceso { background: var(--azul-capri); }
     .fill-lleno { background: var(--azul-metalico); }
+    .fill-peso-ok { background: #0284c7; }
+    .fill-peso-warn { background: #d97706; }
+    .fill-peso-danger { background: #dc2626; }
 
     .cont-actions-inline {
       display: flex;
@@ -1618,9 +1690,10 @@
         <div class="form-group">
           <label>Proyecto Asignado *</label>
           <div style="display: flex; gap: 6px; align-items: center;">
-            <select id="proyecto" required style="flex: 1;"></select>
+            <select id="proyecto" required style="flex: 1;" onchange="recalcularPorcentajeTarimas('form')"></select>
             <button type="button" class="btn btn-capri" onclick="agregarProyectoRapido()">+ Proyecto</button>
           </div>
+          <div class="auto-calc-note" id="formLimitePesoInfo"></div>
         </div>
 
         <div class="form-row">
@@ -1682,20 +1755,20 @@
           </div>
         </div>
 
-        <!-- CROQUIS VERTICAL A ESCALA REAL -->
+        <!-- CROQUIS VERTICAL A ESCALA REAL + PESO DE TARIMA -->
         <div class="tarima-builder-box">
           <div class="tarima-builder-title">
-            <span>📐 Croquis Vertical a Escala (Largo × Ancho Real)</span>
-            <span id="formTarimasResumenBadge" style="font-size:0.69rem;color:#0369a1;">0 tarima(s) · 0%</span>
+            <span>📐 Croquis a Escala (Largo × Ancho) y Peso</span>
+            <span id="formTarimasResumenBadge" style="font-size:0.69rem;color:#0369a1;">0 tarima(s) · 0.00 / 22.00 t</span>
           </div>
 
           <div class="form-row" style="margin-bottom:6px;">
             <div class="form-group" style="margin-bottom:0;">
-              <label>Largo tarima (m)</label>
+              <label>Largo (m)</label>
               <input type="number" id="formTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.10">
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label>Ancho tarima (m)</label>
+              <label>Ancho (m)</label>
               <input type="number" id="formTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.15">
             </div>
             <div class="form-group" style="margin-bottom:0;">
@@ -1704,15 +1777,29 @@
             </div>
           </div>
 
-          <div class="form-group" style="margin-bottom:6px;">
-            <label>OT / Material (opcional)</label>
-            <input type="text" id="formTarimaNota" placeholder="Ej. OT-101 · Placas base">
+          <div class="form-row" style="margin-bottom:6px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Peso tarima *</label>
+              <input type="number" id="formTarimaPeso" step="0.01" min="0" placeholder="Ej. 1.85">
+            </div>
+            <div class="form-group" style="margin-bottom:0;max-width:95px;">
+              <label>Unidad</label>
+              <select id="formTarimaPesoUnidad">
+                <option value="t">Ton (t)</option>
+                <option value="kg">Kg</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;flex:1.4;">
+              <label>OT / Material (opcional)</label>
+              <input type="text" id="formTarimaNota" placeholder="Ej. OT-101 · Placas">
+            </div>
           </div>
 
-          <button type="button" class="btn btn-capri" style="width:100%;margin-bottom:8px;" onclick="agregarTarimaDesde('form')">+ Agregar Tarima en Orden y Calcular %</button>
+          <button type="button" class="btn btn-capri" style="width:100%;margin-bottom:8px;" onclick="agregarTarimaDesde('form')">+ Agregar Tarima y Calcular Peso / %</button>
 
           <div id="formCroquisPreview"></div>
           <div class="auto-calc-note" id="formAutoCalcNote"></div>
+          <div id="formPesoAlertaBox"></div>
           <div class="tarima-draft-list" id="formTarimaLista"></div>
         </div>
 
@@ -1789,7 +1876,7 @@
   <div class="modal" id="modalCarga">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Órdenes, Tarimas y Llenado <span id="cargaClaveTag"></span></h3>
+        <h3>Órdenes, Tarimas, Peso y Llenado <span id="cargaClaveTag"></span></h3>
         <span class="close-btn" onclick="cerrarModal('modalCarga')">&times;</span>
       </div>
       <form onsubmit="guardarCargaRapida(event)">
@@ -1808,17 +1895,17 @@
 
         <div class="tarima-builder-box">
           <div class="tarima-builder-title">
-            <span>📐 Croquis Vertical a Escala (Largo × Ancho Real)</span>
-            <span id="cargaTarimasResumenBadge" style="font-size:0.69rem;color:#0369a1;">0 tarima(s) · 0%</span>
+            <span>📐 Croquis a Escala (Largo × Ancho) y Peso</span>
+            <span id="cargaTarimasResumenBadge" style="font-size:0.69rem;color:#0369a1;">0 tarima(s) · 0.00 / 22.00 t</span>
           </div>
 
           <div class="form-row" style="margin-bottom:6px;">
             <div class="form-group" style="margin-bottom:0;">
-              <label>Largo tarima (m)</label>
+              <label>Largo (m)</label>
               <input type="number" id="cargaTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.10">
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label>Ancho tarima (m)</label>
+              <label>Ancho (m)</label>
               <input type="number" id="cargaTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.20">
             </div>
             <div class="form-group" style="margin-bottom:0;">
@@ -1827,15 +1914,29 @@
             </div>
           </div>
 
-          <div class="form-group" style="margin-bottom:6px;">
-            <label>OT / Material (opcional)</label>
-            <input type="text" id="cargaTarimaNota" placeholder="Ej. OT-205 · Tubería">
+          <div class="form-row" style="margin-bottom:6px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Peso tarima *</label>
+              <input type="number" id="cargaTarimaPeso" step="0.01" min="0" placeholder="Ej. 2.10">
+            </div>
+            <div class="form-group" style="margin-bottom:0;max-width:95px;">
+              <label>Unidad</label>
+              <select id="cargaTarimaPesoUnidad">
+                <option value="t">Ton (t)</option>
+                <option value="kg">Kg</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;flex:1.4;">
+              <label>OT / Material (opcional)</label>
+              <input type="text" id="cargaTarimaNota" placeholder="Ej. OT-205 · Tubería">
+            </div>
           </div>
 
-          <button type="button" class="btn btn-capri" style="width:100%;margin-bottom:8px;" onclick="agregarTarimaDesde('carga')">+ Agregar Tarima en Orden y Calcular %</button>
+          <button type="button" class="btn btn-capri" style="width:100%;margin-bottom:8px;" onclick="agregarTarimaDesde('carga')">+ Agregar Tarima y Calcular Peso / %</button>
 
           <div id="cargaCroquisPreview"></div>
           <div class="auto-calc-note" id="cargaAutoCalcNote"></div>
+          <div id="cargaPesoAlertaBox"></div>
           <div class="tarima-draft-list" id="cargaTarimaLista"></div>
         </div>
 
@@ -1932,15 +2033,19 @@
     </div>
   </div>
 
-  <!-- MODAL GESTIÓN DE PROYECTOS -->
+  <!-- MODAL GESTIÓN DE PROYECTOS (NACIONAL 22t / INTERNACIONAL 19t) -->
   <div class="modal" id="modalProyectos">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>Proyectos</h3>
+        <h3>Proyectos (Nacional 22t / Internacional 19t)</h3>
         <span class="close-btn" onclick="cerrarModal('modalProyectos')">&times;</span>
       </div>
-      <form onsubmit="agregarProyectoDesdeModal(event)" style="display: flex; gap: 6px; margin-bottom: 1rem;">
-        <input type="text" id="nuevoProyectoInput" required placeholder="Nuevo proyecto..." style="flex: 1; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.85rem;">
+      <form onsubmit="agregarProyectoDesdeModal(event)" style="display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap;">
+        <input type="text" id="nuevoProyectoInput" required placeholder="Nombre del proyecto..." style="flex: 1.4; min-width: 150px; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.85rem;">
+        <select id="nuevoProyectoTipo" style="flex: 1; min-width: 120px; padding: 8px 8px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.82rem; font-weight: 700;">
+          <option value="Nacional">Nacional (Máx. 22 t)</option>
+          <option value="Internacional">Internacional (Máx. 19 t)</option>
+        </select>
         <button type="submit" class="btn btn-capri">+ Agregar</button>
       </form>
       <div id="listaProyectosModal" style="display: flex; flex-direction: column; gap: 6px;"></div>
@@ -2014,13 +2119,18 @@
 
   <script>
     const PROYECTOS_BASE = [
-      "Antananarivo Housing",
-      "Antananarivo Templo",
-      "Brazzaville",
-      "Toluca",
-      "Cuernavaca Templo",
-      "Cuernavaca Housing"
+      { nombre: "Antananarivo Housing", tipo: "Internacional" },
+      { nombre: "Antananarivo Templo", tipo: "Internacional" },
+      { nombre: "Brazzaville", tipo: "Internacional" },
+      { nombre: "Toluca", tipo: "Nacional" },
+      { nombre: "Cuernavaca Templo", tipo: "Nacional" },
+      { nombre: "Cuernavaca Housing", tipo: "Nacional" }
     ];
+
+    const LIMITES_PESO_TONELADAS = {
+      "Nacional": 22,
+      "Internacional": 19
+    };
 
     const SUPERVISORES_BASE = [
       "Tonny Macías",
@@ -2060,19 +2170,46 @@
       "40 pies": { largo: 12.03, ancho: 2.35 }
     };
 
-    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v26')) || [...PROYECTOS_BASE];
-    PROYECTOS_BASE.forEach(p => { if (!proyectos.includes(p)) proyectos.push(p); });
+    function normalizarCatalogoProyectos(raw) {
+      const lista = Array.isArray(raw) ? raw : [];
+      const mapa = new Map();
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v26')) || [...SUPERVISORES_BASE];
+      PROYECTOS_BASE.forEach(item => {
+        mapa.set(item.nombre, { nombre: item.nombre, tipo: item.tipo });
+      });
+
+      lista.forEach(item => {
+        if (typeof item === 'string') {
+          const nombre = item.trim();
+          if (!nombre) return;
+          if (!mapa.has(nombre)) {
+            mapa.set(nombre, { nombre, tipo: 'Nacional' });
+          }
+        } else if (item && typeof item === 'object' && item.nombre) {
+          const nombre = String(item.nombre).trim();
+          if (!nombre) return;
+          const tipo = item.tipo === 'Internacional' ? 'Internacional' : 'Nacional';
+          mapa.set(nombre, { nombre, tipo });
+        }
+      });
+
+      return Array.from(mapa.values());
+    }
+
+    let proyectos = normalizarCatalogoProyectos(
+      JSON.parse(localStorage.getItem('proyectos_contenedores_v27') || localStorage.getItem('proyectos_contenedores_v26') || 'null')
+    );
+
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v27') || localStorage.getItem('supervisores_contenedores_v26') || 'null') || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => { if (!supervisores.includes(s)) supervisores.push(s); });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v26')) || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v27') || localStorage.getItem('lideres_contenedores_v26') || 'null') || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => { if (!lideres.includes(l)) lideres.push(l); });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v26')) || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v27') || localStorage.getItem('disciplinas_contenedores_v26') || 'null') || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => { if (!disciplinas.includes(d)) disciplinas.push(d); });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v26')) || [
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v27') || localStorage.getItem('contenedores_v26') || 'null') || [
       {
         clave: "CONT-101",
         capacidad: "40 pies",
@@ -2087,8 +2224,8 @@
         llenado: 100,
         material: "Tarimas acomodadas por frente de trabajo",
         tarimasCroquis: [
-          { numero: 1, lado: "derecha", largo: 1.10, ancho: 1.15, alto: 1.10, nota: "OT-101 · Columnas" },
-          { numero: 2, lado: "izquierda", largo: 1.10, ancho: 1.20, alto: 0.95, nota: "OT-104 · Conduit" }
+          { numero: 1, lado: "derecha", largo: 1.10, ancho: 1.15, alto: 1.10, pesoTon: 8.50, nota: "OT-101 · Columnas" },
+          { numero: 2, lado: "izquierda", largo: 1.10, ancho: 1.20, alto: 0.95, pesoTon: 8.20, nota: "OT-104 · Conduit" }
         ],
         ordenesTrabajo: [
           { ot: "OT-101", disciplina: "Estructura", pallets: 6, material: "Columnas, placas y tornillería", fotos: [] },
@@ -2125,63 +2262,10 @@
         llenado: 55,
         material: "Listo para completar siguiente tarima",
         tarimasCroquis: [
-          { numero: 1, lado: "derecha", largo: 1.50, ancho: 1.10, alto: 1.20, nota: "OT-210 · Válvulas" }
+          { numero: 1, lado: "derecha", largo: 1.50, ancho: 1.10, alto: 1.20, pesoTon: 11.40, nota: "OT-210 · Válvulas" }
         ],
         ordenesTrabajo: [
           { ot: "OT-210", disciplina: "Mecánica / Piping", pallets: 5, material: "Válvulas, codos y soportes", fotos: [] }
-        ]
-      },
-      {
-        clave: "CONT-201",
-        capacidad: "20 pies",
-        largoContenedor: 5.90,
-        anchoContenedor: 2.35,
-        proyecto: "Brazzaville",
-        supervisor: "Tonny Macías",
-        liderProyecto: "Arq. Homer Lima",
-        color: "#DC2626",
-        patio: "Patio 1",
-        zona: "Zona 2",
-        llenado: 80,
-        material: "Tubería y conexiones hidráulicas",
-        tarimasCroquis: [],
-        ordenesTrabajo: [
-          { ot: "OT-305", disciplina: "Mecánica / Piping", pallets: 4, material: "Tubería PVC y conexiones", fotos: [] },
-          { ot: "OT-309", disciplina: "Civil / Arquitectura", pallets: 2, material: "Selladores y anclas químicas", fotos: [] }
-        ]
-      },
-      {
-        clave: "CONT-301",
-        capacidad: "40 pies",
-        largoContenedor: 12.03,
-        anchoContenedor: 2.35,
-        proyecto: "Cuernavaca Templo",
-        supervisor: "Fernando Valdez",
-        liderProyecto: "Arq. Nohelia García",
-        color: "#64748B",
-        patio: "Patio 1",
-        zona: "Zona 3",
-        llenado: 0,
-        material: "",
-        tarimasCroquis: [],
-        ordenesTrabajo: []
-      },
-      {
-        clave: "CONT-501",
-        capacidad: "20 pies",
-        largoContenedor: 5.90,
-        anchoContenedor: 2.35,
-        proyecto: "Cuernavaca Housing",
-        supervisor: "Angel Rubio",
-        liderProyecto: "Arq. Rodolfo López",
-        color: "#7F1D1D",
-        patio: "Patio 2",
-        zona: "Zona 4",
-        llenado: 100,
-        material: "Cancelaría y accesorios completos",
-        tarimasCroquis: [],
-        ordenesTrabajo: [
-          { ot: "OT-512", disciplina: "Acabados / Carpintería", pallets: 5, material: "Marcos, puertas y herrajes", fotos: [] }
         ]
       }
     ];
@@ -2199,15 +2283,35 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       sincronizarCatalogos();
-      localStorage.setItem('proyectos_contenedores_v26', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v26', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v26', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v26', JSON.stringify(disciplinas));
+      persistirLocalStorage();
       poblarSelectProyectos();
       poblarSelectPersonas();
       poblarSelectDisciplinas();
       renderizarListado();
     });
+
+    function obtenerProyectoInfo(nombreProyecto) {
+      const encontrado = proyectos.find(p => p.nombre === nombreProyecto);
+      if (encontrado) return encontrado;
+      return { nombre: nombreProyecto || 'General', tipo: 'Nacional' };
+    }
+
+    function obtenerLimitePesoPorProyecto(nombreProyecto) {
+      const info = obtenerProyectoInfo(nombreProyecto);
+      const tipo = info.tipo === 'Internacional' ? 'Internacional' : 'Nacional';
+      return {
+        tipo,
+        limiteTon: LIMITES_PESO_TONELADAS[tipo] || 22
+      };
+    }
+
+    function persistirLocalStorage() {
+      localStorage.setItem('contenedores_v27', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v27', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v27', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v27', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v27', JSON.stringify(disciplinas));
+    }
 
     function sincronizarCatalogos() {
       contenedores.forEach(c => {
@@ -2216,8 +2320,17 @@
         if (!(Number(c.anchoContenedor) > 0)) c.anchoContenedor = ref.ancho;
         if (!Array.isArray(c.ordenesTrabajo)) c.ordenesTrabajo = [];
         if (!Array.isArray(c.tarimasCroquis)) c.tarimasCroquis = [];
+
+        c.tarimasCroquis.forEach(t => {
+          const pesoRaw = Number(t.pesoTon);
+          t.pesoTon = Number.isFinite(pesoRaw) && pesoRaw > 0 ? Number(pesoRaw.toFixed(3)) : 0;
+        });
+
         normalizarOrdenTarimas(c.tarimasCroquis);
-        if (c.proyecto && !proyectos.includes(c.proyecto)) proyectos.push(c.proyecto);
+
+        if (c.proyecto && !proyectos.some(p => p.nombre === c.proyecto)) {
+          proyectos.push({ nombre: c.proyecto, tipo: 'Nacional' });
+        }
         if (c.supervisor && !supervisores.includes(c.supervisor)) supervisores.push(c.supervisor);
         if (c.liderProyecto && !lideres.includes(c.liderProyecto)) lideres.push(c.liderProyecto);
         c.ordenesTrabajo.forEach(item => {
@@ -2238,7 +2351,6 @@
       recalcularPorcentajeTarimas('form');
     }
 
-    /* ORDEN DE AGREGADO (#1, #2, #3...): IMPARES (1, 3, 5...) = DERECHA; PARES (2, 4, 6...) = IZQUIERDA */
     function normalizarOrdenTarimas(lista) {
       if (!Array.isArray(lista)) return;
       lista.forEach((t, idx) => {
@@ -2246,6 +2358,83 @@
         t.numero = num;
         t.lado = (num % 2 === 1) ? 'derecha' : 'izquierda';
       });
+    }
+
+    function calcularPesoTotalTon(lista) {
+      const tarimas = Array.isArray(lista) ? lista : [];
+      const total = tarimas.reduce((acc, t) => acc + (Number(t.pesoTon) || 0), 0);
+      return Number(total.toFixed(3));
+    }
+
+    function evaluarEstadoPeso(pesoTon, nombreProyecto) {
+      const { tipo, limiteTon } = obtenerLimitePesoPorProyecto(nombreProyecto);
+      const pctPeso = limiteTon > 0 ? Math.round((pesoTon / limiteTon) * 1000) / 10 : 0;
+      const restanteTon = Number((limiteTon - pesoTon).toFixed(2));
+      const excedidoTon = Number((pesoTon - limiteTon).toFixed(2));
+
+      let nivel = 'ok';
+      let tituloAlerta = '';
+      let mensajeAlerta = '';
+      let barClass = 'fill-peso-ok';
+      let boxClass = '';
+
+      if (pesoTon > limiteTon) {
+        nivel = 'excedido';
+        tituloAlerta = `🚨 LÍMITE DE PESO SUPERADO (${tipo} · Máx. ${limiteTon} t)`;
+        mensajeAlerta = `El peso actual (${pesoTon.toFixed(2)} t) supera el límite de ${limiteTon} t por ${excedidoTon.toFixed(2)} t.`;
+        barClass = 'fill-peso-danger';
+        boxClass = 'peso-excedido';
+      } else if (pctPeso === 100 || restanteTon === 0) {
+        nivel = 'limite';
+        tituloAlerta = `🛑 EN EL LÍMITE MÁXIMO DE PESO (${tipo} · ${limiteTon} t)`;
+        mensajeAlerta = `Se alcanzó exactamente el límite permitido de ${limiteTon} t. No agregues más peso.`;
+        barClass = 'fill-peso-danger';
+        boxClass = 'peso-excedido';
+      } else if (pctPeso >= 85) {
+        nivel = 'alerta';
+        tituloAlerta = `⚠️ ALERTA: CERCANO AL LÍMITE DE PESO (${pctPeso}% · ${tipo})`;
+        mensajeAlerta = `Llevas ${pesoTon.toFixed(2)} t de ${limiteTon} t. Solo quedan ${restanteTon.toFixed(2)} t disponibles.`;
+        barClass = 'fill-peso-warn';
+        boxClass = 'peso-alerta';
+      }
+
+      return {
+        tipo,
+        limiteTon,
+        pesoTon,
+        pctPeso,
+        pctBarra: Math.min(100, Math.max(0, pctPeso)),
+        restanteTon,
+        excedidoTon,
+        nivel,
+        tituloAlerta,
+        mensajeAlerta,
+        barClass,
+        boxClass
+      };
+    }
+
+    function renderizarAlertaPesoHtml(pesoTon, nombreProyecto) {
+      const ev = evaluarEstadoPeso(pesoTon, nombreProyecto);
+      const bannerHtml = ev.nivel === 'ok'
+        ? `<div style="font-size:0.69rem;color:#475569;margin-top:3px;">Margen disponible: <strong>${Math.max(0, ev.restanteTon).toFixed(2)} t</strong> (Proyecto ${ev.tipo} · Límite ${ev.limiteTon} t)</div>`
+        : `<div class="peso-alert-banner ${ev.nivel === 'alerta' ? 'warn' : 'danger'}">
+             <div>${ev.tituloAlerta}</div>
+             <div style="font-weight:600;margin-top:2px;">${ev.mensajeAlerta}</div>
+           </div>`;
+
+      return `
+        <div class="peso-monitor-box ${ev.boxClass}">
+          <div class="peso-monitor-top">
+            <span>⚖️ Peso: ${ev.pesoTon.toFixed(2)} / ${ev.limiteTon.toFixed(2)} t (${ev.tipo})</span>
+            <span>${ev.pctPeso}% del límite</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill ${ev.barClass}" style="width:${ev.pctBarra}%;"></div>
+          </div>
+          ${bannerHtml}
+        </div>
+      `;
     }
 
     function calcularResumenTarimas(lista, largoCont = 0, anchoCont = 0) {
@@ -2266,6 +2455,7 @@
       const porcentajeCalculado = areaContenedor > 0
         ? Math.min(100, Math.max(0, Math.round((areaOcupada / areaContenedor) * 100)))
         : 0;
+      const pesoTotalTon = calcularPesoTotalTon(tarimas);
 
       return {
         total: tarimas.length,
@@ -2274,7 +2464,8 @@
         largoAcumulado: Number(largoAcumulado.toFixed(2)),
         largoContenedor: Number(lCont.toFixed(2)),
         anchoContenedor: Number(aCont.toFixed(2)),
-        porcentajeCalculado
+        porcentajeCalculado,
+        pesoTotalTon
       };
     }
 
@@ -2286,13 +2477,15 @@
       return h > 0 ? `${base} × ${h.toFixed(2)}m alto` : base;
     }
 
-    /* CROQUIS VERTICAL A ESCALA REAL:
-       - Largo de tarima (m) -> proporción vertical real respecto a largoContenedor (m) desde punto 0.00 m
-       - Ancho de tarima (m) -> proporción horizontal real respecto a anchoContenedor (m)
-       - Impares (#1, #3, #5...) alineados pegados a la pared DERECHA; Pares (#2, #4, #6...) alineados pegados a la pared IZQUIERDA */
-    function renderizarCroquisHtml(lista, capacidadContenedor = '20 pies', largoCont = 0, anchoCont = 0) {
+    function formatearPesoTarima(t) {
+      const p = Number(t.pesoTon) || 0;
+      return `${p.toFixed(2)} t`;
+    }
+
+    function renderizarCroquisHtml(lista, capacidadContenedor = '20 pies', largoCont = 0, anchoCont = 0, nombreProyecto = '') {
       const tarimas = Array.isArray(lista) ? lista : [];
       const res = calcularResumenTarimas(tarimas, largoCont, anchoCont);
+      const evPeso = evaluarEstadoPeso(res.pesoTotalTon, nombreProyecto);
       const lCont = res.largoContenedor > 0 ? res.largoContenedor : 5.90;
       const aCont = res.anchoContenedor > 0 ? res.anchoContenedor : 2.35;
 
@@ -2307,12 +2500,12 @@
         const esImpar = num % 2 === 1;
         const lTar = Math.max(0.05, Number(t.largo) || 0.5);
         const aTar = Math.max(0.05, Math.min(aCont, Number(t.ancho) || 0.5));
+        const pesoTar = Number(t.pesoTon) || 0;
 
         const metroInicio = esImpar ? cursorDerMetros : cursorIzqMetros;
         const topPx = Math.round((metroInicio / lCont) * frameHeightPx);
         const heightPx = Math.max(16, Math.min(frameHeightPx - topPx, Math.round((lTar / lCont) * frameHeightPx)));
 
-        /* Ancho proporcional real respecto al ancho total del contenedor */
         const widthPct = Math.min(100, Math.max(4, (aTar / aCont) * 100));
         const leftPct = esImpar ? (100 - widthPct) : 0;
 
@@ -2327,8 +2520,8 @@
         const compacto = heightPx < 28;
 
         return `
-          <div class="vtop-pallet-box" style="top:${topPx}px;height:${heightPx}px;left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;background:${bgColor};border-color:${borderColor};" title="#${num} (${esImpar ? 'Derecha · Impar' : 'Izquierda · Par'}) · ${formatearMedidasTarima(t)} · Desde ${metroInicio.toFixed(2)}m${t.nota ? ' · ' + t.nota : ''}">
-            <div class="vtop-pallet-num">#${num} (${esImpar ? 'Der' : 'Izq'})</div>
+          <div class="vtop-pallet-box" style="top:${topPx}px;height:${heightPx}px;left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;background:${bgColor};border-color:${borderColor};" title="#${num} (${esImpar ? 'Derecha · Impar' : 'Izquierda · Par'}) · ${formatearMedidasTarima(t)} · Peso: ${pesoTar.toFixed(2)} t${t.nota ? ' · ' + t.nota : ''}">
+            <div class="vtop-pallet-num">#${num} (${esImpar ? 'Der' : 'Izq'}) · ${pesoTar.toFixed(2)}t</div>
             <div class="vtop-pallet-dims">${lTar.toFixed(2)}L × ${aTar.toFixed(2)}A m</div>
             ${(!compact && t.nota) ? `<div class="vtop-pallet-note">${t.nota}</div>` : ''}
           </div>
@@ -2340,9 +2533,15 @@
       return `
         <div class="croquis-summary-strip">
           <span>📦 Tarimas: ${res.total}</span>
-          <span>📐 Área: ${res.areaOcupada} / ${res.areaContenedor} m²</span>
-          <span>📊 Ocupación: ${res.porcentajeCalculado}%</span>
+          <span>⚖️ Peso: ${res.pesoTotalTon.toFixed(2)} / ${evPeso.limiteTon.toFixed(2)} t</span>
+          <span>📊 Área: ${res.porcentajeCalculado}%</span>
         </div>
+        ${evPeso.nivel !== 'ok' ? `
+          <div class="peso-alert-banner ${evPeso.nivel === 'alerta' ? 'warn' : 'danger'}" style="margin-bottom:8px;">
+            <div>${evPeso.tituloAlerta}</div>
+            <div style="font-weight:600;margin-top:2px;">${evPeso.mensajeAlerta}</div>
+          </div>
+        ` : ''}
         <div class="vtop-wrapper">
           <div class="vtop-header-bar">⬆️ PUNTO 0.00 m (FONDO) · Escala real ${lCont.toFixed(2)}m largo × ${aCont.toFixed(2)}m ancho</div>
           <div class="vtop-sides-header">
@@ -2373,13 +2572,15 @@
       const largoCont = Number(c.largoContenedor) > 0 ? Number(c.largoContenedor) : refMed.largo;
       const anchoCont = Number(c.anchoContenedor) > 0 ? Number(c.anchoContenedor) : refMed.ancho;
       const tarimas = Array.isArray(c.tarimasCroquis) ? c.tarimasCroquis : [];
+      const infoProy = obtenerProyectoInfo(c.proyecto);
+      const limPeso = obtenerLimitePesoPorProyecto(c.proyecto);
 
       document.getElementById('croquisModalTitle').innerText = `Croquis Vertical a Escala · ${c.clave} (${c.patio} · ${c.zona})`;
       document.getElementById('croquisModalContenido').innerHTML = `
         <div style="font-size:0.78rem;color:#475569;margin-bottom:8px;">
-          <strong>Proyecto:</strong> ${c.proyecto} · <strong>Contenedor:</strong> ${cap} (${largoCont.toFixed(2)}m largo × ${anchoCont.toFixed(2)}m ancho)
+          <strong>Proyecto:</strong> ${c.proyecto} (${infoProy.tipo} · Máx. ${limPeso.limiteTon} t) · <strong>Contenedor:</strong> ${cap} (${largoCont.toFixed(2)}m × ${anchoCont.toFixed(2)}m)
         </div>
-        ${renderizarCroquisHtml(tarimas, cap, largoCont, anchoCont)}
+        ${renderizarCroquisHtml(tarimas, cap, largoCont, anchoCont, c.proyecto)}
       `;
 
       const btnAgregar = document.getElementById('btnIrAgregarTarimaCroquis');
@@ -2440,6 +2641,14 @@
       document.getElementById('modalOtsContenedor').classList.add('active');
     }
 
+    function obtenerNombreProyectoActual(origen) {
+      if (origen === 'form') {
+        return document.getElementById('proyecto')?.value || '';
+      }
+      const idx = parseInt(document.getElementById('cargaIndex')?.value, 10);
+      return contenedores[idx]?.proyecto || '';
+    }
+
     function recalcularPorcentajeTarimas(origen) {
       const esForm = origen === 'form';
       const lista = esForm ? formTarimasBorrador : cargaTarimasBorrador;
@@ -2459,11 +2668,15 @@
       const largoEl = document.getElementById(esForm ? 'formTarimaLargo' : 'cargaTarimaLargo');
       const anchoEl = document.getElementById(esForm ? 'formTarimaAncho' : 'cargaTarimaAncho');
       const altoEl = document.getElementById(esForm ? 'formTarimaAlto' : 'cargaTarimaAlto');
+      const pesoEl = document.getElementById(esForm ? 'formTarimaPeso' : 'cargaTarimaPeso');
+      const unidadEl = document.getElementById(esForm ? 'formTarimaPesoUnidad' : 'cargaTarimaPesoUnidad');
       const notaEl = document.getElementById(esForm ? 'formTarimaNota' : 'cargaTarimaNota');
 
       const largo = parseFloat(largoEl.value);
       const ancho = parseFloat(anchoEl.value);
       const alto = parseFloat(altoEl.value);
+      const pesoRaw = parseFloat(pesoEl.value);
+      const unidad = unidadEl.value;
       const nota = notaEl.value.trim();
 
       if (!(largo > 0) || !(ancho > 0)) {
@@ -2472,7 +2685,24 @@
         return;
       }
 
+      if (!(pesoRaw > 0)) {
+        alert('Ingresa el peso de la tarima para monitorear el límite del contenedor.');
+        pesoEl.focus();
+        return;
+      }
+
+      const pesoTon = unidad === 'kg' ? Number((pesoRaw / 1000).toFixed(3)) : Number(pesoRaw.toFixed(3));
+      const nombreProyecto = obtenerNombreProyectoActual(origen);
       const lista = esForm ? formTarimasBorrador : cargaTarimasBorrador;
+      const pesoProyectadoTon = Number((calcularPesoTotalTon(lista) + pesoTon).toFixed(3));
+      const evProyectado = evaluarEstadoPeso(pesoProyectadoTon, nombreProyecto);
+
+      if (evProyectado.nivel === 'excedido') {
+        alert(`⚠️ ALERTA DE PESO: Con esta tarima (${pesoTon.toFixed(2)} t), el contenedor llegará a ${pesoProyectadoTon.toFixed(2)} t, superando el límite de ${evProyectado.limiteTon} t para proyectos ${evProyectado.tipo}.`);
+      } else if (evProyectado.nivel === 'alerta' || evProyectado.nivel === 'limite') {
+        alert(`${evProyectado.tituloAlerta}\n${evProyectado.mensajeAlerta}`);
+      }
+
       const nuevoNumero = lista.length + 1;
 
       lista.push({
@@ -2481,6 +2711,7 @@
         largo: Number(largo.toFixed(2)),
         ancho: Number(ancho.toFixed(2)),
         alto: alto > 0 ? Number(alto.toFixed(2)) : 0,
+        pesoTon,
         nota
       });
 
@@ -2489,6 +2720,7 @@
       largoEl.value = '';
       anchoEl.value = '';
       altoEl.value = '';
+      pesoEl.value = '';
       notaEl.value = '';
 
       recalcularPorcentajeTarimas(origen);
@@ -2504,6 +2736,7 @@
     function renderizarTarimasBorrador(origen) {
       const esForm = origen === 'form';
       const lista = esForm ? formTarimasBorrador : cargaTarimasBorrador;
+      const nombreProyecto = obtenerNombreProyectoActual(origen);
       const cap = esForm
         ? (document.getElementById('capacidad')?.value || '20 pies')
         : (contenedores[parseInt(document.getElementById('cargaIndex')?.value, 10)]?.capacidad || '20 pies');
@@ -2513,15 +2746,24 @@
       const badge = document.getElementById(esForm ? 'formTarimasResumenBadge' : 'cargaTarimasResumenBadge');
       const preview = document.getElementById(esForm ? 'formCroquisPreview' : 'cargaCroquisPreview');
       const note = document.getElementById(esForm ? 'formAutoCalcNote' : 'cargaAutoCalcNote');
+      const pesoBox = document.getElementById(esForm ? 'formPesoAlertaBox' : 'cargaPesoAlertaBox');
       const contLista = document.getElementById(esForm ? 'formTarimaLista' : 'cargaTarimaLista');
+      const limiteInfo = esForm ? document.getElementById('formLimitePesoInfo') : null;
 
       const res = calcularResumenTarimas(lista, largoCont, anchoCont);
-      badge.innerText = `${res.total} tarima(s) · ${res.porcentajeCalculado}%`;
-      preview.innerHTML = renderizarCroquisHtml(lista, cap, largoCont, anchoCont);
-      note.innerText = `Área tarimas: ${res.areaOcupada} m² / Contenedor: ${res.areaContenedor} m² (${res.largoContenedor}m × ${res.anchoContenedor}m) → ${res.porcentajeCalculado}% calculado`;
+      const evPeso = evaluarEstadoPeso(res.pesoTotalTon, nombreProyecto);
+
+      if (limiteInfo) {
+        limiteInfo.innerText = `Clasificación: ${evPeso.tipo} · Límite máximo de peso: ${evPeso.limiteTon} toneladas`;
+      }
+
+      badge.innerText = `${res.total} tarima(s) · ${res.pesoTotalTon.toFixed(2)} / ${evPeso.limiteTon.toFixed(2)} t`;
+      preview.innerHTML = renderizarCroquisHtml(lista, cap, largoCont, anchoCont, nombreProyecto);
+      note.innerText = `Área tarimas: ${res.areaOcupada} m² / Contenedor: ${res.areaContenedor} m² (${res.largoContenedor}m × ${res.anchoContenedor}m) → ${res.porcentajeCalculado}% área`;
+      pesoBox.innerHTML = renderizarAlertaPesoHtml(res.pesoTotalTon, nombreProyecto);
 
       if (!lista.length) {
-        contLista.innerHTML = `<div class="ot-empty-msg">Agrega las tarimas en el orden de carga (impares derecha, pares izquierda).</div>`;
+        contLista.innerHTML = `<div class="ot-empty-msg">Agrega las tarimas con sus medidas y peso en el orden de carga.</div>`;
         return;
       }
 
@@ -2535,6 +2777,7 @@
                 <strong>Tarima #${num}</strong>
                 <span class="${esImpar ? 'lado-badge-impar' : 'lado-badge-par'}">${esImpar ? 'Derecha (Impar)' : 'Izquierda (Par)'}</span>
                 <span class="ot-pallets-badge">${formatearMedidasTarima(t)}</span>
+                <span class="ot-disciplina-pill">⚖️ ${formatearPesoTarima(t)}</span>
               </div>
               ${t.nota ? `<div class="ot-item-desc">${t.nota}</div>` : ''}
             </div>
@@ -2658,7 +2901,7 @@
 
       if (!disciplinas.includes(disciplina)) {
         disciplinas.push(disciplina);
-        localStorage.setItem('disciplinas_contenedores_v26', JSON.stringify(disciplinas));
+        localStorage.setItem('disciplinas_contenedores_v27', JSON.stringify(disciplinas));
         poblarSelectDisciplinas();
       }
 
@@ -3012,15 +3255,11 @@
     function guardarDatos() {
       sincronizarCatalogos();
       try {
-        localStorage.setItem('contenedores_v26', JSON.stringify(contenedores));
-        localStorage.setItem('proyectos_contenedores_v26', JSON.stringify(proyectos));
-        localStorage.setItem('supervisores_contenedores_v26', JSON.stringify(supervisores));
-        localStorage.setItem('lideres_contenedores_v26', JSON.stringify(lideres));
-        localStorage.setItem('disciplinas_contenedores_v26', JSON.stringify(disciplinas));
+        persistirLocalStorage();
       } catch (err) {
         alert('El almacenamiento local del navegador está lleno por las fotos. Quita alguna foto antigua para liberar espacio.');
       }
-      poblarSelectProyectos();
+      poblarSelectProyectos(document.getElementById('proyecto')?.value || '');
       poblarSelectPersonas(
         document.getElementById('supervisor')?.value || '',
         document.getElementById('liderProyecto')?.value || ''
@@ -3094,17 +3333,17 @@
       if (!select) return;
 
       contenedores.forEach(c => {
-        if (c.proyecto && !proyectos.includes(c.proyecto)) {
-          proyectos.push(c.proyecto);
+        if (c.proyecto && !proyectos.some(p => p.nombre === c.proyecto)) {
+          proyectos.push({ nombre: c.proyecto, tipo: 'Nacional' });
         }
       });
 
       select.innerHTML = '';
       proyectos.forEach(p => {
         const opt = document.createElement('option');
-        opt.value = p;
-        opt.textContent = p;
-        if (p === seleccionado) opt.selected = true;
+        opt.value = p.nombre;
+        opt.textContent = `${p.nombre} (${p.tipo} · Máx. ${LIMITES_PESO_TONELADAS[p.tipo] || 22} t)`;
+        if (p.nombre === seleccionado) opt.selected = true;
         select.appendChild(opt);
       });
     }
@@ -3114,11 +3353,21 @@
       if (!nombre) return;
       const limpio = nombre.trim();
       if (!limpio) return;
-      if (!proyectos.includes(limpio)) {
-        proyectos.push(limpio);
-        guardarDatos();
+
+      const opcionTipo = prompt('¿El proyecto es Nacional (límite 22 t) o Internacional (límite 19 t)? Escribe NACIONAL o INTERNACIONAL:', 'Nacional');
+      const esIntl = opcionTipo && opcionTipo.trim().toLowerCase().startsWith('int');
+      const tipo = esIntl ? 'Internacional' : 'Nacional';
+
+      const existente = proyectos.find(p => p.nombre === limpio);
+      if (existente) {
+        existente.tipo = tipo;
+      } else {
+        proyectos.push({ nombre: limpio, tipo });
       }
+
+      guardarDatos();
       poblarSelectProyectos(limpio);
+      recalcularPorcentajeTarimas('form');
     }
 
     function abrirModalProyectos() {
@@ -3129,13 +3378,28 @@
     function agregarProyectoDesdeModal(e) {
       e.preventDefault();
       const input = document.getElementById('nuevoProyectoInput');
+      const tipoSel = document.getElementById('nuevoProyectoTipo');
       const nombre = input.value.trim();
+      const tipo = tipoSel.value === 'Internacional' ? 'Internacional' : 'Nacional';
       if (!nombre) return;
-      if (!proyectos.includes(nombre)) {
-        proyectos.push(nombre);
-        guardarDatos();
+
+      const existente = proyectos.find(p => p.nombre === nombre);
+      if (existente) {
+        existente.tipo = tipo;
+      } else {
+        proyectos.push({ nombre, tipo });
       }
+
       input.value = '';
+      guardarDatos();
+      renderizarListaProyectosModal();
+    }
+
+    function cambiarTipoProyecto(nombre, nuevoTipo) {
+      const item = proyectos.find(p => p.nombre === nombre);
+      if (!item) return;
+      item.tipo = nuevoTipo === 'Internacional' ? 'Internacional' : 'Nacional';
+      guardarDatos();
       renderizarListaProyectosModal();
     }
 
@@ -3145,7 +3409,7 @@
         return;
       }
       if (confirm(`¿Eliminar el proyecto "${nombre}"?`)) {
-        proyectos = proyectos.filter(p => p !== nombre);
+        proyectos = proyectos.filter(p => p.nombre !== nombre);
         guardarDatos();
         renderizarListaProyectosModal();
       }
@@ -3154,14 +3418,21 @@
     function renderizarListaProyectosModal() {
       const cont = document.getElementById('listaProyectosModal');
       cont.innerHTML = proyectos.map(p => {
-        const total = contenedores.filter(c => c.proyecto === p).length;
+        const total = contenedores.filter(c => c.proyecto === p.nombre).length;
+        const lim = LIMITES_PESO_TONELADAS[p.tipo] || 22;
         return `
-          <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;padding:8px 10px;border-radius:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;padding:8px 10px;border-radius:8px;flex-wrap:wrap;">
             <div>
-              <div style="font-size:0.82rem;font-weight:700;color:#0f1c2e;">${p}</div>
-              <div style="font-size:0.7rem;color:#64748b;">${total} contenedor(es)</div>
+              <div style="font-size:0.82rem;font-weight:700;color:#0f1c2e;">${p.nombre}</div>
+              <div style="font-size:0.7rem;color:#64748b;">${total} contenedor(es) · Límite: <strong>${lim} t</strong></div>
             </div>
-            <button type="button" onclick="eliminarProyecto('${p.replace(/'/g, "\\'")}')" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:4px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;">✕</button>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <select onchange="cambiarTipoProyecto('${p.nombre.replace(/'/g, "\\'")}', this.value)" style="padding:4px 7px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.74rem;font-weight:700;">
+                <option value="Nacional" ${p.tipo === 'Nacional' ? 'selected' : ''}>Nacional (22t)</option>
+                <option value="Internacional" ${p.tipo === 'Internacional' ? 'selected' : ''}>Internacional (19t)</option>
+              </select>
+              <button type="button" onclick="eliminarProyecto('${p.nombre.replace(/'/g, "\\'")}')" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:4px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;">✕</button>
+            </div>
           </div>
         `;
       }).join('');
@@ -3205,6 +3476,7 @@
 
       const filtrados = contenedores.filter(c => {
         const estiloColor = obtenerEstiloColorDesvanecido(c.color);
+        const infoProy = obtenerProyectoInfo(c.proyecto);
         const cumplePatio = (patioFiltro === 'Todos' || c.patio === patioFiltro);
         const cumpleZona = (zonaFiltro === 'Todas' || c.zona === zonaFiltro);
         const ots = Array.isArray(c.ordenesTrabajo) ? c.ordenesTrabajo : [];
@@ -3216,13 +3488,15 @@
         const tarimas = Array.isArray(c.tarimasCroquis) ? c.tarimasCroquis : [];
         const cumpleTarimas = tarimas.some(t =>
           (t.nota && t.nota.toLowerCase().includes(busqueda)) ||
-          formatearMedidasTarima(t).toLowerCase().includes(busqueda)
+          formatearMedidasTarima(t).toLowerCase().includes(busqueda) ||
+          formatearPesoTarima(t).toLowerCase().includes(busqueda)
         );
 
         const cumpleSearch =
           !busqueda ||
           c.clave.toLowerCase().includes(busqueda) ||
           c.proyecto.toLowerCase().includes(busqueda) ||
+          infoProy.tipo.toLowerCase().includes(busqueda) ||
           (c.supervisor && c.supervisor.toLowerCase().includes(busqueda)) ||
           (c.liderProyecto && c.liderProyecto.toLowerCase().includes(busqueda)) ||
           c.patio.toLowerCase().includes(busqueda) ||
@@ -3262,6 +3536,7 @@
           const totalPallets = calcularTotalPallets(ots);
           const tarimas = Array.isArray(c.tarimasCroquis) ? c.tarimasCroquis : [];
           const resTarimas = calcularResumenTarimas(tarimas, largoCont, anchoCont);
+          const evPeso = evaluarEstadoPeso(resTarimas.pesoTotalTon, c.proyecto);
 
           const indicadorDerecha = `
             <button type="button" class="btn-status-pulse ${estatus.pulseClass}" title="Estado: ${estatus.texto} — clic para actualizar llenado" onclick="abrirModalCarga(${idx})">${estatus.simbolo}</button>
@@ -3271,6 +3546,10 @@
           const otsResumenTexto = ots.length
             ? `${ots.length} OT cargada(s) · ${totalPallets} tarima(s)`
             : 'Sin órdenes de trabajo cargadas';
+
+          const badgeTipoProy = evPeso.tipo === 'Internacional'
+            ? `<span class="tag-tipo-intl">🌐 Internacional (Máx. ${evPeso.limiteTon}t)</span>`
+            : `<span class="tag-tipo-nac">🇲🇽 Nacional (Máx. ${evPeso.limiteTon}t)</span>`;
 
           return `
             <div class="cont-card">
@@ -3282,9 +3561,9 @@
               <div class="tags-row">
                 <span class="tag-patio">${c.patio}</span>
                 <span class="tag-zona">${c.zona}</span>
+                ${badgeTipoProy}
                 <span class="tag-capacidad">📏 ${cap} (${largoCont.toFixed(2)}m × ${anchoCont.toFixed(2)}m)</span>
                 ${totalPallets > 0 ? `<span class="tag-pallets">🪵 ${totalPallets} tarima(s)</span>` : ''}
-                ${resTarimas.total > 0 ? `<span class="tag-pallets">📐 ${resTarimas.total} en croquis (${resTarimas.areaOcupada}/${resTarimas.areaContenedor} m²)</span>` : ''}
               </div>
 
               <div class="project-info-box" style="background: ${colorStyle.bgFaded}; border: 1px solid ${colorStyle.borderFaded}; color: ${colorStyle.textColor};">
@@ -3311,10 +3590,12 @@
                 </div>
               </div>
 
+              ${renderizarAlertaPesoHtml(resTarimas.pesoTotalTon, c.proyecto)}
+
               <button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquis(${idx})" title="Clic para abrir el croquis vertical a escala">
                 <div class="croquis-trigger-main">
                   <span class="croquis-trigger-title">📐 Croquis vertical a escala (Impares Der / Pares Izq)</span>
-                  <span class="croquis-trigger-sub">${resTarimas.total} tarima(s) · ${resTarimas.areaOcupada}/${resTarimas.areaContenedor} m² (${resTarimas.porcentajeCalculado}% calculado)</span>
+                  <span class="croquis-trigger-sub">${resTarimas.total} tarima(s) · ${resTarimas.pesoTotalTon.toFixed(2)}/${evPeso.limiteTon.toFixed(2)} t · ${resTarimas.porcentajeCalculado}% área</span>
                 </div>
                 <span class="croquis-trigger-action">Ver croquis →</span>
               </button>
@@ -3344,7 +3625,7 @@
 
               <div class="cont-actions-inline">
                 <button type="button" class="btn-mover-wide" onclick="abrirModalMover(${idx})">📍 Mover</button>
-                <button type="button" class="btn-carga-rapida" onclick="abrirModalCarga(${idx})">📐 Tarimas / Llenado</button>
+                <button type="button" class="btn-carga-rapida" onclick="abrirModalCarga(${idx})">⚖️ Tarimas / Peso</button>
                 <button type="button" class="btn-icon-action" onclick="editarContenedor(${idx})" title="Editar">✏️</button>
                 <button type="button" class="btn-icon-action" onclick="eliminarContenedor(${idx})" title="Eliminar">🗑️</button>
               </div>
@@ -3393,6 +3674,7 @@
       renderizarBorradorOts('form');
       asignarPorcentaje('llenado', 'llenadoNum', 0, true);
       poblarSelectProyectos();
+      recalcularPorcentajeTarimas('form');
       document.getElementById('modalForm').classList.add('active');
     }
 
@@ -3453,7 +3735,9 @@
         return;
       }
 
-      if (proyectoSel && !proyectos.includes(proyectoSel)) proyectos.push(proyectoSel);
+      if (proyectoSel && !proyectos.some(p => p.nombre === proyectoSel)) {
+        proyectos.push({ nombre: proyectoSel, tipo: 'Nacional' });
+      }
       if (supervisorSel && !supervisores.includes(supervisorSel)) supervisores.push(supervisorSel);
       if (liderSel && !lideres.includes(liderSel)) lideres.push(liderSel);
 
@@ -3499,6 +3783,8 @@
       document.getElementById('cargaTarimaLargo').value = '';
       document.getElementById('cargaTarimaAncho').value = '';
       document.getElementById('cargaTarimaAlto').value = '';
+      document.getElementById('cargaTarimaPeso').value = '';
+      document.getElementById('cargaTarimaPesoUnidad').value = 't';
       document.getElementById('cargaTarimaNota').value = '';
       cargaTarimasBorrador = Array.isArray(c.tarimasCroquis)
         ? c.tarimasCroquis.map(t => ({ ...t }))
