@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Control de Contenedores | Patio 1 & 2</title>
+  <title>Contenedores en FKOP</title>
   <style>
     :root {
       --azul-metalico: #0f1c2e;
@@ -884,7 +884,7 @@
     <div class="brand">
       <div class="brand-icon">📦</div>
       <div>
-        <h1>Control de Contenedores</h1>
+        <h1>Contenedores en FKOP</h1>
         <p class="subtitle">Patio 1 &amp; Patio 2 · Zonas 1 a 5</p>
       </div>
     </div>
@@ -1227,22 +1227,22 @@
       "#7F1D1D": "Tinto"
     };
 
-    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v11')) || [...PROYECTOS_BASE];
+    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v12')) || [...PROYECTOS_BASE];
     PROYECTOS_BASE.forEach(p => {
       if (!proyectos.includes(p)) proyectos.push(p);
     });
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v11')) || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v12')) || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => {
       if (!supervisores.includes(s)) supervisores.push(s);
     });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v11')) || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v12')) || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => {
       if (!lideres.includes(l)) lideres.push(l);
     });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v11')) || [
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v12')) || [
       { clave: "CONT-101", capacidad: "40 pies", proyecto: "Antananarivo Housing", supervisor: "Tonny Macías", liderProyecto: "Arq. Rodolfo López", color: "#2563EB", patio: "Patio 1", zona: "Zona 1", llenado: 100, material: "Paneles y tornillería de vivienda" },
       { clave: "CONT-102", capacidad: "20 pies", proyecto: "Toluca", supervisor: "Fernando Valdez", liderProyecto: "Ing. Omar Gastelum", color: "#16A34A", patio: "Patio 1", zona: "Zona 1", llenado: 0, material: "" },
       { clave: "CONT-401", capacidad: "40 pies", proyecto: "Antananarivo Templo", supervisor: "Angel Rubio", liderProyecto: "Arq. Eduardo García", color: "#EAB308", patio: "Patio 2", zona: "Zona 1", llenado: 55, material: "Acero estructural y anclajes" },
@@ -1258,9 +1258,9 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       sincronizarCatalogos();
-      localStorage.setItem('proyectos_contenedores_v11', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v11', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v11', JSON.stringify(lideres));
+      localStorage.setItem('proyectos_contenedores_v12', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v12', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v12', JSON.stringify(lideres));
       poblarSelectProyectos();
       poblarSelectPersonas();
       renderizarListado();
@@ -1462,10 +1462,10 @@
 
     function guardarDatos() {
       sincronizarCatalogos();
-      localStorage.setItem('contenedores_v11', JSON.stringify(contenedores));
-      localStorage.setItem('proyectos_contenedores_v11', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v11', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v11', JSON.stringify(lideres));
+      localStorage.setItem('contenedores_v12', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v12', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v12', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v12', JSON.stringify(lideres));
       poblarSelectProyectos();
       poblarSelectPersonas(
         document.getElementById('supervisor')?.value || '',
