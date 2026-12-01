@@ -682,37 +682,73 @@
       color: var(--azul-metalico);
     }
 
-    /* CROQUIS DE TARIMAS (IZQUIERDA PARES / DERECHA IMPARES) */
-    .croquis-box {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 0.7rem 0.75rem;
+    /* BOTÓN / TEXTO CLICKEABLE PARA ABRIR EL CROQUIS */
+    .croquis-trigger-btn {
+      width: 100%;
+      background: #f0f9ff;
+      border: 1px solid #7dd3fc;
+      border-left: 4px solid var(--azul-capri);
+      border-radius: 10px;
+      padding: 0.65rem 0.78rem;
       margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease, transform 0.12s ease;
     }
 
-    .croquis-header {
+    .croquis-trigger-btn:hover {
+      background: #e0f2fe;
+      transform: translateY(-1px);
+    }
+
+    .croquis-trigger-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .croquis-trigger-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--azul-metalico);
+    }
+
+    .croquis-trigger-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #0369a1;
+    }
+
+    .croquis-trigger-action {
+      background: var(--azul-metalico);
+      color: #00e5ff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .croquis-summary-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 8px;
       margin-bottom: 8px;
-    }
-
-    .croquis-title {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--azul-metalico);
-    }
-
-    .croquis-meta {
-      font-size: 0.66rem;
-      font-weight: 800;
-      color: #0369a1;
-      background: #e0f2fe;
-      padding: 2px 8px;
-      border-radius: 999px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: #334155;
     }
 
     .croquis-shell {
@@ -1515,6 +1551,21 @@
     <section id="zonasContainer"></section>
   </main>
 
+  <!-- MODAL CROQUIS DE TARIMAS -->
+  <div class="modal" id="modalCroquis">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="croquisModalTitle">Croquis de Tarimas</h3>
+        <span class="close-btn" onclick="cerrarModal('modalCroquis')">&times;</span>
+      </div>
+      <div id="croquisModalContenido"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-capri" id="btnIrAgregarTarimaCroquis">+ Agregar / Editar Tarimas</button>
+        <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalCroquis')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL NUEVO / EDITAR CONTENEDOR -->
   <div class="modal" id="modalForm">
     <div class="modal-content">
@@ -2015,27 +2066,27 @@
       "40 pies": { largo: 12.03, ancho: 2.35 }
     };
 
-    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v21')) || [...PROYECTOS_BASE];
+    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v22')) || [...PROYECTOS_BASE];
     PROYECTOS_BASE.forEach(p => {
       if (!proyectos.includes(p)) proyectos.push(p);
     });
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v21')) || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v22')) || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => {
       if (!supervisores.includes(s)) supervisores.push(s);
     });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v21')) || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v22')) || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => {
       if (!lideres.includes(l)) lideres.push(l);
     });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v21')) || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v22')) || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => {
       if (!disciplinas.includes(d)) disciplinas.push(d);
     });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v21')) || [
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v22')) || [
       {
         clave: "CONT-101",
         capacidad: "40 pies",
@@ -2162,10 +2213,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       sincronizarCatalogos();
-      localStorage.setItem('proyectos_contenedores_v21', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v21', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v21', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v21', JSON.stringify(disciplinas));
+      localStorage.setItem('proyectos_contenedores_v22', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v22', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v22', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v22', JSON.stringify(disciplinas));
       poblarSelectProyectos();
       poblarSelectPersonas();
       poblarSelectDisciplinas();
@@ -2264,8 +2315,9 @@
       const tarimas = Array.isArray(lista) ? lista : [];
       const pares = tarimas.filter(t => t.lado === 'izquierda');
       const impares = tarimas.filter(t => t.lado === 'derecha');
-      const medidaTxt = (Number(largoCont) > 0 && Number(anchoCont) > 0)
-        ? ` · ${Number(largoCont).toFixed(2)}m × ${Number(anchoCont).toFixed(2)}m`
+      const res = calcularResumenTarimas(tarimas, largoCont, anchoCont);
+      const medidaTxt = (res.largoContenedor > 0 && res.anchoContenedor > 0)
+        ? ` · ${res.largoContenedor.toFixed(2)}m × ${res.anchoContenedor.toFixed(2)}m`
         : '';
 
       const renderSlot = (t) => `
@@ -2279,6 +2331,11 @@
       `;
 
       return `
+        <div class="croquis-summary-strip">
+          <span>📦 Tarimas: ${res.total}</span>
+          <span>📐 Área: ${res.areaOcupada} / ${res.areaContenedor} m²</span>
+          <span>📊 Ocupación: ${res.porcentajeCalculado}%</span>
+        </div>
         <div class="croquis-shell">
           <div class="croquis-door-bar">FONDO (${capacidadContenedor}${medidaTxt}) · IZQUIERDA = PARES · DERECHA = IMPARES</div>
           <div class="croquis-lanes">
@@ -2293,6 +2350,32 @@
           </div>
         </div>
       `;
+    }
+
+    function abrirModalCroquis(index) {
+      const c = contenedores[index];
+      if (!c) return;
+      const cap = c.capacidad || '20 pies';
+      const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
+      const largoCont = Number(c.largoContenedor) > 0 ? Number(c.largoContenedor) : refMed.largo;
+      const anchoCont = Number(c.anchoContenedor) > 0 ? Number(c.anchoContenedor) : refMed.ancho;
+      const tarimas = Array.isArray(c.tarimasCroquis) ? c.tarimasCroquis : [];
+
+      document.getElementById('croquisModalTitle').innerText = `Croquis · ${c.clave} (${c.patio} · ${c.zona})`;
+      document.getElementById('croquisModalContenido').innerHTML = `
+        <div style="font-size:0.78rem;color:#475569;margin-bottom:8px;">
+          <strong>Proyecto:</strong> ${c.proyecto} · <strong>Capacidad:</strong> ${cap} (${largoCont.toFixed(2)}m × ${anchoCont.toFixed(2)}m)
+        </div>
+        ${renderizarCroquisHtml(tarimas, cap, largoCont, anchoCont)}
+      `;
+
+      const btnAgregar = document.getElementById('btnIrAgregarTarimaCroquis');
+      btnAgregar.onclick = () => {
+        cerrarModal('modalCroquis');
+        abrirModalCarga(index);
+      };
+
+      document.getElementById('modalCroquis').classList.add('active');
     }
 
     function recalcularPorcentajeTarimas(origen) {
@@ -2517,7 +2600,7 @@
 
       if (!disciplinas.includes(disciplina)) {
         disciplinas.push(disciplina);
-        localStorage.setItem('disciplinas_contenedores_v21', JSON.stringify(disciplinas));
+        localStorage.setItem('disciplinas_contenedores_v22', JSON.stringify(disciplinas));
         poblarSelectDisciplinas();
       }
 
@@ -2865,11 +2948,11 @@
     function guardarDatos() {
       sincronizarCatalogos();
       try {
-        localStorage.setItem('contenedores_v21', JSON.stringify(contenedores));
-        localStorage.setItem('proyectos_contenedores_v21', JSON.stringify(proyectos));
-        localStorage.setItem('supervisores_contenedores_v21', JSON.stringify(supervisores));
-        localStorage.setItem('lideres_contenedores_v21', JSON.stringify(lideres));
-        localStorage.setItem('disciplinas_contenedores_v21', JSON.stringify(disciplinas));
+        localStorage.setItem('contenedores_v22', JSON.stringify(contenedores));
+        localStorage.setItem('proyectos_contenedores_v22', JSON.stringify(proyectos));
+        localStorage.setItem('supervisores_contenedores_v22', JSON.stringify(supervisores));
+        localStorage.setItem('lideres_contenedores_v22', JSON.stringify(lideres));
+        localStorage.setItem('disciplinas_contenedores_v22', JSON.stringify(disciplinas));
       } catch (err) {
         alert('El almacenamiento local del navegador está lleno por las fotos. Quita alguna foto antigua para liberar espacio.');
       }
@@ -3201,13 +3284,13 @@
                 </div>
               </div>
 
-              <div class="croquis-box">
-                <div class="croquis-header">
-                  <span class="croquis-title">📐 Croquis de Tarimas por Lado</span>
-                  <span class="croquis-meta">${resTarimas.total} tarima(s) · ${resTarimas.areaOcupada}/${resTarimas.areaContenedor} m²</span>
+              <button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquis(${idx})" title="Clic para abrir el croquis de tarimas">
+                <div class="croquis-trigger-main">
+                  <span class="croquis-trigger-title">📐 Croquis de tarimas (Izq. pares / Der. impares)</span>
+                  <span class="croquis-trigger-sub">${resTarimas.total} tarima(s) · ${resTarimas.areaOcupada}/${resTarimas.areaContenedor} m² (${resTarimas.porcentajeCalculado}% calculado)</span>
                 </div>
-                ${renderizarCroquisHtml(tarimas, cap, largoCont, anchoCont)}
-              </div>
+                <span class="croquis-trigger-action">Ver croquis →</span>
+              </button>
 
               <div class="ot-section-box">
                 <div class="ot-section-header">
