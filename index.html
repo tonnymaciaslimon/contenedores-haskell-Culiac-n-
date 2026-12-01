@@ -327,14 +327,27 @@
       padding-bottom: 4px;
     }
 
+    .proyecto-horizontal-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-top: 6px;
+      padding-bottom: 4px;
+      margin-top: 6px;
+      border-top: 1px dashed #e2e8f0;
+    }
+
     .zona-label {
       font-size: 0.7rem;
       font-weight: 800;
       color: var(--text-muted);
       margin-right: 4px;
+      flex-shrink: 0;
     }
 
-    .zona-chip {
+    .zona-chip,
+    .proyecto-chip {
       background: #f1f5f9;
       border: none;
       padding: 5px 12px;
@@ -344,9 +357,11 @@
       color: var(--text-dark);
       white-space: nowrap;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
-    .zona-chip.active {
+    .zona-chip.active,
+    .proyecto-chip.active {
       background: var(--azul-capri);
       color: white;
     }
@@ -1772,6 +1787,8 @@
         <button type="button" class="zona-chip" id="zona-4" onclick="seleccionarZona('Zona 4')">Zona 4</button>
         <button type="button" class="zona-chip" id="zona-5" onclick="seleccionarZona('Zona 5')">Zona 5</button>
       </div>
+
+      <div class="proyecto-horizontal-scroll" id="filtroProyectosChips"></div>
     </section>
 
     <section id="zonasContainer"></section>
@@ -2501,6 +2518,7 @@
 
     let patioFiltro = 'Todos';
     let zonaFiltro = 'Todas';
+    let proyectoFiltro = 'Todos';
     let sugerenciaActual = '';
     let tabEquipoActual = 'supervisores';
     let formOtsBorrador = [];
@@ -2518,19 +2536,54 @@
       poblarSelectProyectos();
       poblarSelectPersonas();
       poblarSelectDisciplinas();
+      renderizarChipsProyectos();
       renderizarListado();
     });
+
+    /* FILTRO POR PROYECTOS (CHIPS COMO PATIO Y ZONAS) */
+    function obtenerListaProyectosFiltro() {
+      const setProy = new Set(proyectos.map(p => p.nombre));
+      contenedores.forEach(c => {
+        if (c.proyecto && c.proyecto.trim()) setProy.add(c.proyecto.trim());
+      });
+      return Array.from(setProy);
+    }
+
+    function renderizarChipsProyectos() {
+      const cont = document.getElementById('filtroProyectosChips');
+      if (!cont) return;
+
+      const lista = obtenerListaProyectosFiltro();
+      if (proyectoFiltro !== 'Todos' && !lista.includes(proyectoFiltro)) {
+        proyectoFiltro = 'Todos';
+      }
+
+      const escapeJs = (str) => String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+      cont.innerHTML = `
+        <span class="zona-label">PROYECTO</span>
+        <button type="button" class="proyecto-chip ${proyectoFiltro === 'Todos' ? 'active' : ''}" onclick="seleccionarProyecto('Todos')">Todos</button>
+        ${lista.map(nombre => `
+          <button type="button" class="proyecto-chip ${proyectoFiltro === nombre ? 'active' : ''}" onclick="seleccionarProyecto('${escapeJs(nombre)}')">${nombre}</button>
+        `).join('')}
+      `;
+    }
+
+    function seleccionarProyecto(nombreProyecto) {
+      proyectoFiltro = nombreProyecto;
+      renderizarChipsProyectos();
+      renderizarListado();
+    }
 
     /* FUNCIONES DE EXPORTACIÓN A EXCEL CON FILTROS */
     function poblarSelectExportacionProyectos() {
       const sel = document.getElementById('expProyecto');
       if (!sel) return;
       const actual = sel.value || 'Todos';
-      const nombres = new Set(proyectos.map(p => p.nombre));
-      contenedores.forEach(c => { if (c.proyecto) nombres.add(c.proyecto); });
+      const nombres = obtenerListaProyectosFiltro();
 
       sel.innerHTML = `<option value="Todos">Todos los proyectos</option>` +
-        Array.from(nombres).sort((a, b) => a.localeCompare(b, 'es')).map(nombre =>
+        nombres.sort((a, b) => a.localeCompare(b, 'es')).map(nombre =>
           `<option value="${nombre.replace(/"/g, '&quot;')}">${nombre}</option>`
         ).join('');
 
@@ -2541,6 +2594,15 @@
 
     function abrirModalExportarExcel() {
       poblarSelectExportacionProyectos();
+      if (proyectoFiltro !== 'Todos') {
+        const sel = document.getElementById('expProyecto');
+        if (sel && Array.from(sel.options).some(o => o.value === proyectoFiltro)) {
+          sel.value = proyectoFiltro;
+        }
+      }
+      if (zonaFiltro !== 'Todas') {
+        document.getElementById('expZona').value = zonaFiltro;
+      }
       actualizarVistaPreviaExportacion();
       document.getElementById('modalExportarExcel').classList.add('active');
     }
@@ -3924,6 +3986,7 @@
       );
       poblarSelectDisciplinas();
       poblarSelectExportacionProyectos();
+      renderizarChipsProyectos();
       renderizarListado();
     }
 
@@ -4140,6 +4203,7 @@
         const infoProy = obtenerProyectoInfo(c.proyecto);
         const cumplePatio = (patioFiltro === 'Todos' || c.patio === patioFiltro);
         const cumpleZona = (zonaFiltro === 'Todas' || c.zona === zonaFiltro);
+        const cumpleProyecto = (proyectoFiltro === 'Todos' || c.proyecto === proyectoFiltro);
         const ots = Array.isArray(c.ordenesTrabajo) ? c.ordenesTrabajo : [];
         const cumpleOts = ots.some(item =>
           (item.ot && item.ot.toLowerCase().includes(busqueda)) ||
@@ -4168,7 +4232,7 @@
           (c.material && c.material.toLowerCase().includes(busqueda)) ||
           cumpleOts ||
           cumpleTarimas;
-        return cumplePatio && cumpleZona && cumpleSearch;
+        return cumplePatio && cumpleZona && cumpleProyecto && cumpleSearch;
       });
 
       const zonas = ['Zona 1', 'Zona 2', 'Zona 3', 'Zona 4', 'Zona 5'];
