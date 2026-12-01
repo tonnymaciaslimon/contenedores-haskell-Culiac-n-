@@ -194,7 +194,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 0.8rem;
+      margin-bottom: 0.6rem;
       border: 1px solid transparent;
     }
 
@@ -210,6 +210,43 @@
       outline: none;
       font-size: 0.85rem;
       color: var(--text-dark);
+    }
+
+    /* OPCIÓN SUGERIDA CUANDO SE ESCRIBE UN ESPACIO AL FINAL */
+    .search-suggestion-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 0.8rem;
+      font-size: 0.76rem;
+      color: var(--azul-metalico);
+    }
+
+    .search-suggestion-bar.visible {
+      display: flex;
+    }
+
+    .suggestion-chip {
+      background: var(--azul-capri);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .suggestion-chip:hover {
+      background: var(--azul-capri-hover);
     }
 
     .zona-horizontal-scroll {
@@ -416,10 +453,72 @@
       border-radius: 5px;
     }
 
-    .cont-detail {
+    /* CUADRO DE INFORMACIÓN DE PROYECTO CON COLOR FÍSICO DESVANECIDO */
+    .project-info-box {
+      border-radius: 10px;
+      padding: 0.62rem 0.75rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       font-size: 0.82rem;
-      color: var(--text-dark);
-      margin-bottom: 5px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .project-info-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .color-swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 28, 46, 0.16);
+      color: #0f1c2e;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 28, 46, 0.28);
+      display: inline-block;
+    }
+
+    /* SELECTOR DE COLOR LIBRE */
+    .color-picker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+
+    .color-picker-wrap input[type="color"] {
+      width: 34px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .color-hex-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--azul-metalico);
     }
 
     /* MATERIAL Y PORCENTAJE DE LLENADO */
@@ -428,7 +527,7 @@
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 0.65rem 0.75rem;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .material-comment {
@@ -727,7 +826,13 @@
 
       <div class="search-box">
         <span>🔍</span>
-        <input type="text" id="searchInput" placeholder="Buscar por clave, proyecto, capacidad o material..." oninput="renderizarListado()">
+        <input type="text" id="searchInput" placeholder="Buscar por contenedor, proyecto o patio..." oninput="manejarBusqueda()">
+      </div>
+
+      <!-- OPCIÓN SUGERIDA CUANDO TERMINA CON ESPACIO -->
+      <div class="search-suggestion-bar" id="searchSuggestionBar">
+        <span>Opción escrita:</span>
+        <button type="button" class="suggestion-chip" id="suggestionChipBtn" onclick="aplicarSugerenciaBusqueda()"></button>
       </div>
 
       <div class="zona-horizontal-scroll">
@@ -769,11 +874,20 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label>Proyecto Asignado *</label>
-          <div style="display: flex; gap: 6px; align-items: center;">
-            <select id="proyecto" required style="flex: 1;"></select>
-            <button type="button" class="btn btn-capri" onclick="agregarProyectoRapido()">+ Proyecto</button>
+        <div class="form-row">
+          <div class="form-group" style="flex: 1.45;">
+            <label>Proyecto Asignado *</label>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <select id="proyecto" required style="flex: 1;"></select>
+              <button type="button" class="btn btn-capri" onclick="agregarProyectoRapido()">+ Proyecto</button>
+            </div>
+          </div>
+          <div class="form-group" style="flex: 0.95;">
+            <label>Color del Contenedor</label>
+            <div class="color-picker-wrap">
+              <input type="color" id="colorContenedor" value="#00b4d8" oninput="actualizarEtiquetaColor()">
+              <span class="color-hex-label" id="colorHexLabel">#00B4D8</span>
+            </div>
           </div>
         </div>
 
@@ -913,32 +1027,116 @@
       "Cuernavaca Housing"
     ];
 
-    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v3')) || [...PROYECTOS_BASE];
+    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v5')) || [...PROYECTOS_BASE];
     PROYECTOS_BASE.forEach(p => {
       if (!proyectos.includes(p)) proyectos.push(p);
     });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v3')) || [
-      { clave: "CONT-101", capacidad: "40 pies", proyecto: "Antananarivo Housing", patio: "Patio 1", zona: "Zona 1", llenado: 100, material: "Paneles y tornillería de vivienda" },
-      { clave: "CONT-102", capacidad: "20 pies", proyecto: "Toluca", patio: "Patio 1", zona: "Zona 1", llenado: 0, material: "" },
-      { clave: "CONT-401", capacidad: "40 pies", proyecto: "Antananarivo Templo", patio: "Patio 2", zona: "Zona 1", llenado: 55, material: "Acero estructural y anclajes" },
-      { clave: "CONT-201", capacidad: "20 pies", proyecto: "Brazzaville", patio: "Patio 1", zona: "Zona 2", llenado: 80, material: "Tubería y conexiones hidráulicas" },
-      { clave: "CONT-301", capacidad: "40 pies", proyecto: "Cuernavaca Templo", patio: "Patio 1", zona: "Zona 3", llenado: 0, material: "" },
-      { clave: "CONT-501", capacidad: "20 pies", proyecto: "Cuernavaca Housing", patio: "Patio 2", zona: "Zona 4", llenado: 100, material: "Cancelaría y accesorios completos" }
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v5')) || [
+      { clave: "CONT-101", capacidad: "40 pies", proyecto: "Antananarivo Housing", color: "#00b4d8", patio: "Patio 1", zona: "Zona 1", llenado: 100, material: "Paneles y tornillería de vivienda" },
+      { clave: "CONT-102", capacidad: "20 pies", proyecto: "Toluca", color: "#16a34a", patio: "Patio 1", zona: "Zona 1", llenado: 0, material: "" },
+      { clave: "CONT-401", capacidad: "40 pies", proyecto: "Antananarivo Templo", color: "#18283b", patio: "Patio 2", zona: "Zona 1", llenado: 55, material: "Acero estructural y anclajes" },
+      { clave: "CONT-201", capacidad: "20 pies", proyecto: "Brazzaville", color: "#ea580c", patio: "Patio 1", zona: "Zona 2", llenado: 80, material: "Tubería y conexiones hidráulicas" },
+      { clave: "CONT-301", capacidad: "40 pies", proyecto: "Cuernavaca Templo", color: "#dc2626", patio: "Patio 1", zona: "Zona 3", llenado: 0, material: "" },
+      { clave: "CONT-501", capacidad: "20 pies", proyecto: "Cuernavaca Housing", color: "#881337", patio: "Patio 2", zona: "Zona 4", llenado: 100, material: "Cancelaría y accesorios completos" }
     ];
 
     let patioFiltro = 'Todos';
     let zonaFiltro = 'Todas';
+    let sugerenciaActual = '';
 
     document.addEventListener('DOMContentLoaded', () => {
-      localStorage.setItem('proyectos_contenedores_v3', JSON.stringify(proyectos));
+      localStorage.setItem('proyectos_contenedores_v5', JSON.stringify(proyectos));
       poblarSelectProyectos();
       renderizarListado();
     });
 
+    function normalizarHex(hex) {
+      if (!hex || typeof hex !== 'string') return '#00b4d8';
+      const limpio = hex.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(limpio)) return limpio.toUpperCase();
+      if (/^#[0-9a-fA-F]{3}$/.test(limpio)) {
+        return ('#' + limpio[1] + limpio[1] + limpio[2] + limpio[2] + limpio[3] + limpio[3]).toUpperCase();
+      }
+      return '#00b4d8';
+    }
+
+    function hexToRgb(hex) {
+      const h = normalizarHex(hex).slice(1);
+      return {
+        r: parseInt(h.slice(0, 2), 16),
+        g: parseInt(h.slice(2, 4), 16),
+        b: parseInt(h.slice(4, 6), 16)
+      };
+    }
+
+    // Genera un tono desvanecido/suave y un texto oscuro legible para cualquier color
+    function obtenerEstiloColorDesvanecido(hex) {
+      const baseHex = normalizarHex(hex);
+      const { r, g, b } = hexToRgb(baseHex);
+
+      // Mezcla suave hacia blanco (82% blanco + 18% color elegido) para que quede desvanecido y limpio
+      const rSoft = Math.round(255 * 0.82 + r * 0.18);
+      const gSoft = Math.round(255 * 0.82 + g * 0.18);
+      const bSoft = Math.round(255 * 0.82 + b * 0.18);
+
+      // Borde sutil del mismo color
+      const rBorder = Math.round(255 * 0.62 + r * 0.38);
+      const gBorder = Math.round(255 * 0.62 + g * 0.38);
+      const bBorder = Math.round(255 * 0.62 + b * 0.38);
+
+      // Texto oscurecido del mismo matiz para alto contraste
+      const rText = Math.round(r * 0.38);
+      const gText = Math.round(g * 0.38);
+      const bText = Math.round(b * 0.38);
+
+      return {
+        hex: baseHex,
+        bgFaded: `rgb(${rSoft}, ${gSoft}, ${bSoft})`,
+        borderFaded: `rgb(${rBorder}, ${gBorder}, ${bBorder})`,
+        textColor: `rgb(${rText}, ${gText}, ${bText})`
+      };
+    }
+
+    function actualizarEtiquetaColor() {
+      const input = document.getElementById('colorContenedor');
+      const label = document.getElementById('colorHexLabel');
+      if (input && label) {
+        label.innerText = normalizarHex(input.value);
+      }
+    }
+
+    function manejarBusqueda() {
+      const input = document.getElementById('searchInput');
+      const raw = input.value;
+      const bar = document.getElementById('searchSuggestionBar');
+      const chip = document.getElementById('suggestionChipBtn');
+
+      if (raw.length > 0 && raw.endsWith(' ') && raw.trim().length > 0) {
+        sugerenciaActual = raw.trim();
+        chip.innerHTML = `✓ Buscar "${sugerenciaActual}"`;
+        bar.classList.add('visible');
+      } else {
+        sugerenciaActual = '';
+        bar.classList.remove('visible');
+      }
+
+      renderizarListado();
+    }
+
+    function aplicarSugerenciaBusqueda() {
+      if (!sugerenciaActual) return;
+      const input = document.getElementById('searchInput');
+      input.value = sugerenciaActual;
+      sugerenciaActual = '';
+      document.getElementById('searchSuggestionBar').classList.remove('visible');
+      input.focus();
+      renderizarListado();
+    }
+
     function guardarDatos() {
-      localStorage.setItem('contenedores_v3', JSON.stringify(contenedores));
-      localStorage.setItem('proyectos_contenedores_v3', JSON.stringify(proyectos));
+      localStorage.setItem('contenedores_v5', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v5', JSON.stringify(proyectos));
       poblarSelectProyectos();
       renderizarListado();
     }
@@ -1075,7 +1273,7 @@
 
     function renderizarListado() {
       const zonasContainer = document.getElementById('zonasContainer');
-      const busqueda = document.getElementById('searchInput').value.toLowerCase();
+      const busqueda = document.getElementById('searchInput').value.trim().toLowerCase();
       zonasContainer.innerHTML = '';
 
       let p1 = 0, p2 = 0;
@@ -1093,11 +1291,16 @@
       document.getElementById('proyectosCount').innerText = proyectosActivos.size;
 
       const filtrados = contenedores.filter(c => {
+        const hex = normalizarHex(c.color);
         const cumplePatio = (patioFiltro === 'Todos' || c.patio === patioFiltro);
         const cumpleZona = (zonaFiltro === 'Todas' || c.zona === zonaFiltro);
         const cumpleSearch =
+          !busqueda ||
           c.clave.toLowerCase().includes(busqueda) ||
           c.proyecto.toLowerCase().includes(busqueda) ||
+          c.patio.toLowerCase().includes(busqueda) ||
+          c.zona.toLowerCase().includes(busqueda) ||
+          hex.toLowerCase().includes(busqueda) ||
           (c.capacidad && c.capacidad.toLowerCase().includes(busqueda)) ||
           (c.material && c.material.toLowerCase().includes(busqueda));
         return cumplePatio && cumpleZona && cumpleSearch;
@@ -1117,6 +1320,7 @@
           const idx = contenedores.indexOf(c);
           const pct = Math.min(100, Math.max(0, Number(c.llenado) || 0));
           const cap = c.capacidad || '20 pies';
+          const colorStyle = obtenerEstiloColorDesvanecido(c.color);
           const estatus = obtenerEstatusContenedor(c);
           const tieneMaterial = Boolean(c.material && c.material.trim() !== '');
 
@@ -1151,7 +1355,17 @@
                 <span class="tag-capacidad">📏 ${cap}</span>
               </div>
 
-              <div class="cont-detail">🏗️ <strong>Proyecto:</strong> ${c.proyecto}</div>
+              <div class="project-info-box" style="background: ${colorStyle.bgFaded}; border: 1px solid ${colorStyle.borderFaded}; color: ${colorStyle.textColor};">
+                <div class="project-info-main">
+                  <span>🏗️</span>
+                  <strong>Proyecto:</strong>
+                  <span>${c.proyecto}</span>
+                </div>
+                <span class="color-swatch-pill">
+                  <span class="color-dot" style="background: ${colorStyle.hex};"></span>
+                  ${colorStyle.hex}
+                </span>
+              </div>
 
               <div class="material-box">
                 <div class="material-comment ${!tieneMaterial ? 'sin-material' : ''}">
@@ -1201,6 +1415,8 @@
       document.getElementById('editIndex').value = '-1';
       document.getElementById('contenedorForm').reset();
       document.getElementById('capacidad').value = '20 pies';
+      document.getElementById('colorContenedor').value = '#00b4d8';
+      actualizarEtiquetaColor();
       document.getElementById('llenado').value = 0;
       actualizarBadgeLlenado('llenado', 'llenadoBadge');
       poblarSelectProyectos();
@@ -1215,6 +1431,8 @@
       document.getElementById('clave').value = c.clave;
       document.getElementById('capacidad').value = c.capacidad || '20 pies';
       document.getElementById('proyecto').value = c.proyecto;
+      document.getElementById('colorContenedor').value = normalizarHex(c.color);
+      actualizarEtiquetaColor();
       document.getElementById('patio').value = c.patio;
       document.getElementById('zona').value = c.zona;
       document.getElementById('llenado').value = Number(c.llenado) || 0;
@@ -1242,6 +1460,7 @@
         clave: claveInput,
         capacidad: document.getElementById('capacidad').value,
         proyecto: proyectoSel,
+        color: normalizarHex(document.getElementById('colorContenedor').value),
         patio: document.getElementById('patio').value,
         zona: document.getElementById('zona').value,
         llenado: Number(document.getElementById('llenado').value) || 0,
