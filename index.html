@@ -36,7 +36,7 @@
     .main-header {
       background: var(--azul-metalico);
       color: white;
-      padding: 0.75rem 1rem;
+      padding: 0.7rem 0.9rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -50,14 +50,15 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
+      flex: 1 1 auto;
     }
 
     .brand-logo-wrap {
-      width: 58px;
-      height: 38px;
-      border-radius: 9px;
+      width: 48px;
+      height: 34px;
+      border-radius: 8px;
       overflow: hidden;
       background: #05080f;
       border: 1px solid rgba(0, 180, 216, 0.5);
@@ -76,11 +77,16 @@
 
     .brand-fallback-icon {
       display: none;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
+    }
+
+    .brand-text {
+      min-width: 0;
+      flex: 1;
     }
 
     .brand h1 {
-      font-size: 1rem;
+      font-size: 0.94rem;
       font-weight: 800;
       line-height: 1.15;
       white-space: nowrap;
@@ -89,9 +95,11 @@
     }
 
     .subtitle {
-      font-size: 0.7rem;
+      font-size: 0.66rem;
       color: var(--azul-capri);
       font-weight: 600;
+      line-height: 1.2;
+      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -99,7 +107,7 @@
 
     .header-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
       flex-shrink: 0;
     }
@@ -108,31 +116,50 @@
       background: rgba(255, 255, 255, 0.12);
       color: white;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 7px 9px;
-      border-radius: 9px;
-      font-size: 0.73rem;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.7rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.1;
     }
 
     .btn-add-header {
       background: var(--azul-capri);
       color: white;
       border: none;
-      width: 36px;
-      height: 36px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      font-size: 1.4rem;
+      font-size: 1.25rem;
       font-weight: bold;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
       box-shadow: 0 2px 8px rgba(0, 180, 216, 0.4);
     }
 
     .btn-add-header:hover {
       background: var(--azul-capri-hover);
+    }
+
+    @media (max-width: 420px) {
+      .main-header {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .brand {
+        flex: 1 1 100%;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
     }
 
     /* CONTENEDOR PRINCIPAL */
@@ -1198,7 +1225,7 @@
         <img src="logo-fkop.png" alt="Logo FKOP" class="brand-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
         <span class="brand-fallback-icon">📦</span>
       </div>
-      <div>
+      <div class="brand-text">
         <h1>Contenedores en FKOP</h1>
         <p class="subtitle">Patio 1 &amp; Patio 2 · Zonas 1 a 5</p>
       </div>
@@ -1666,27 +1693,27 @@
       "#7F1D1D": "Tinto"
     };
 
-    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v16')) || [...PROYECTOS_BASE];
+    let proyectos = JSON.parse(localStorage.getItem('proyectos_contenedores_v17')) || [...PROYECTOS_BASE];
     PROYECTOS_BASE.forEach(p => {
       if (!proyectos.includes(p)) proyectos.push(p);
     });
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v16')) || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v17')) || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => {
       if (!supervisores.includes(s)) supervisores.push(s);
     });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v16')) || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v17')) || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => {
       if (!lideres.includes(l)) lideres.push(l);
     });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v16')) || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v17')) || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => {
       if (!disciplinas.includes(d)) disciplinas.push(d);
     });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v16')) || [
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v17')) || [
       {
         clave: "CONT-101",
         capacidad: "40 pies",
@@ -1788,10 +1815,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       sincronizarCatalogos();
-      localStorage.setItem('proyectos_contenedores_v16', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v16', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v16', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v16', JSON.stringify(disciplinas));
+      localStorage.setItem('proyectos_contenedores_v17', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v17', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v17', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v17', JSON.stringify(disciplinas));
       poblarSelectProyectos();
       poblarSelectPersonas();
       poblarSelectDisciplinas();
@@ -1927,7 +1954,7 @@
 
       if (!disciplinas.includes(disciplina)) {
         disciplinas.push(disciplina);
-        localStorage.setItem('disciplinas_contenedores_v16', JSON.stringify(disciplinas));
+        localStorage.setItem('disciplinas_contenedores_v17', JSON.stringify(disciplinas));
         poblarSelectDisciplinas();
       }
 
@@ -2275,11 +2302,11 @@
     function guardarDatos() {
       sincronizarCatalogos();
       try {
-        localStorage.setItem('contenedores_v16', JSON.stringify(contenedores));
-        localStorage.setItem('proyectos_contenedores_v16', JSON.stringify(proyectos));
-        localStorage.setItem('supervisores_contenedores_v16', JSON.stringify(supervisores));
-        localStorage.setItem('lideres_contenedores_v16', JSON.stringify(lideres));
-        localStorage.setItem('disciplinas_contenedores_v16', JSON.stringify(disciplinas));
+        localStorage.setItem('contenedores_v17', JSON.stringify(contenedores));
+        localStorage.setItem('proyectos_contenedores_v17', JSON.stringify(proyectos));
+        localStorage.setItem('supervisores_contenedores_v17', JSON.stringify(supervisores));
+        localStorage.setItem('lideres_contenedores_v17', JSON.stringify(lideres));
+        localStorage.setItem('disciplinas_contenedores_v17', JSON.stringify(disciplinas));
       } catch (err) {
         alert('El almacenamiento local del navegador está lleno por las fotos. Quita alguna foto antigua para liberar espacio.');
       }
