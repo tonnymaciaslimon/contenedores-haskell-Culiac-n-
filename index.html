@@ -36,9 +36,9 @@
     }
 
     .main-header {
-      background: var(--azul-metalico);
+      background: linear-gradient(180deg, #122238 0%, var(--azul-metalico) 100%);
       color: white;
-      padding: 0.7rem 0.9rem;
+      padding: 0.72rem 0.95rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -46,7 +46,7 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
       flex-wrap: wrap;
     }
 
@@ -108,54 +108,67 @@
       text-overflow: ellipsis;
     }
 
-    /* ESTILO FECHA Y HORA EN VIVO (ARRIBA DERECHA) */
+    .header-right-cluster {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    /* FECHA Y HORA COMPLETA, LIMPIA Y ELEGANTE ALINEADA A LA DERECHA */
     .header-datetime-box {
-      background: rgba(0, 180, 216, 0.12);
-      border: 1px solid rgba(0, 180, 216, 0.4);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.24);
       border-radius: 10px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       justify-content: center;
-      line-height: 1.2;
-      flex-shrink: 0;
+      line-height: 1.25;
+      text-align: right;
+      backdrop-filter: blur(4px);
     }
 
     .header-time {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: #00e5ff;
-      letter-spacing: 0.5px;
-      font-family: monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.3px;
+      font-variant-numeric: tabular-nums;
     }
 
     .header-date {
-      font-size: 0.64rem;
-      font-weight: 700;
-      color: #e0f2fe;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: #cbd5e1;
       text-transform: capitalize;
     }
 
     .header-actions {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       align-items: center;
-      flex-shrink: 0;
+      justify-content: flex-end;
       flex-wrap: wrap;
     }
 
     .btn-auth-header {
-      background: rgba(0, 180, 216, 0.2);
+      background: rgba(0, 180, 216, 0.16);
       color: #e0f2fe;
-      border: 1px solid rgba(0, 180, 216, 0.55);
-      padding: 6px 8px;
+      border: 1px solid rgba(0, 180, 216, 0.45);
+      padding: 6px 9px;
       border-radius: 8px;
       font-size: 0.7rem;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .btn-auth-header.logged {
@@ -209,16 +222,23 @@
     }
 
     .btn-proyectos-header {
-      background: rgba(255, 255, 255, 0.12);
-      color: white;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 6px 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 9px;
       border-radius: 8px;
       font-size: 0.7rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-proyectos-header:hover {
+      background: rgba(255, 255, 255, 0.18);
     }
 
     .btn-excel-header {
@@ -228,58 +248,82 @@
       padding: 6px 9px;
       border-radius: 8px;
       font-size: 0.7rem;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       line-height: 1.1;
-      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.3);
     }
 
     .btn-excel-header:hover {
       background: var(--verde-excel-hover);
     }
 
+    .excel-mini-icon {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      background: #ffffff;
+      color: var(--verde-excel);
+      font-size: 0.62rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
     .btn-add-header {
       background: var(--azul-capri);
       color: white;
       border: none;
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: bold;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0, 180, 216, 0.4);
+      box-shadow: 0 2px 8px rgba(0, 180, 216, 0.35);
     }
 
     .btn-add-header:hover {
       background: var(--azul-capri-hover);
     }
 
-    @media (max-width: 580px) {
+    @media (max-width: 640px) {
       .main-header {
-        flex-wrap: wrap;
-        gap: 6px;
+        align-items: flex-start;
+        gap: 8px;
       }
 
       .brand {
-        flex: 1 1 auto;
+        flex: 1 1 200px;
+      }
+
+      .header-right-cluster {
+        width: 100%;
+        align-items: flex-end;
+        margin-left: 0;
       }
 
       .header-datetime-box {
-        padding: 4px 8px;
+        padding: 4px 9px;
       }
 
       .header-time {
-        font-size: 0.85rem;
+        font-size: 0.8rem;
       }
 
       .header-date {
-        font-size: 0.6rem;
+        font-size: 0.63rem;
       }
 
       .header-actions {
@@ -1660,26 +1704,32 @@
       </div>
     </div>
 
-    <!-- FECHA Y HORA ACTUAL EN EL LADO DERECHO DEL HEADER -->
-    <div class="header-datetime-box" title="Fecha y hora actual en tiempo real">
-      <span class="header-time" id="headerLiveTime">00:00:00</span>
-      <span class="header-date" id="headerLiveDate">Cargando fecha...</span>
-    </div>
+    <div class="header-right-cluster">
+      <!-- FECHA Y HORA COMPLETA, LIMPIA Y ELEGANTE ALINEADA A LA DERECHA -->
+      <div class="header-datetime-box" title="Fecha y hora actual en tiempo real">
+        <span class="header-time" id="headerLiveTime">00:00:00 a. m.</span>
+        <span class="header-date" id="headerLiveDate">Cargando fecha...</span>
+      </div>
 
-    <div class="header-actions">
-      <button type="button" id="btnAuthHeader" class="btn-auth-header" onclick="abrirModalAcceso()" title="Iniciar sesión o cambiar contraseña de supervisor/líder">🔐 Acceso</button>
-      <button type="button" class="btn-excel-header" onclick="abrirModalExportarExcel()" title="Descargar información en Excel con filtros">📊 Descargar Excel</button>
-      <button type="button" class="btn-proyectos-header" onclick="abrirModalProyectos()">🏗️ Proyectos</button>
-      <button type="button" class="btn-proyectos-header" onclick="abrirModalEquipo()">👥 Equipo</button>
-      <button type="button" class="btn-add-header" onclick="abrirModalNuevo()" title="Nuevo Contenedor">+</button>
+      <!-- BARRA PRINCIPAL EN ORDEN: PROYECTOS (⛪), EQUIPO (👷🏻), DESCARGAR EXCEL, ACCESO (🔒) -->
+      <div class="header-actions">
+        <button type="button" class="btn-proyectos-header" onclick="abrirModalProyectos()">⛪ Proyectos</button>
+        <button type="button" class="btn-proyectos-header" onclick="abrirModalEquipo()">👷🏻 Equipo</button>
+        <button type="button" class="btn-excel-header" onclick="abrirModalExportarExcel()" title="Descargar información en Excel con filtros">
+          <span class="excel-mini-icon" aria-hidden="true">⊞</span>
+          <span>Descargar Excel</span>
+        </button>
+        <button type="button" id="btnAuthHeader" class="btn-auth-header" onclick="abrirModalAcceso()" title="Iniciar sesión o cambiar contraseña de supervisor/líder">🔒 Acceso</button>
+        <button type="button" class="btn-add-header" onclick="abrirModalNuevo()" title="Nuevo Contenedor">+</button>
+      </div>
     </div>
   </header>
 
   <div class="session-strip">
     <div class="session-strip-inner">
-      <div id="sessionStatusText">🔐 Para generar algún movimiento tienes que acceder.</div>
+      <div id="sessionStatusText">🔒 Para generar algún movimiento tienes que acceder.</div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <span id="sessionRolePill" class="session-badge-lock">🔐 Acceso requerido</span>
+        <span id="sessionRolePill" class="session-badge-lock">🔒 Acceso requerido</span>
         <span id="syncPill" class="session-badge-auth" onclick="abrirModalRedYRespaldo()" style="cursor:pointer;">🟢 Online · 0 pend.</span>
       </div>
     </div>
@@ -1769,7 +1819,7 @@
   <div class="modal" id="modalAcceso">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>🔐 Acceso de Supervisores y Líderes</h3>
+        <h3>🔒 Acceso de Supervisores y Líderes</h3>
         <span class="close-btn" onclick="cerrarModal('modalAcceso')">&times;</span>
       </div>
 
@@ -2407,7 +2457,7 @@
   </div>
 
   <script>
-    // RELOJ Y FECHA EN VIVO EN EL HEADER
+    // FECHA Y HORA COMPLETA, LIMPIA Y ELEGANTE ALINEADA A LA DERECHA
     function actualizarRelojHeader() {
       const ahora = new Date();
       const elTime = document.getElementById('headerLiveTime');
@@ -2423,9 +2473,13 @@
       }
 
       if (elDate) {
-        const opcionesFecha = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
-        const fechaTxt = ahora.toLocaleDateString('es-MX', opcionesFecha);
-        elDate.innerText = fechaTxt.replace('.', '');
+        const opcionesFecha = {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        };
+        elDate.innerText = ahora.toLocaleDateString('es-MX', opcionesFecha);
       }
     }
 
@@ -2583,14 +2637,14 @@
         }
       } else {
         if (btnAuth) {
-          btnAuth.innerText = '🔐 Acceso';
+          btnAuth.innerText = '🔒 Acceso';
           btnAuth.classList.remove('logged');
         }
         if (stripText) {
-          stripText.innerHTML = `🔐 <strong>Para generar algún movimiento tienes que acceder.</strong>`;
+          stripText.innerHTML = `🔒 <strong>Para generar algún movimiento tienes que acceder.</strong>`;
         }
         if (rolePill) {
-          rolePill.innerText = '🔐 Acceso requerido';
+          rolePill.innerText = '🔒 Acceso requerido';
           rolePill.className = 'session-badge-lock';
         }
       }
