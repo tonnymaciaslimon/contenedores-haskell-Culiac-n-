@@ -32,7 +32,7 @@
     body {
       background-color: var(--bg-color);
       color: var(--text-dark);
-      padding-bottom: 50px;
+      padding-bottom: 84px;
     }
 
     .main-header {
@@ -113,43 +113,6 @@
       align-items: center;
       flex-shrink: 0;
       flex-wrap: wrap;
-    }
-
-    .net-status-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.75);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      padding: 0;
-    }
-
-    .net-status-btn.net-online {
-      background: #22c55e;
-      animation: pulsoNetVerde 1.3s infinite;
-      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75);
-    }
-
-    .net-status-btn.net-offline {
-      background: #ef4444;
-      animation: pulsoNetRojo 1.3s infinite;
-      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75);
-    }
-
-    @keyframes pulsoNetVerde {
-      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.8); }
-      70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
-      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
-    }
-
-    @keyframes pulsoNetRojo {
-      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8); }
-      70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
-      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
     }
 
     .btn-auth-header {
@@ -280,6 +243,75 @@
       .header-actions {
         width: 100%;
         justify-content: flex-end;
+      }
+    }
+
+    /* BOTÓN FLOTANTE PARPADANTE ABAJO: VERDE (online) / ROJO (offline) */
+    .net-floating-btn {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 900;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      line-height: 1;
+    }
+
+    .net-floating-btn.net-online {
+      background: #16a34a;
+      animation: parpadeoBotonOnline 1.2s infinite;
+    }
+
+    .net-floating-btn.net-offline {
+      background: #dc2626;
+      animation: parpadeoBotonOffline 1.2s infinite;
+    }
+
+    .net-floating-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .net-floating-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: lowercase;
+    }
+
+    @keyframes parpadeoBotonOnline {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.75);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(0.96);
+        box-shadow: 0 0 0 10px rgba(22, 163, 74, 0);
+      }
+    }
+
+    @keyframes parpadeoBotonOffline {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.8);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(0.96);
+        box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
       }
     }
 
@@ -673,30 +705,11 @@
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    .peso-monitor-box.semaforo-verde {
-      background: #f0fdf4;
-      border-color: #22c55e;
-    }
-
-    .peso-monitor-box.semaforo-azul {
-      background: #f0f9ff;
-      border-color: #0284c7;
-    }
-
-    .peso-monitor-box.semaforo-amarillo {
-      background: #fefce8;
-      border-color: #eab308;
-    }
-
-    .peso-monitor-box.semaforo-naranja {
-      background: #fff7ed;
-      border-color: #f97316;
-    }
-
-    .peso-monitor-box.semaforo-rojo {
-      background: #fef2f2;
-      border-color: #ef4444;
-    }
+    .peso-monitor-box.semaforo-verde { background: #f0fdf4; border-color: #22c55e; }
+    .peso-monitor-box.semaforo-azul { background: #f0f9ff; border-color: #0284c7; }
+    .peso-monitor-box.semaforo-amarillo { background: #fefce8; border-color: #eab308; }
+    .peso-monitor-box.semaforo-naranja { background: #fff7ed; border-color: #f97316; }
+    .peso-monitor-box.semaforo-rojo { background: #fef2f2; border-color: #ef4444; }
 
     .peso-monitor-top {
       display: flex;
@@ -729,35 +742,11 @@
       border-radius: 7px;
     }
 
-    .peso-alert-banner.verde {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
-    }
-
-    .peso-alert-banner.azul {
-      background: #e0f2fe;
-      color: #075985;
-      border: 1px solid #7dd3fc;
-    }
-
-    .peso-alert-banner.amarillo {
-      background: #fef08a;
-      color: #854d0e;
-      border: 1px solid #facc15;
-    }
-
-    .peso-alert-banner.naranja {
-      background: #ffedd5;
-      color: #9a3412;
-      border: 1px solid #fdba74;
-    }
-
-    .peso-alert-banner.rojo {
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #f87171;
-    }
+    .peso-alert-banner.verde { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .peso-alert-banner.azul { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+    .peso-alert-banner.amarillo { background: #fef08a; color: #854d0e; border: 1px solid #facc15; }
+    .peso-alert-banner.naranja { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .peso-alert-banner.rojo { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
 
     .tarima-peso-chip {
       display: inline-flex;
@@ -1123,29 +1112,9 @@
       z-index: 10 !important;
     }
 
-    .cad-num-tag {
-      font-size: 0.62rem;
-      font-weight: 900;
-      color: #000;
-      line-height: 1;
-    }
-
-    .cad-dim-tag {
-      font-size: 0.52rem;
-      font-weight: 700;
-      color: #334155;
-      line-height: 1;
-      margin-top: 1px;
-    }
-
-    .cad-note-tag {
-      font-size: 0.5rem;
-      color: #0369a1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 95%;
-    }
+    .cad-num-tag { font-size: 0.62rem; font-weight: 900; color: #000; line-height: 1; }
+    .cad-dim-tag { font-size: 0.52rem; font-weight: 700; color: #334155; line-height: 1; margin-top: 1px; }
+    .cad-note-tag { font-size: 0.5rem; color: #0369a1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 95%; }
 
     .cad-side-cota {
       position: absolute;
@@ -1177,18 +1146,6 @@
       padding: 5px 8px;
       border-radius: 6px;
       margin-top: 22px;
-    }
-
-    .vtop-empty {
-      min-height: 140px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.72rem;
-      color: #64748b;
-      font-style: italic;
-      padding: 12px;
-      text-align: center;
     }
 
     .tarima-builder-box {
@@ -1248,36 +1205,10 @@
       cursor: pointer;
     }
 
-    .lado-badge-impar {
-      background: #e0f2fe;
-      color: #0369a1;
-      font-size: 0.63rem;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 999px;
-    }
-
-    .lado-badge-par {
-      background: #fef3c7;
-      color: #92400e;
-      font-size: 0.63rem;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 999px;
-    }
-
-    .auto-calc-note {
-      font-size: 0.68rem;
-      color: #0369a1;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .ot-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .lado-badge-impar { background: #e0f2fe; color: #0369a1; font-size: 0.63rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+    .lado-badge-par { background: #fef3c7; color: #92400e; font-size: 0.63rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+    .auto-calc-note { font-size: 0.68rem; color: #0369a1; font-weight: 700; margin-top: 4px; }
+    .ot-list { display: flex; flex-direction: column; gap: 6px; }
 
     .ot-item-card {
       background: #f8fafc;
@@ -1296,65 +1227,14 @@
       transform: translateY(-1px);
     }
 
-    .ot-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 3px;
-    }
-
-    .ot-code {
-      font-weight: 800;
-      color: var(--azul-metalico);
-    }
-
-    .ot-disciplina-pill {
-      background: #0f1c2e;
-      color: #00e5ff;
-      font-size: 0.64rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .ot-pallets-badge {
-      background: #fef3c7;
-      color: #92400e;
-      font-size: 0.64rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .ot-photos-badge {
-      background: #dcfce7;
-      color: #15803d;
-      font-size: 0.64rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .ot-item-desc {
-      color: #475569;
-      font-size: 0.72rem;
-      line-height: 1.35;
-    }
-
-    .ot-item-hint {
-      color: #0284c7;
-      font-size: 0.67rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .ot-empty-msg {
-      font-size: 0.74rem;
-      color: #64748b;
-      font-style: italic;
-    }
+    .ot-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
+    .ot-code { font-weight: 800; color: var(--azul-metalico); }
+    .ot-disciplina-pill { background: #0f1c2e; color: #00e5ff; font-size: 0.64rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .ot-pallets-badge { background: #fef3c7; color: #92400e; font-size: 0.64rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .ot-photos-badge { background: #dcfce7; color: #15803d; font-size: 0.64rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .ot-item-desc { color: #475569; font-size: 0.72rem; line-height: 1.35; }
+    .ot-item-hint { color: #0284c7; font-size: 0.67rem; font-weight: 700; margin-top: 4px; }
+    .ot-empty-msg { font-size: 0.74rem; color: #64748b; font-style: italic; }
 
     .ot-builder-box {
       background: #f8fafc;
@@ -1374,19 +1254,8 @@
       align-items: center;
     }
 
-    .photo-count-hint {
-      font-size: 0.69rem;
-      color: #0369a1;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .ot-draft-list {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-top: 8px;
-    }
+    .photo-count-hint { font-size: 0.69rem; color: #0369a1; font-weight: 700; margin-top: 4px; }
+    .ot-draft-list { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
 
     .ot-draft-item {
       display: flex;
@@ -1444,10 +1313,7 @@
       margin-bottom: 2px;
     }
 
-    .ot-detail-val {
-      font-weight: 700;
-      color: var(--azul-metalico);
-    }
+    .ot-detail-val { font-weight: 700; color: var(--azul-metalico); }
 
     .ot-detail-photos-box {
       background: #f8fafc;
@@ -1514,17 +1380,8 @@
       margin-top: 6px;
     }
 
-    .material-comment {
-      font-size: 0.78rem;
-      color: var(--text-dark);
-      margin-bottom: 7px;
-      line-height: 1.35;
-    }
-
-    .material-comment.sin-material {
-      color: #15803d;
-      font-weight: 600;
-    }
+    .material-comment { font-size: 0.78rem; color: var(--text-dark); margin-bottom: 7px; line-height: 1.35; }
+    .material-comment.sin-material { color: #15803d; font-weight: 600; }
 
     .fill-header {
       display: flex;
@@ -1536,29 +1393,12 @@
       margin-bottom: 5px;
     }
 
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.25s ease, background-color 0.25s ease;
-    }
-
+    .progress-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease, background-color 0.25s ease; }
     .fill-vacio { background: #22c55e; }
     .fill-proceso { background: var(--azul-capri); }
     .fill-lleno { background: var(--azul-metalico); }
-
-    .cont-actions-inline {
-      display: flex;
-      gap: 6px;
-      margin-top: 10px;
-    }
+    .cont-actions-inline { display: flex; gap: 6px; margin-top: 10px; }
 
     .btn-mover-wide {
       flex: 1;
@@ -1631,18 +1471,8 @@
       padding-bottom: 0.6rem;
     }
 
-    .modal-header h3 {
-      font-size: 1rem;
-      color: var(--azul-metalico);
-    }
-
-    .close-btn {
-      font-size: 1.5rem;
-      cursor: pointer;
-      color: var(--text-muted);
-      line-height: 1;
-    }
-
+    .modal-header h3 { font-size: 1rem; color: var(--azul-metalico); }
+    .close-btn { font-size: 1.5rem; cursor: pointer; color: var(--text-muted); line-height: 1; }
     .form-group { margin-bottom: 0.85rem; }
 
     .form-group label {
@@ -1664,30 +1494,11 @@
       color: var(--text-dark);
     }
 
-    .form-group input[type="file"] {
-      padding: 6px;
-      background: #ffffff;
-      font-size: 0.76rem;
-    }
-
-    .form-row {
-      display: flex;
-      gap: 8px;
-    }
-
+    .form-group input[type="file"] { padding: 6px; background: #ffffff; font-size: 0.76rem; }
+    .form-row { display: flex; gap: 8px; }
     .form-row .form-group { flex: 1; }
-
-    .range-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .range-row input[type="range"] {
-      flex: 1;
-      accent-color: var(--azul-capri);
-      padding: 0;
-    }
+    .range-row { display: flex; align-items: center; gap: 10px; }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--azul-capri); padding: 0; }
 
     .pct-manual-wrap {
       display: inline-flex;
@@ -1722,26 +1533,13 @@
       flex-wrap: wrap;
     }
 
-    .btn {
-      padding: 8px 14px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.8rem;
-    }
-
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.8rem; }
     .btn-capri { background: var(--azul-capri); color: white; }
     .btn-capri:hover { background: var(--azul-capri-hover); }
     .btn-excel { background: var(--verde-excel); color: white; }
     .btn-excel:hover { background: var(--verde-excel-hover); }
     .btn-secondary { background: #e2e8f0; color: var(--text-dark); }
-
-    .equipo-tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 0.85rem;
-    }
+    .equipo-tabs { display: flex; gap: 6px; margin-bottom: 0.85rem; }
 
     .equipo-tab {
       flex: 1;
@@ -1755,10 +1553,7 @@
       cursor: pointer;
     }
 
-    .equipo-tab.active {
-      background: var(--azul-metalico);
-      color: #ffffff;
-    }
+    .equipo-tab.active { background: var(--azul-metalico); color: #ffffff; }
 
     .export-preview-box {
       background: #f8fafc;
@@ -1807,19 +1602,6 @@
       margin-bottom: 0.85rem;
       font-size: 0.76rem;
     }
-
-    .cred-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 6px 8px;
-      margin-top: 5px;
-      font-size: 0.72rem;
-    }
   </style>
 </head>
 <body>
@@ -1836,7 +1618,6 @@
       </div>
     </div>
     <div class="header-actions">
-      <button type="button" id="netIndicatorBtn" class="net-status-btn net-online" onclick="abrirModalRedYRespaldo()" title="Estado de red y respaldos offline"></button>
       <button type="button" id="btnAuthHeader" class="btn-auth-header" onclick="abrirModalAcceso()" title="Iniciar sesión o cambiar contraseña de supervisor/líder">🔐 Acceso</button>
       <button type="button" class="btn-excel-header" onclick="abrirModalExportarExcel()" title="Descargar información en Excel con filtros">📊 Descargar Excel</button>
       <button type="button" class="btn-proyectos-header" onclick="abrirModalProyectos()">🏗️ Proyectos</button>
@@ -1847,9 +1628,9 @@
 
   <div class="session-strip">
     <div class="session-strip-inner">
-      <div id="sessionStatusText">👁️ <strong>Modo consulta:</strong> solo lectura. Inicia sesión como Supervisor o Líder para modificar.</div>
+      <div id="sessionStatusText">🔐 Para generar algún movimiento tienes que acceder.</div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <span id="sessionRolePill" class="session-badge-lock">🔒 Solo lectura</span>
+        <span id="sessionRolePill" class="session-badge-lock">🔐 Acceso requerido</span>
         <span id="syncPill" class="session-badge-auth" onclick="abrirModalRedYRespaldo()" style="cursor:pointer;">🟢 Online · 0 pend.</span>
       </div>
     </div>
@@ -1929,6 +1710,12 @@
     <section id="zonasContainer"></section>
   </main>
 
+  <!-- BOTÓN PARPADANTE INFERIOR (VERDE: online / ROJO: offline) -->
+  <button type="button" id="netFloatingBtn" class="net-floating-btn net-online" onclick="abrirModalRedYRespaldo()" title="Estado de red y respaldos offline">
+    <span class="net-floating-dot" aria-hidden="true"></span>
+    <span id="netFloatingLabel" class="net-floating-label">online</span>
+  </button>
+
   <!-- MODAL ACCESO PERSONALIZADO POR SUPERVISOR Y LÍDER -->
   <div class="modal" id="modalAcceso">
     <div class="modal-content">
@@ -1939,7 +1726,7 @@
 
       <div id="seccionLoginUsuario">
         <div class="auth-card-box">
-          <strong>Control de información delicada:</strong> solo el usuario autenticado (Supervisor o Líder de Proyecto) puede agregar, modificar o eliminar registros. Sin sesión, todo se puede visualizar y exportar.
+          <strong>Acceso requerido:</strong> para generar algún movimiento tienes que acceder con tu cuenta de Supervisor o Líder de Proyecto.
         </div>
 
         <form onsubmit="iniciarSesionUsuario(event)">
@@ -1971,11 +1758,6 @@
           </div>
           <button type="submit" class="btn btn-capri">Actualizar contraseña</button>
         </form>
-
-        <div class="auth-card-box" style="margin-bottom:0.5rem;">
-          <strong>Credenciales asignadas por rol:</strong>
-          <div id="listaCredencialesUsuarios"></div>
-        </div>
 
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" onclick="cerrarSesionUsuario()">Cerrar sesión</button>
@@ -2631,7 +2413,6 @@
       "40 pies": { largo: 12.03, ancho: 2.35 }
     };
 
-    /* USUARIOS, CONTRASEÑAS Y ESTADO DE RED / RESPALDO OFFLINE */
     function construirCredencialesBase() {
       const lista = [];
       SUPERVISORES_BASE.forEach((nombre, i) => {
@@ -2690,7 +2471,8 @@
 
     function actualizarIndicadorSesionYRed() {
       const online = estaOnline();
-      const btnNet = document.getElementById('netIndicatorBtn');
+      const btnNet = document.getElementById('netFloatingBtn');
+      const netLabel = document.getElementById('netFloatingLabel');
       const syncPill = document.getElementById('syncPill');
       const btnAuth = document.getElementById('btnAuthHeader');
       const stripText = document.getElementById('sessionStatusText');
@@ -2700,12 +2482,16 @@
         btnNet.classList.toggle('net-online', online);
         btnNet.classList.toggle('net-offline', !online);
         btnNet.title = online
-          ? `Estado: ONLINE — ${colaRespaldoOffline.length} respaldo(s) pendiente(s)`
-          : `Estado: OFFLINE — ${colaRespaldoOffline.length} cambio(s) en espera de WiFi`;
+          ? `Estado: online — ${colaRespaldoOffline.length} respaldo(s) pendiente(s)`
+          : `Estado: offline — ${colaRespaldoOffline.length} cambio(s) en espera de WiFi`;
+      }
+
+      if (netLabel) {
+        netLabel.innerText = online ? 'online' : 'offline';
       }
 
       if (syncPill) {
-        const estadoTexto = online ? '🟢 Online' : '🔴 Offline';
+        const estadoTexto = online ? '🟢 online' : '🔴 offline';
         syncPill.innerText = `${estadoTexto} · ${colaRespaldoOffline.length} pend.`;
         syncPill.className = online ? 'session-badge-auth' : 'session-badge-lock';
       }
@@ -2716,7 +2502,7 @@
           btnAuth.classList.add('logged');
         }
         if (stripText) {
-          stripText.innerHTML = `✅ <strong>Sesión activa:</strong> ${usuarioAutenticado.usuario} (${usuarioAutenticado.rol}) · ${online ? 'Modo carga en cola y respaldo WiFi activo' : 'Cargando offline (se respaldará al conectar a WiFi)'}`;
+          stripText.innerHTML = `✅ <strong>Sesión activa:</strong> ${usuarioAutenticado.usuario} (${usuarioAutenticado.rol}) · ${online ? 'online' : 'offline'}`;
         }
         if (rolePill) {
           rolePill.innerText = `🔓 ${usuarioAutenticado.rol}`;
@@ -2728,20 +2514,20 @@
           btnAuth.classList.remove('logged');
         }
         if (stripText) {
-          stripText.innerHTML = `👁️ <strong>Solo lectura:</strong> puedes visualizar y descargar Excel. Inicia sesión para agregar o editar.`;
+          stripText.innerHTML = `🔐 <strong>Para generar algún movimiento tienes que acceder.</strong>`;
         }
         if (rolePill) {
-          rolePill.innerText = '🔒 Solo lectura';
+          rolePill.innerText = '🔐 Acceso requerido';
           rolePill.className = 'session-badge-lock';
         }
       }
     }
 
-    function verificarPermisoEscritura(accionDesc = 'modificar información') {
+    function verificarPermisoEscritura() {
       if (usuarioAutenticado && usuarioAutenticado.usuario) {
         return true;
       }
-      alert(`Acceso restringido: solo un Supervisor o Líder de Proyecto autenticado puede ${accionDesc}.`);
+      alert('Para generar algún movimiento tienes que acceder.');
       abrirModalAcceso();
       return false;
     }
@@ -2766,14 +2552,8 @@
         document.getElementById('infoUsuarioActivoBox').innerHTML = `
           <div><strong>Usuario:</strong> ${usuarioAutenticado.usuario}</div>
           <div><strong>Rol:</strong> ${usuarioAutenticado.rol}</div>
-          <div style="font-size:0.7rem;color:#475569;margin-top:3px;">Permisos activos para agregar, modificar o eliminar registros.</div>
+          <div style="font-size:0.7rem;color:#475569;margin-top:3px;">Sesión iniciada para generar movimientos.</div>
         `;
-        document.getElementById('listaCredencialesUsuarios').innerHTML = credencialesUsuarios.map(u => `
-          <div class="cred-row">
-            <div><strong>${u.usuario}</strong> <span style="color:#64748b;">(${u.rol})</span></div>
-            <div><code>${u.password}</code></div>
-          </div>
-        `).join('');
       } else {
         logBox.style.display = 'block';
         actBox.style.display = 'none';
@@ -2832,11 +2612,15 @@
         detalle,
         usuario: usuarioAutenticado ? usuarioAutenticado.usuario : 'Sistema',
         rol: usuarioAutenticado ? usuarioAutenticado.rol : '',
-        modoRedAlRegistrar: estaOnline() ? 'Online' : 'Offline',
+        modoRedAlRegistrar: estaOnline() ? 'online' : 'offline',
         fecha: new Date().toLocaleString('es-MX')
       };
       colaRespaldoOffline.push(entry);
-      localStorage.setItem('cola_offline_fkop_v33', JSON.stringify(colaRespaldoOffline));
+      try {
+        localStorage.setItem('cola_offline_fkop_v33', JSON.stringify(colaRespaldoOffline));
+      } catch (err) {
+        console.warn('No se pudo guardar cola offline:', err);
+      }
       actualizarIndicadorSesionYRed();
 
       if (estaOnline()) {
@@ -2850,25 +2634,33 @@
         respaldadoEn: new Date().toLocaleString('es-MX'),
         totalContenedores: contenedores.length,
         operacionesSincronizadas: colaRespaldoOffline.length,
-        usuario: usuarioAutenticado ? usuarioAutenticado.usuario : 'Consulta/Sistema',
+        usuario: usuarioAutenticado ? usuarioAutenticado.usuario : 'Sistema',
         snapshot: contenedores
       };
-      localStorage.setItem('respaldo_wifi_fkop_v33', JSON.stringify(payloadRespaldo));
+      try {
+        localStorage.setItem('respaldo_wifi_fkop_v33', JSON.stringify(payloadRespaldo));
+      } catch (err) {
+        console.warn('Snapshot excedió cuota localStorage:', err);
+      }
       ultimoRespaldoInfo = {
         fecha: payloadRespaldo.respaldadoEn,
         cantidad: payloadRespaldo.operacionesSincronizadas,
         totalContenedores: payloadRespaldo.totalContenedores
       };
-      localStorage.setItem('ultimo_respaldo_fkop_v33', JSON.stringify(ultimoRespaldoInfo));
+      try {
+        localStorage.setItem('ultimo_respaldo_fkop_v33', JSON.stringify(ultimoRespaldoInfo));
+      } catch (err) {}
       colaRespaldoOffline = [];
-      localStorage.setItem('cola_offline_fkop_v33', JSON.stringify(colaRespaldoOffline));
+      try {
+        localStorage.setItem('cola_offline_fkop_v33', JSON.stringify(colaRespaldoOffline));
+      } catch (err) {}
       actualizarIndicadorSesionYRed();
       return true;
     }
 
     function respaldarDatosOfflineAHora() {
       if (!estaOnline()) {
-        alert('Estás en modo OFFLINE. Los datos quedan guardados localmente y se respaldarán automáticamente en cuanto haya conexión a WiFi.');
+        alert('Estás offline. Los datos quedan guardados localmente y se respaldarán automáticamente en cuanto haya conexión a WiFi.');
         return;
       }
       respaldarDatosOfflineEnRed();
@@ -2905,11 +2697,14 @@
       document.getElementById('contenidoModalRedRespaldo').innerHTML = `
         <div class="auth-card-box">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <span class="net-status-btn ${online ? 'net-online' : 'net-offline'}" style="pointer-events:none;"></span>
-            <strong>Estado actual: ${online ? 'ONLINE (Conectado)' : 'OFFLINE (Sin conexión / Cargando sin red)'}</strong>
+            <span class="net-floating-btn ${online ? 'net-online' : 'net-offline'}" style="position:static;pointer-events:none;padding:5px 10px;">
+              <span class="net-floating-dot"></span>
+              <span class="net-floating-label">${online ? 'online' : 'offline'}</span>
+            </span>
+            <strong>Estado actual: ${online ? 'online' : 'offline'}</strong>
           </div>
           <div style="font-size:0.73rem;color:#334155;">
-            Cuando cargas información offline, se guarda en el dispositivo y pasa a la cola de respaldo. Al conectarse a WiFi se respalda automáticamente y se activa online.
+            Cuando cargas información offline, se guarda en el dispositivo y pasa a la cola de respaldo. Al conectarse a WiFi se respalda automáticamente y pasa a online.
           </div>
           <div style="font-size:0.72rem;color:#0f1c2e;margin-top:6px;">
             <strong>Último respaldo:</strong> ${ultimoTxt}
@@ -3590,9 +3385,9 @@
           <div class="vtop-scroll">
             <div style="width:${frameWidthPx}px; margin:0 auto; position:relative;">
               <div class="cad-top-cota">
-                <span>◀ 1.00m ▶</span>
-                <span>0.35m</span>
-                <span>◀ 1.00m ▶</span>
+                <span>◀</span>
+                <span>ANCHO ${aCont.toFixed(2)} m</span>
+                <span>▶</span>
               </div>
               <div class="cad-container-outer" style="width:${frameWidthPx}px; height:${frameHeightPx}px;">
                 <div class="cad-side-cota">
@@ -3632,7 +3427,7 @@
 
       const btnAgregar = document.getElementById('btnIrAgregarTarimaCroquis');
       btnAgregar.onclick = () => {
-        if (!verificarPermisoEscritura('agregar o editar tarimas')) return;
+        if (!verificarPermisoEscritura()) return;
         cerrarModal('modalCroquis');
         abrirModalCarga(index);
       };
@@ -3682,7 +3477,7 @@
 
       const btnAgregar = document.getElementById('btnIrAgregarOtContenedor');
       btnAgregar.onclick = () => {
-        if (!verificarPermisoEscritura('agregar o editar órdenes de trabajo')) return;
+        if (!verificarPermisoEscritura()) return;
         cerrarModal('modalOtsContenedor');
         abrirModalCarga(contIdx);
       };
@@ -3702,42 +3497,6 @@
       return Number.isFinite(val) ? Number(val.toFixed(3)) : 0;
     }
 
-    function sincronizarBorradorEnVivo(origen) {
-      if (origen === 'carga' && usuarioAutenticado) {
-        const idx = parseInt(document.getElementById('cargaIndex')?.value, 10);
-        if (Number.isInteger(idx) && contenedores[idx]) {
-          const cap = contenedores[idx].capacidad || '20 pies';
-          const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
-          const largoCont = Number(document.getElementById('cargaContLargo')?.value) > 0
-            ? Number(Number(document.getElementById('cargaContLargo').value).toFixed(2))
-            : refMed.largo;
-          const anchoCont = Number(document.getElementById('cargaContAncho')?.value) > 0
-            ? Number(Number(document.getElementById('cargaContAncho').value).toFixed(2))
-            : refMed.ancho;
-          const pctFinal = asignarPorcentaje('cargaLlenado', 'cargaLlenadoNum', document.getElementById('cargaLlenadoNum')?.value, false);
-
-          normalizarOrdenTarimas(cargaTarimasBorrador);
-          contenedores[idx].largoContenedor = largoCont;
-          contenedores[idx].anchoContenedor = anchoCont;
-          contenedores[idx].pesoExtraTon = obtenerPesoExtraActual('carga');
-          contenedores[idx].tarimasCroquis = cargaTarimasBorrador.map(t => ({ ...t }));
-          contenedores[idx].ordenesTrabajo = cargaOtsBorrador.map(o => ({
-            ...o,
-            fotos: Array.isArray(o.fotos) ? [...o.fotos] : []
-          }));
-          contenedores[idx].llenado = pctFinal;
-          contenedores[idx].material = document.getElementById('cargaMaterial')?.value.trim() || '';
-
-          try {
-            persistirLocalStorage();
-          } catch (err) {
-            console.warn('No se pudo persistir borrador en vivo:', err);
-          }
-          renderizarListado();
-        }
-      }
-    }
-
     function recalcularPorcentajeTarimas(origen) {
       const esForm = origen === 'form';
       const lista = esForm ? formTarimasBorrador : cargaTarimasBorrador;
@@ -3751,11 +3510,10 @@
       asignarPorcentaje(rangeId, numId, res.porcentajeCalculado, true);
 
       renderizarTarimasBorrador(origen);
-      sincronizarBorradorEnVivo(origen);
     }
 
     function iniciarEdicionTarima(origen, idx) {
-      if (!verificarPermisoEscritura('editar tarimas')) return;
+      if (!verificarPermisoEscritura()) return;
       const esForm = origen === 'form';
       const lista = esForm ? formTarimasBorrador : cargaTarimasBorrador;
       const t = lista[idx];
@@ -3794,7 +3552,7 @@
     }
 
     function agregarTarimaDesde(origen) {
-      if (!verificarPermisoEscritura('agregar o modificar tarimas')) return;
+      if (!verificarPermisoEscritura()) return;
       const esForm = origen === 'form';
       const largoEl = document.getElementById(esForm ? 'formTarimaLargo' : 'cargaTarimaLargo');
       const anchoEl = document.getElementById(esForm ? 'formTarimaAncho' : 'cargaTarimaAncho');
@@ -3868,7 +3626,7 @@
     }
 
     function eliminarTarimaBorrador(origen, idx) {
-      if (!verificarPermisoEscritura('eliminar tarimas')) return;
+      if (!verificarPermisoEscritura()) return;
       const lista = origen === 'form' ? formTarimasBorrador : cargaTarimasBorrador;
       lista.splice(idx, 1);
       normalizarOrdenTarimas(lista);
@@ -3991,7 +3749,7 @@
     }
 
     async function manejarSeleccionFotos(origen, inputEl) {
-      if (!verificarPermisoEscritura('adjuntar fotos a una OT')) {
+      if (!verificarPermisoEscritura()) {
         inputEl.value = '';
         return;
       }
@@ -4034,7 +3792,7 @@
     }
 
     function agregarOtDesde(origen) {
-      if (!verificarPermisoEscritura('agregar órdenes de trabajo')) return;
+      if (!verificarPermisoEscritura()) return;
       const esForm = origen === 'form';
       const codigoEl = document.getElementById(esForm ? 'formOtCodigo' : 'cargaOtCodigo');
       const palletsEl = document.getElementById(esForm ? 'formOtPallets' : 'cargaOtPallets');
@@ -4075,15 +3833,13 @@
       matEl.value = '';
       actualizarHintFotosOt(origen);
       renderizarBorradorOts(origen);
-      sincronizarBorradorEnVivo(origen);
     }
 
     function eliminarOtBorrador(origen, idx) {
-      if (!verificarPermisoEscritura('quitar órdenes de trabajo')) return;
+      if (!verificarPermisoEscritura()) return;
       if (origen === 'form') formOtsBorrador.splice(idx, 1);
       else cargaOtsBorrador.splice(idx, 1);
       renderizarBorradorOts(origen);
-      sincronizarBorradorEnVivo(origen);
     }
 
     function renderizarBorradorOts(origen) {
@@ -4185,7 +3941,7 @@
     }
 
     async function agregarFotosDesdeDetalle(contIdx, otIdx, inputEl) {
-      if (!verificarPermisoEscritura('agregar fotos a una OT')) {
+      if (!verificarPermisoEscritura()) {
         inputEl.value = '';
         return;
       }
@@ -4205,7 +3961,7 @@
     }
 
     function eliminarFotoDeOtGuardada(contIdx, otIdx, fotoIdx) {
-      if (!verificarPermisoEscritura('eliminar fotos de una OT')) return;
+      if (!verificarPermisoEscritura()) return;
       const item = contenedores[contIdx]?.ordenesTrabajo?.[otIdx];
       if (!item || !Array.isArray(item.fotos)) return;
       if (confirm('¿Quitar esta foto de la orden de trabajo?')) {
@@ -4259,7 +4015,7 @@
 
     function agregarPersonaEquipo(e) {
       e.preventDefault();
-      if (!verificarPermisoEscritura('agregar integrantes al equipo')) return;
+      if (!verificarPermisoEscritura()) return;
       const input = document.getElementById('nuevoEquipoInput');
       const nombre = input.value.trim();
       if (!nombre) return;
@@ -4276,7 +4032,7 @@
     }
 
     function eliminarPersonaEquipo(nombre) {
-      if (!verificarPermisoEscritura('eliminar integrantes del equipo')) return;
+      if (!verificarPermisoEscritura()) return;
       const enUso = tabEquipoActual === 'supervisores'
         ? contenedores.some(c => c.supervisor === nombre)
         : contenedores.some(c => c.liderProyecto === nombre);
@@ -4427,6 +4183,7 @@
         persistirLocalStorage();
       } catch (err) {
         alert('El almacenamiento local del navegador está lleno por las fotos. Quita alguna foto antigua para liberar espacio.');
+        return;
       }
       registrarOperacionOffline('Guardar / Actualizar', detalleOperacion);
       poblarSelectProyectos(document.getElementById('proyecto')?.value || '');
@@ -4453,7 +4210,6 @@
       const rangeEl = document.getElementById(rangeId);
       const val = rangeEl ? rangeEl.value : 0;
       asignarPorcentaje(rangeId, numId, val, true);
-      sincronizarBorradorEnVivo(rangeId === 'llenado' ? 'form' : 'carga');
     }
 
     function sincronizarPorcentajeDesdeNumero(rangeId, numId, corregirVacios = false) {
@@ -4477,7 +4233,6 @@
       const clamped = Math.min(100, Math.max(0, Math.round(parsed)));
       rangeEl.value = clamped;
       if (corregirVacios || parsed !== clamped) numEl.value = clamped;
-      sincronizarBorradorEnVivo(rangeId === 'llenado' ? 'form' : 'carga');
     }
 
     function obtenerEstatusContenedor(c) {
@@ -4499,12 +4254,6 @@
       const select = document.getElementById('proyecto');
       if (!select) return;
 
-      contenedores.forEach(c => {
-        if (c.proyecto && !proyectos.some(p => p.nombre === c.proyecto)) {
-          proyectos.push({ nombre: c.proyecto, tipo: 'Nacional' });
-        }
-      });
-
       select.innerHTML = '';
       proyectos.forEach(p => {
         const opt = document.createElement('option');
@@ -4516,7 +4265,7 @@
     }
 
     function agregarProyectoRapido() {
-      if (!verificarPermisoEscritura('agregar proyectos')) return;
+      if (!verificarPermisoEscritura()) return;
       const nombre = prompt('Nombre del nuevo proyecto:');
       if (!nombre) return;
       const limpio = nombre.trim();
@@ -4542,7 +4291,7 @@
 
     function agregarProyectoDesdeModal(e) {
       e.preventDefault();
-      if (!verificarPermisoEscritura('agregar proyectos')) return;
+      if (!verificarPermisoEscritura()) return;
       const input = document.getElementById('nuevoProyectoInput');
       const tipoSel = document.getElementById('nuevoProyectoTipo');
       const nombre = input.value.trim();
@@ -4559,7 +4308,7 @@
     }
 
     function cambiarTipoProyecto(nombre, nuevoTipo) {
-      if (!verificarPermisoEscritura('cambiar clasificación de proyecto')) return;
+      if (!verificarPermisoEscritura()) return;
       const item = proyectos.find(p => p.nombre === nombre);
       if (!item) return;
       item.tipo = nuevoTipo === 'Internacional' ? 'Internacional' : 'Nacional';
@@ -4568,7 +4317,7 @@
     }
 
     function eliminarProyecto(nombre) {
-      if (!verificarPermisoEscritura('eliminar proyectos')) return;
+      if (!verificarPermisoEscritura()) return;
       if (contenedores.some(c => c.proyecto === nombre)) {
         alert(`"${nombre}" tiene contenedores asignados.`);
         return;
@@ -4819,7 +4568,7 @@
     }
 
     function abrirModalNuevo() {
-      if (!verificarPermisoEscritura('registrar un nuevo contenedor')) return;
+      if (!verificarPermisoEscritura()) return;
       poblarSelectProyectos();
       poblarSelectPersonas('', '');
       poblarSelectDisciplinas();
@@ -4848,7 +4597,7 @@
     }
 
     function editarContenedor(index) {
-      if (!verificarPermisoEscritura('editar un contenedor')) return;
+      if (!verificarPermisoEscritura()) return;
       const c = contenedores[index];
       const cap = c.capacidad || '20 pies';
       const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
@@ -4888,7 +4637,7 @@
 
     function guardarContenedor(e) {
       e.preventDefault();
-      if (!verificarPermisoEscritura('guardar cambios en contenedores')) return;
+      if (!verificarPermisoEscritura()) return;
       const index = parseInt(document.getElementById('editIndex').value, 10);
       const claveInput = document.getElementById('clave').value.trim().toUpperCase();
       const proyectoSel = document.getElementById('proyecto').value.trim();
@@ -4943,7 +4692,7 @@
     }
 
     function abrirModalCarga(index) {
-      if (!verificarPermisoEscritura('modificar tarimas, peso o llenado')) return;
+      if (!verificarPermisoEscritura()) return;
       const c = contenedores[index];
       const cap = c.capacidad || '20 pies';
       const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
@@ -4982,7 +4731,7 @@
 
     function guardarCargaRapida(e) {
       e.preventDefault();
-      if (!verificarPermisoEscritura('actualizar tarimas, peso o llenado')) return;
+      if (!verificarPermisoEscritura()) return;
       const index = parseInt(document.getElementById('cargaIndex').value, 10);
       const cap = contenedores[index].capacidad || '20 pies';
       const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
@@ -5010,7 +4759,7 @@
     }
 
     function abrirModalMover(index) {
-      if (!verificarPermisoEscritura('mover contenedores de patio o zona')) return;
+      if (!verificarPermisoEscritura()) return;
       const c = contenedores[index];
       document.getElementById('moverIndex').value = index;
       document.getElementById('moverClaveTag').innerText = `(${c.clave})`;
@@ -5021,7 +4770,7 @@
 
     function confirmarMovimiento(e) {
       e.preventDefault();
-      if (!verificarPermisoEscritura('mover contenedores')) return;
+      if (!verificarPermisoEscritura()) return;
       const index = parseInt(document.getElementById('moverIndex').value, 10);
       const nPatio = document.getElementById('nuevoPatio').value;
       const nZona = document.getElementById('nuevaZona').value;
@@ -5032,7 +4781,7 @@
     }
 
     function eliminarContenedor(index) {
-      if (!verificarPermisoEscritura('eliminar contenedores')) return;
+      if (!verificarPermisoEscritura()) return;
       if (confirm(`¿Eliminar el contenedor ${contenedores[index].clave}?`)) {
         const claveEliminada = contenedores[index].clave;
         contenedores.splice(index, 1);
