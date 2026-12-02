@@ -42,11 +42,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
       position: sticky;
       top: 0;
       z-index: 100;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -105,6 +106,35 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    /* ESTILO FECHA Y HORA EN VIVO (ARRIBA DERECHA) */
+    .header-datetime-box {
+      background: rgba(0, 180, 216, 0.12);
+      border: 1px solid rgba(0, 180, 216, 0.4);
+      border-radius: 10px;
+      padding: 5px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .header-time {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #00e5ff;
+      letter-spacing: 0.5px;
+      font-family: monospace;
+    }
+
+    .header-date {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      text-transform: capitalize;
     }
 
     .header-actions {
@@ -230,14 +260,26 @@
       background: var(--azul-capri-hover);
     }
 
-    @media (max-width: 460px) {
+    @media (max-width: 580px) {
       .main-header {
         flex-wrap: wrap;
         gap: 6px;
       }
 
       .brand {
-        flex: 1 1 100%;
+        flex: 1 1 auto;
+      }
+
+      .header-datetime-box {
+        padding: 4px 8px;
+      }
+
+      .header-time {
+        font-size: 0.85rem;
+      }
+
+      .header-date {
+        font-size: 0.6rem;
       }
 
       .header-actions {
@@ -1429,7 +1471,7 @@
       background: rgba(255, 255, 255, 0.9);
       border: 1px solid rgba(15, 28, 46, 0.16);
       padding: 6px 9px;
-      border-radius: 9px;
+      border-radius: 999px;
       cursor: pointer;
       font-size: 0.78rem;
     }
@@ -1617,6 +1659,13 @@
         <p class="subtitle">FIELD KITS OF PARTS (FKOP) Culiacán Sinaloa</p>
       </div>
     </div>
+
+    <!-- FECHA Y HORA ACTUAL EN EL LADO DERECHO DEL HEADER -->
+    <div class="header-datetime-box" title="Fecha y hora actual en tiempo real">
+      <span class="header-time" id="headerLiveTime">00:00:00</span>
+      <span class="header-date" id="headerLiveDate">Cargando fecha...</span>
+    </div>
+
     <div class="header-actions">
       <button type="button" id="btnAuthHeader" class="btn-auth-header" onclick="abrirModalAcceso()" title="Iniciar sesión o cambiar contraseña de supervisor/líder">🔐 Acceso</button>
       <button type="button" class="btn-excel-header" onclick="abrirModalExportarExcel()" title="Descargar información en Excel con filtros">📊 Descargar Excel</button>
@@ -2358,6 +2407,30 @@
   </div>
 
   <script>
+    // RELOJ Y FECHA EN VIVO EN EL HEADER
+    function actualizarRelojHeader() {
+      const ahora = new Date();
+      const elTime = document.getElementById('headerLiveTime');
+      const elDate = document.getElementById('headerLiveDate');
+
+      if (elTime) {
+        elTime.innerText = ahora.toLocaleTimeString('es-MX', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        });
+      }
+
+      if (elDate) {
+        const opcionesFecha = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
+        const fechaTxt = ahora.toLocaleDateString('es-MX', opcionesFecha);
+        elDate.innerText = fechaTxt.replace('.', '');
+      }
+    }
+
+    setInterval(actualizarRelojHeader, 1000);
+
     const PROYECTOS_BASE = [
       { nombre: "Antananarivo Templo", tipo: "Internacional" },
       { nombre: "Antananarivo Housing", tipo: "Internacional" },
@@ -2837,6 +2910,7 @@
     let cargaOtFotosActuales = [];
 
     document.addEventListener('DOMContentLoaded', () => {
+      actualizarRelojHeader();
       asegurarCredencialesParaEquipo();
       sincronizarCatalogos();
       persistirLocalStorage();
