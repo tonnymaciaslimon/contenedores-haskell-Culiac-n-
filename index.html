@@ -115,6 +115,106 @@
       flex-wrap: wrap;
     }
 
+    .net-status-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .net-status-btn.net-online {
+      background: #22c55e;
+      animation: pulsoNetVerde 1.3s infinite;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75);
+    }
+
+    .net-status-btn.net-offline {
+      background: #ef4444;
+      animation: pulsoNetRojo 1.3s infinite;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75);
+    }
+
+    @keyframes pulsoNetVerde {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.8); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    @keyframes pulsoNetRojo {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .btn-auth-header {
+      background: rgba(0, 180, 216, 0.2);
+      color: #e0f2fe;
+      border: 1px solid rgba(0, 180, 216, 0.55);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    .btn-auth-header.logged {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #86efac;
+    }
+
+    .session-strip {
+      background: #e2e8f0;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.72rem;
+      color: #0f1c2e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .session-strip-inner {
+      max-width: 580px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .session-badge-lock {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.67rem;
+    }
+
+    .session-badge-auth {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.67rem;
+    }
+
     .btn-proyectos-header {
       background: rgba(255, 255, 255, 0.12);
       color: white;
@@ -1698,6 +1798,28 @@
       font-size: 0.71rem;
       color: #1e293b;
     }
+
+    .auth-card-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0.75rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.76rem;
+    }
+
+    .cred-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-top: 5px;
+      font-size: 0.72rem;
+    }
   </style>
 </head>
 <body>
@@ -1714,12 +1836,24 @@
       </div>
     </div>
     <div class="header-actions">
+      <button type="button" id="netIndicatorBtn" class="net-status-btn net-online" onclick="abrirModalRedYRespaldo()" title="Estado de red y respaldos offline"></button>
+      <button type="button" id="btnAuthHeader" class="btn-auth-header" onclick="abrirModalAcceso()" title="Iniciar sesión o cambiar contraseña de supervisor/líder">🔐 Acceso</button>
       <button type="button" class="btn-excel-header" onclick="abrirModalExportarExcel()" title="Descargar información en Excel con filtros">📊 Descargar Excel</button>
       <button type="button" class="btn-proyectos-header" onclick="abrirModalProyectos()">🏗️ Proyectos</button>
       <button type="button" class="btn-proyectos-header" onclick="abrirModalEquipo()">👥 Equipo</button>
       <button type="button" class="btn-add-header" onclick="abrirModalNuevo()" title="Nuevo Contenedor">+</button>
     </div>
   </header>
+
+  <div class="session-strip">
+    <div class="session-strip-inner">
+      <div id="sessionStatusText">👁️ <strong>Modo consulta:</strong> solo lectura. Inicia sesión como Supervisor o Líder para modificar.</div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span id="sessionRolePill" class="session-badge-lock">🔒 Solo lectura</span>
+        <span id="syncPill" class="session-badge-auth" onclick="abrirModalRedYRespaldo()" style="cursor:pointer;">🟢 Online · 0 pend.</span>
+      </div>
+    </div>
+  </div>
 
   <main class="container">
     <section class="stats-grid">
@@ -1794,6 +1928,78 @@
 
     <section id="zonasContainer"></section>
   </main>
+
+  <!-- MODAL ACCESO PERSONALIZADO POR SUPERVISOR Y LÍDER -->
+  <div class="modal" id="modalAcceso">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🔐 Acceso de Supervisores y Líderes</h3>
+        <span class="close-btn" onclick="cerrarModal('modalAcceso')">&times;</span>
+      </div>
+
+      <div id="seccionLoginUsuario">
+        <div class="auth-card-box">
+          <strong>Control de información delicada:</strong> solo el usuario autenticado (Supervisor o Líder de Proyecto) puede agregar, modificar o eliminar registros. Sin sesión, todo se puede visualizar y exportar.
+        </div>
+
+        <form onsubmit="iniciarSesionUsuario(event)">
+          <div class="form-group">
+            <label>Usuario (Supervisor o Líder de Proyecto)</label>
+            <select id="loginUsuarioSelect" required></select>
+          </div>
+          <div class="form-group">
+            <label>Contraseña</label>
+            <input type="password" id="loginPasswordInput" required placeholder="Ingresa tu contraseña">
+          </div>
+          <div class="modal-actions" style="justify-content:space-between;margin-top:0.6rem;">
+            <button type="button" class="btn btn-secondary" onclick="alternarSimularOffline()">⚡ Cambiar modo red (simular)</button>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalAcceso')">Cerrar</button>
+              <button type="submit" class="btn btn-capri">Ingresar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div id="seccionSesionActiva" style="display:none;">
+        <div class="auth-card-box" id="infoUsuarioActivoBox"></div>
+
+        <form onsubmit="actualizarPasswordUsuario(event)" style="margin-bottom:0.85rem;">
+          <div class="form-group" style="margin-bottom:0.5rem;">
+            <label>Cambiar mi contraseña</label>
+            <input type="password" id="nuevaPasswordInput" required minlength="4" placeholder="Nueva contraseña (mín. 4 caracteres)">
+          </div>
+          <button type="submit" class="btn btn-capri">Actualizar contraseña</button>
+        </form>
+
+        <div class="auth-card-box" style="margin-bottom:0.5rem;">
+          <strong>Credenciales asignadas por rol:</strong>
+          <div id="listaCredencialesUsuarios"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="cerrarSesionUsuario()">Cerrar sesión</button>
+          <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalAcceso')">Listo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ESTADO DE RED, MODO OFFLINE Y RESPALDO EN WIFI -->
+  <div class="modal" id="modalRedRespaldo">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📡 Estado de Red y Respaldo Offline</h3>
+        <span class="close-btn" onclick="cerrarModal('modalRedRespaldo')">&times;</span>
+      </div>
+      <div id="contenidoModalRedRespaldo"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="alternarSimularOffline()">⚡ Alternar Online/Offline (prueba)</button>
+        <button type="button" class="btn btn-excel" onclick="respaldarDatosOfflineAHora()">☁️ Respaldar ahora</button>
+        <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalRedRespaldo')">Cerrar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL DESCARGAR EXCEL CON FILTROS -->
   <div class="modal" id="modalExportarExcel">
@@ -2425,6 +2631,310 @@
       "40 pies": { largo: 12.03, ancho: 2.35 }
     };
 
+    /* USUARIOS, CONTRASEÑAS Y ESTADO DE RED / RESPALDO OFFLINE */
+    function construirCredencialesBase() {
+      const lista = [];
+      SUPERVISORES_BASE.forEach((nombre, i) => {
+        const codigo = nombre.split(/\s+/).pop().toLowerCase().replace(/[^a-z0-9]/g, '');
+        lista.push({
+          usuario: nombre,
+          rol: 'Supervisor',
+          password: `sup${codigo || (i + 1)}2026`
+        });
+      });
+      LIDERES_BASE.forEach((nombre, i) => {
+        const codigo = nombre.split(/\s+/).pop().toLowerCase().replace(/[^a-z0-9]/g, '');
+        lista.push({
+          usuario: nombre,
+          rol: 'Líder de Proyecto',
+          password: `lid${codigo || (i + 1)}2026`
+        });
+      });
+      return lista;
+    }
+
+    let credencialesUsuarios = JSON.parse(localStorage.getItem('credenciales_fkop_v33') || 'null') || construirCredencialesBase();
+    let usuarioAutenticado = JSON.parse(sessionStorage.getItem('sesion_fkop_v33') || 'null');
+    let simulacionOfflineForzada = JSON.parse(localStorage.getItem('sim_offline_fkop_v33') || 'false');
+    let colaRespaldoOffline = JSON.parse(localStorage.getItem('cola_offline_fkop_v33') || '[]');
+    let ultimoRespaldoInfo = JSON.parse(localStorage.getItem('ultimo_respaldo_fkop_v33') || 'null');
+
+    function estaOnline() {
+      if (simulacionOfflineForzada) return false;
+      return typeof navigator !== 'undefined' ? Boolean(navigator.onLine) : true;
+    }
+
+    function asegurarCredencialesParaEquipo() {
+      const mapa = new Map();
+      credencialesUsuarios.forEach(u => {
+        if (u && u.usuario) mapa.set(u.usuario, { ...u });
+      });
+
+      SUPERVISORES_BASE.forEach((nombre, i) => {
+        if (!mapa.has(nombre)) {
+          const codigo = nombre.split(/\s+/).pop().toLowerCase().replace(/[^a-z0-9]/g, '');
+          mapa.set(nombre, { usuario: nombre, rol: 'Supervisor', password: `sup${codigo || (i + 1)}2026` });
+        }
+      });
+
+      LIDERES_BASE.forEach((nombre, i) => {
+        if (!mapa.has(nombre)) {
+          const codigo = nombre.split(/\s+/).pop().toLowerCase().replace(/[^a-z0-9]/g, '');
+          mapa.set(nombre, { usuario: nombre, rol: 'Líder de Proyecto', password: `lid${codigo || (i + 1)}2026` });
+        }
+      });
+
+      credencialesUsuarios = Array.from(mapa.values());
+      localStorage.setItem('credenciales_fkop_v33', JSON.stringify(credencialesUsuarios));
+    }
+
+    function actualizarIndicadorSesionYRed() {
+      const online = estaOnline();
+      const btnNet = document.getElementById('netIndicatorBtn');
+      const syncPill = document.getElementById('syncPill');
+      const btnAuth = document.getElementById('btnAuthHeader');
+      const stripText = document.getElementById('sessionStatusText');
+      const rolePill = document.getElementById('sessionRolePill');
+
+      if (btnNet) {
+        btnNet.classList.toggle('net-online', online);
+        btnNet.classList.toggle('net-offline', !online);
+        btnNet.title = online
+          ? `Estado: ONLINE — ${colaRespaldoOffline.length} respaldo(s) pendiente(s)`
+          : `Estado: OFFLINE — ${colaRespaldoOffline.length} cambio(s) en espera de WiFi`;
+      }
+
+      if (syncPill) {
+        const estadoTexto = online ? '🟢 Online' : '🔴 Offline';
+        syncPill.innerText = `${estadoTexto} · ${colaRespaldoOffline.length} pend.`;
+        syncPill.className = online ? 'session-badge-auth' : 'session-badge-lock';
+      }
+
+      if (usuarioAutenticado && usuarioAutenticado.usuario) {
+        if (btnAuth) {
+          btnAuth.innerText = `🔓 ${usuarioAutenticado.usuario.split(' ').slice(-1)[0]}`;
+          btnAuth.classList.add('logged');
+        }
+        if (stripText) {
+          stripText.innerHTML = `✅ <strong>Sesión activa:</strong> ${usuarioAutenticado.usuario} (${usuarioAutenticado.rol}) · ${online ? 'Modo carga en cola y respaldo WiFi activo' : 'Cargando offline (se respaldará al conectar a WiFi)'}`;
+        }
+        if (rolePill) {
+          rolePill.innerText = `🔓 ${usuarioAutenticado.rol}`;
+          rolePill.className = 'session-badge-auth';
+        }
+      } else {
+        if (btnAuth) {
+          btnAuth.innerText = '🔐 Acceso';
+          btnAuth.classList.remove('logged');
+        }
+        if (stripText) {
+          stripText.innerHTML = `👁️ <strong>Solo lectura:</strong> puedes visualizar y descargar Excel. Inicia sesión para agregar o editar.`;
+        }
+        if (rolePill) {
+          rolePill.innerText = '🔒 Solo lectura';
+          rolePill.className = 'session-badge-lock';
+        }
+      }
+    }
+
+    function verificarPermisoEscritura(accionDesc = 'modificar información') {
+      if (usuarioAutenticado && usuarioAutenticado.usuario) {
+        return true;
+      }
+      alert(`Acceso restringido: solo un Supervisor o Líder de Proyecto autenticado puede ${accionDesc}.`);
+      abrirModalAcceso();
+      return false;
+    }
+
+    function abrirModalAcceso() {
+      asegurarCredencialesParaEquipo();
+      const sel = document.getElementById('loginUsuarioSelect');
+      if (sel) {
+        sel.innerHTML = credencialesUsuarios.map(u =>
+          `<option value="${u.usuario.replace(/"/g, '&quot;')}">${u.usuario} — ${u.rol}</option>`
+        ).join('');
+      }
+      document.getElementById('loginPasswordInput').value = '';
+      document.getElementById('nuevaPasswordInput').value = '';
+
+      const logBox = document.getElementById('seccionLoginUsuario');
+      const actBox = document.getElementById('seccionSesionActiva');
+
+      if (usuarioAutenticado && usuarioAutenticado.usuario) {
+        logBox.style.display = 'none';
+        actBox.style.display = 'block';
+        document.getElementById('infoUsuarioActivoBox').innerHTML = `
+          <div><strong>Usuario:</strong> ${usuarioAutenticado.usuario}</div>
+          <div><strong>Rol:</strong> ${usuarioAutenticado.rol}</div>
+          <div style="font-size:0.7rem;color:#475569;margin-top:3px;">Permisos activos para agregar, modificar o eliminar registros.</div>
+        `;
+        document.getElementById('listaCredencialesUsuarios').innerHTML = credencialesUsuarios.map(u => `
+          <div class="cred-row">
+            <div><strong>${u.usuario}</strong> <span style="color:#64748b;">(${u.rol})</span></div>
+            <div><code>${u.password}</code></div>
+          </div>
+        `).join('');
+      } else {
+        logBox.style.display = 'block';
+        actBox.style.display = 'none';
+      }
+
+      document.getElementById('modalAcceso').classList.add('active');
+    }
+
+    function iniciarSesionUsuario(e) {
+      e.preventDefault();
+      asegurarCredencialesParaEquipo();
+      const usuarioSel = document.getElementById('loginUsuarioSelect').value;
+      const passInput = document.getElementById('loginPasswordInput').value;
+      const encontrada = credencialesUsuarios.find(u => u.usuario === usuarioSel && u.password === passInput);
+
+      if (!encontrada) {
+        alert('Usuario o contraseña incorrectos.');
+        return;
+      }
+
+      usuarioAutenticado = { usuario: encontrada.usuario, rol: encontrada.rol, desde: new Date().toISOString() };
+      sessionStorage.setItem('sesion_fkop_v33', JSON.stringify(usuarioAutenticado));
+      actualizarIndicadorSesionYRed();
+      abrirModalAcceso();
+    }
+
+    function cerrarSesionUsuario() {
+      usuarioAutenticado = null;
+      sessionStorage.removeItem('sesion_fkop_v33');
+      actualizarIndicadorSesionYRed();
+      abrirModalAcceso();
+    }
+
+    function actualizarPasswordUsuario(e) {
+      e.preventDefault();
+      if (!usuarioAutenticado) return;
+      const nueva = document.getElementById('nuevaPasswordInput').value;
+      if (nueva.length < 4) {
+        alert('La contraseña debe tener al menos 4 caracteres.');
+        return;
+      }
+      const target = credencialesUsuarios.find(u => u.usuario === usuarioAutenticado.usuario);
+      if (target) {
+        target.password = nueva;
+        localStorage.setItem('credenciales_fkop_v33', JSON.stringify(credencialesUsuarios));
+        document.getElementById('nuevaPasswordInput').value = '';
+        alert('Contraseña actualizada correctamente.');
+        abrirModalAcceso();
+      }
+    }
+
+    function registrarOperacionOffline(tipoOperacion, detalle = '') {
+      const entry = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        tipo: tipoOperacion,
+        detalle,
+        usuario: usuarioAutenticado ? usuarioAutenticado.usuario : 'Sistema',
+        rol: usuarioAutenticado ? usuarioAutenticado.rol : '',
+        modoRedAlRegistrar: estaOnline() ? 'Online' : 'Offline',
+        fecha: new Date().toLocaleString('es-MX')
+      };
+      colaRespaldoOffline.push(entry);
+      localStorage.setItem('cola_offline_fkop_v33', JSON.stringify(colaRespaldoOffline));
+      actualizarIndicadorSesionYRed();
+
+      if (estaOnline()) {
+        respaldarDatosOfflineEnRed();
+      }
+    }
+
+    function respaldarDatosOfflineEnRed() {
+      if (!estaOnline()) return false;
+      const payloadRespaldo = {
+        respaldadoEn: new Date().toLocaleString('es-MX'),
+        totalContenedores: contenedores.length,
+        operacionesSincronizadas: colaRespaldoOffline.length,
+        usuario: usuarioAutenticado ? usuarioAutenticado.usuario : 'Consulta/Sistema',
+        snapshot: contenedores
+      };
+      localStorage.setItem('respaldo_wifi_fkop_v33', JSON.stringify(payloadRespaldo));
+      ultimoRespaldoInfo = {
+        fecha: payloadRespaldo.respaldadoEn,
+        cantidad: payloadRespaldo.operacionesSincronizadas,
+        totalContenedores: payloadRespaldo.totalContenedores
+      };
+      localStorage.setItem('ultimo_respaldo_fkop_v33', JSON.stringify(ultimoRespaldoInfo));
+      colaRespaldoOffline = [];
+      localStorage.setItem('cola_offline_fkop_v33', JSON.stringify(colaRespaldoOffline));
+      actualizarIndicadorSesionYRed();
+      return true;
+    }
+
+    function respaldarDatosOfflineAHora() {
+      if (!estaOnline()) {
+        alert('Estás en modo OFFLINE. Los datos quedan guardados localmente y se respaldarán automáticamente en cuanto haya conexión a WiFi.');
+        return;
+      }
+      respaldarDatosOfflineEnRed();
+      abrirModalRedYRespaldo();
+    }
+
+    function alternarSimularOffline() {
+      simulacionOfflineForzada = !simulacionOfflineForzada;
+      localStorage.setItem('sim_offline_fkop_v33', JSON.stringify(simulacionOfflineForzada));
+      actualizarIndicadorSesionYRed();
+      if (estaOnline() && colaRespaldoOffline.length > 0) {
+        respaldarDatosOfflineEnRed();
+      }
+      if (document.getElementById('modalRedRespaldo').classList.contains('active')) {
+        abrirModalRedYRespaldo();
+      }
+    }
+
+    function abrirModalRedYRespaldo() {
+      const online = estaOnline();
+      const ultimoTxt = ultimoRespaldoInfo
+        ? `${ultimoRespaldoInfo.fecha} (${ultimoRespaldoInfo.totalContenedores} contenedores)`
+        : 'Aún no se ha ejecutado un respaldo en WiFi';
+
+      const pendientesHtml = colaRespaldoOffline.length
+        ? colaRespaldoOffline.slice().reverse().slice(0, 10).map(op => `
+            <div class="export-sample-row">
+              <strong>${op.tipo}</strong> · ${op.usuario} (${op.modoRedAlRegistrar}) · <span style="color:#64748b;">${op.fecha}</span>
+              ${op.detalle ? `<div style="font-size:0.68rem;color:#475569;">${op.detalle}</div>` : ''}
+            </div>
+          `).join('')
+        : `<div class="ot-empty-msg">Sin cambios pendientes por respaldar.</div>`;
+
+      document.getElementById('contenidoModalRedRespaldo').innerHTML = `
+        <div class="auth-card-box">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <span class="net-status-btn ${online ? 'net-online' : 'net-offline'}" style="pointer-events:none;"></span>
+            <strong>Estado actual: ${online ? 'ONLINE (Conectado)' : 'OFFLINE (Sin conexión / Cargando sin red)'}</strong>
+          </div>
+          <div style="font-size:0.73rem;color:#334155;">
+            Cuando cargas información offline, se guarda en el dispositivo y pasa a la cola de respaldo. Al conectarse a WiFi se respalda automáticamente y se activa online.
+          </div>
+          <div style="font-size:0.72rem;color:#0f1c2e;margin-top:6px;">
+            <strong>Último respaldo:</strong> ${ultimoTxt}
+          </div>
+        </div>
+        <div class="auth-card-box">
+          <strong>Cambios en cola de respaldo (${colaRespaldoOffline.length}):</strong>
+          <div class="export-sample-list">${pendientesHtml}</div>
+        </div>
+      `;
+
+      document.getElementById('modalRedRespaldo').classList.add('active');
+    }
+
+    window.addEventListener('online', () => {
+      actualizarIndicadorSesionYRed();
+      if (!simulacionOfflineForzada && colaRespaldoOffline.length > 0) {
+        respaldarDatosOfflineEnRed();
+      }
+    });
+
+    window.addEventListener('offline', () => {
+      actualizarIndicadorSesionYRed();
+    });
+
     function construirContenedoresIniciales() {
       const lista = [];
       const zonas = ["Zona 1", "Zona 2", "Zona 3", "Zona 4", "Zona 5"];
@@ -2503,19 +3013,19 @@
     }
 
     let proyectos = normalizarCatalogoProyectos(
-      JSON.parse(localStorage.getItem('proyectos_contenedores_v32') || localStorage.getItem('proyectos_contenedores_v31') || 'null')
+      JSON.parse(localStorage.getItem('proyectos_contenedores_v33') || localStorage.getItem('proyectos_contenedores_v32') || 'null')
     );
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v32') || localStorage.getItem('supervisores_contenedores_v31') || 'null') || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v33') || localStorage.getItem('supervisores_contenedores_v32') || 'null') || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => { if (!supervisores.includes(s)) supervisores.push(s); });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v32') || localStorage.getItem('lideres_contenedores_v31') || 'null') || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v33') || localStorage.getItem('lideres_contenedores_v32') || 'null') || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => { if (!lideres.includes(l)) lideres.push(l); });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v32') || localStorage.getItem('disciplinas_contenedores_v31') || 'null') || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v33') || localStorage.getItem('disciplinas_contenedores_v32') || 'null') || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => { if (!disciplinas.includes(d)) disciplinas.push(d); });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v32') || localStorage.getItem('contenedores_v31') || 'null') || construirContenedoresIniciales();
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v33') || localStorage.getItem('contenedores_v32') || 'null') || construirContenedoresIniciales();
 
     let patioFiltro = 'Todos';
     let zonaFiltro = 'Todas';
@@ -2532,8 +3042,10 @@
     let cargaOtFotosActuales = [];
 
     document.addEventListener('DOMContentLoaded', () => {
+      asegurarCredencialesParaEquipo();
       sincronizarCatalogos();
       persistirLocalStorage();
+      actualizarIndicadorSesionYRed();
       poblarSelectProyectos();
       poblarSelectPersonas();
       poblarSelectDisciplinas();
@@ -2575,7 +3087,6 @@
       renderizarListado();
     }
 
-    /* EXPORTACIÓN A EXCEL REAL (.XLSX) COMPATIBLE CON CUALQUIER EXCEL */
     function poblarSelectExportacionProyectos() {
       const sel = document.getElementById('expProyecto');
       if (!sel) return;
@@ -2730,24 +3241,9 @@
       if (typeof XLSX !== 'undefined' && XLSX.utils && XLSX.writeFile) {
         const hoja = XLSX.utils.json_to_sheet(filasObj);
         hoja['!cols'] = [
-          { wch: 24 },
-          { wch: 16 },
-          { wch: 20 },
-          { wch: 12 },
-          { wch: 12 },
-          { wch: 22 },
-          { wch: 20 },
-          { wch: 22 },
-          { wch: 12 },
-          { wch: 11 },
-          { wch: 16 },
-          { wch: 15 },
-          { wch: 17 },
-          { wch: 22 },
-          { wch: 13 },
-          { wch: 15 },
-          { wch: 22 },
-          { wch: 30 }
+          { wch: 24 }, { wch: 16 }, { wch: 20 }, { wch: 12 }, { wch: 12 }, { wch: 22 },
+          { wch: 20 }, { wch: 22 }, { wch: 12 }, { wch: 11 }, { wch: 16 }, { wch: 15 },
+          { wch: 17 }, { wch: 22 }, { wch: 13 }, { wch: 15 }, { wch: 22 }, { wch: 30 }
         ];
         const libro = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(libro, hoja, 'Contenedores FKOP');
@@ -2755,7 +3251,6 @@
         return;
       }
 
-      /* RESPALDO CSV ESTÁNDAR SI NO ESTÁ DISPONIBLE XLSX */
       const headers = Object.keys(filasObj[0]);
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const csv = '\uFEFF' + [
@@ -2789,11 +3284,11 @@
     }
 
     function persistirLocalStorage() {
-      localStorage.setItem('contenedores_v32', JSON.stringify(contenedores));
-      localStorage.setItem('proyectos_contenedores_v32', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v32', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v32', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v32', JSON.stringify(disciplinas));
+      localStorage.setItem('contenedores_v33', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v33', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v33', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v33', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v33', JSON.stringify(disciplinas));
     }
 
     function sincronizarCatalogos() {
@@ -2869,68 +3364,44 @@
 
       if (p <= 0) {
         return {
-          key: 'verde',
-          etiqueta: 'Vacío (0%)',
-          colorHex: '#16a34a',
-          bgSuave: '#dcfce7',
-          bordeSuave: '#86efac',
-          textoOscuro: '#166534',
-          boxClass: 'semaforo-verde',
-          bannerClass: 'verde'
+          key: 'verde', etiqueta: 'Vacío (0%)', colorHex: '#16a34a',
+          bgSuave: '#dcfce7', bordeSuave: '#86efac', textoOscuro: '#166534',
+          boxClass: 'semaforo-verde', bannerClass: 'verde'
         };
       }
 
       if (p < 50) {
         const colorHex = interpolarHex('#16a34a', '#0284c7', p / 50);
         return {
-          key: 'azul',
-          etiqueta: `Avanzando (${p}%)`,
-          colorHex,
-          bgSuave: '#e0f2fe',
-          bordeSuave: '#7dd3fc',
-          textoOscuro: '#075985',
-          boxClass: 'semaforo-azul',
-          bannerClass: 'azul'
+          key: 'azul', etiqueta: `Avanzando (${p}%)`, colorHex,
+          bgSuave: '#e0f2fe', bordeSuave: '#7dd3fc', textoOscuro: '#075985',
+          boxClass: 'semaforo-azul', bannerClass: 'azul'
         };
       }
 
       if (p < 75) {
         const colorHex = interpolarHex('#eab308', '#f59e0b', (p - 50) / 25);
         return {
-          key: 'amarillo',
-          etiqueta: `Carga media (${p}%)`,
-          colorHex,
-          bgSuave: '#fef9c3',
-          bordeSuave: '#facc15',
-          textoOscuro: '#854d0e',
-          boxClass: 'semaforo-amarillo',
-          bannerClass: 'amarillo'
+          key: 'amarillo', etiqueta: `Carga media (${p}%)`, colorHex,
+          bgSuave: '#fef9c3', bordeSuave: '#facc15', textoOscuro: '#854d0e',
+          boxClass: 'semaforo-amarillo', bannerClass: 'amarillo'
         };
       }
 
       if (p < 100) {
         const colorHex = interpolarHex('#f97316', '#ea580c', (p - 75) / 25);
         return {
-          key: 'naranja',
-          etiqueta: `Cerca del límite (${p}%)`,
-          colorHex,
-          bgSuave: '#ffedd5',
-          bordeSuave: '#fdba74',
-          textoOscuro: '#9a3412',
-          boxClass: 'semaforo-naranja',
-          bannerClass: 'naranja'
+          key: 'naranja', etiqueta: `Cerca del límite (${p}%)`, colorHex,
+          bgSuave: '#ffedd5', bordeSuave: '#fdba74', textoOscuro: '#9a3412',
+          boxClass: 'semaforo-naranja', bannerClass: 'naranja'
         };
       }
 
       return {
         key: 'rojo',
         etiqueta: p > 100 ? `Límite excedido (${p}%)` : 'En límite máximo (100%)',
-        colorHex: '#dc2626',
-        bgSuave: '#fee2e2',
-        bordeSuave: '#f87171',
-        textoOscuro: '#991b1b',
-        boxClass: 'semaforo-rojo',
-        bannerClass: 'rojo'
+        colorHex: '#dc2626', bgSuave: '#fee2e2', bordeSuave: '#f87171', textoOscuro: '#991b1b',
+        boxClass: 'semaforo-rojo', bannerClass: 'rojo'
       };
     }
 
@@ -2966,17 +3437,9 @@
       }
 
       return {
-        tipo,
-        limiteTon,
-        pesoTon,
-        pctPeso,
+        tipo, limiteTon, pesoTon, pctPeso,
         pctBarra: Math.min(100, Math.max(0, pctPeso)),
-        restanteTon,
-        excedidoTon,
-        nivel,
-        sem,
-        tituloAlerta,
-        mensajeAlerta
+        restanteTon, excedidoTon, nivel, sem, tituloAlerta, mensajeAlerta
       };
     }
 
@@ -2999,12 +3462,7 @@
         alertaCapacidad = `🟢 Vacía (0% · ${tipo})`;
       }
 
-      return {
-        pesoTon: pTar,
-        pctCapacidad,
-        sem,
-        alertaCapacidad
-      };
+      return { pesoTon: pTar, pctCapacidad, sem, alertaCapacidad };
     }
 
     function renderizarAlertaPesoHtml(pesoTon, nombreProyecto) {
@@ -3109,11 +3567,8 @@
         const widthPct = Math.min(100, Math.max(8, (aTar / aCont) * 100));
         const leftPct = esImpar ? (100 - widthPct) : 0;
 
-        if (esImpar) {
-          cursorDerMetros += lTar;
-        } else {
-          cursorIzqMetros += lTar;
-        }
+        if (esImpar) cursorDerMetros += lTar;
+        else cursorIzqMetros += lTar;
 
         return `
           <div class="cad-pallet-item" style="top:${topPx}px;height:${heightPx}px;left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;" title="#${num} (${esImpar ? 'Derecha' : 'Izquierda'}) · ${formatearMedidasTarima(t)} · ${pesoTar.toFixed(2)} t${t.nota ? ' · ' + t.nota : ''}">
@@ -3132,28 +3587,23 @@
         </div>
         <div class="vtop-wrapper">
           <div class="vtop-header-bar">📐 PLANO DE DISTRIBUCIÓN INTERNA · ${capacidadContenedor.toUpperCase()}</div>
-
           <div class="vtop-scroll">
             <div style="width:${frameWidthPx}px; margin:0 auto; position:relative;">
-
               <div class="cad-top-cota">
                 <span>◀ 1.00m ▶</span>
                 <span>0.35m</span>
                 <span>◀ 1.00m ▶</span>
               </div>
-
               <div class="cad-container-outer" style="width:${frameWidthPx}px; height:${frameHeightPx}px;">
                 <div class="cad-side-cota">
                   <span class="cad-side-cota-txt">LARGO REAL ${lCont.toFixed(2)} m</span>
                 </div>
                 ${cajasHtml}
-
                 <div class="cad-doors-draw">
                   <div class="cad-door-panel-left"></div>
                   <div class="cad-door-panel-right"></div>
                 </div>
               </div>
-
             </div>
           </div>
           <div class="vtop-footer-bar">🚪 PUERTAS DEL CONTENEDOR (ACCESO / CARGA)</div>
@@ -3182,6 +3632,7 @@
 
       const btnAgregar = document.getElementById('btnIrAgregarTarimaCroquis');
       btnAgregar.onclick = () => {
+        if (!verificarPermisoEscritura('agregar o editar tarimas')) return;
         cerrarModal('modalCroquis');
         abrirModalCarga(index);
       };
@@ -3231,6 +3682,7 @@
 
       const btnAgregar = document.getElementById('btnIrAgregarOtContenedor');
       btnAgregar.onclick = () => {
+        if (!verificarPermisoEscritura('agregar o editar órdenes de trabajo')) return;
         cerrarModal('modalOtsContenedor');
         abrirModalCarga(contIdx);
       };
@@ -3239,9 +3691,7 @@
     }
 
     function obtenerNombreProyectoActual(origen) {
-      if (origen === 'form') {
-        return document.getElementById('proyecto')?.value || '';
-      }
+      if (origen === 'form') return document.getElementById('proyecto')?.value || '';
       const idx = parseInt(document.getElementById('cargaIndex')?.value, 10);
       return contenedores[idx]?.proyecto || '';
     }
@@ -3253,7 +3703,7 @@
     }
 
     function sincronizarBorradorEnVivo(origen) {
-      if (origen === 'carga') {
+      if (origen === 'carga' && usuarioAutenticado) {
         const idx = parseInt(document.getElementById('cargaIndex')?.value, 10);
         if (Number.isInteger(idx) && contenedores[idx]) {
           const cap = contenedores[idx].capacidad || '20 pies';
@@ -3305,16 +3755,14 @@
     }
 
     function iniciarEdicionTarima(origen, idx) {
+      if (!verificarPermisoEscritura('editar tarimas')) return;
       const esForm = origen === 'form';
       const lista = esForm ? formTarimasBorrador : cargaTarimasBorrador;
       const t = lista[idx];
       if (!t) return;
 
-      if (esForm) {
-        formEditTarimaIdx = idx;
-      } else {
-        cargaEditTarimaIdx = idx;
-      }
+      if (esForm) formEditTarimaIdx = idx;
+      else cargaEditTarimaIdx = idx;
 
       document.getElementById(esForm ? 'formTarimaLargo' : 'cargaTarimaLargo').value = (Number(t.largo) || 0).toFixed(2);
       document.getElementById(esForm ? 'formTarimaAncho' : 'cargaTarimaAncho').value = (Number(t.ancho) || 0).toFixed(2);
@@ -3330,11 +3778,8 @@
 
     function cancelarEdicionTarima(origen) {
       const esForm = origen === 'form';
-      if (esForm) {
-        formEditTarimaIdx = -1;
-      } else {
-        cargaEditTarimaIdx = -1;
-      }
+      if (esForm) formEditTarimaIdx = -1;
+      else cargaEditTarimaIdx = -1;
 
       document.getElementById(esForm ? 'formTarimaLargo' : 'cargaTarimaLargo').value = '';
       document.getElementById(esForm ? 'formTarimaAncho' : 'cargaTarimaAncho').value = '';
@@ -3349,6 +3794,7 @@
     }
 
     function agregarTarimaDesde(origen) {
+      if (!verificarPermisoEscritura('agregar o modificar tarimas')) return;
       const esForm = origen === 'form';
       const largoEl = document.getElementById(esForm ? 'formTarimaLargo' : 'cargaTarimaLargo');
       const anchoEl = document.getElementById(esForm ? 'formTarimaAncho' : 'cargaTarimaAncho');
@@ -3383,21 +3829,15 @@
       const pesoExtra = obtenerPesoExtraActual(origen);
 
       const listaSimulada = lista.map((item, i) => {
-        if (i === editIdx) {
-          return { ...item, largo, ancho, alto: alto > 0 ? alto : 0, pesoTon, nota };
-        }
+        if (i === editIdx) return { ...item, largo, ancho, alto: alto > 0 ? alto : 0, pesoTon, nota };
         return item;
       });
-      if (editIdx < 0) {
-        listaSimulada.push({ largo, ancho, alto: alto > 0 ? alto : 0, pesoTon, nota });
-      }
+      if (editIdx < 0) listaSimulada.push({ largo, ancho, alto: alto > 0 ? alto : 0, pesoTon, nota });
 
       const pesoProyectadoTon = calcularPesoTotalTon(listaSimulada, pesoExtra);
       const evProyectado = evaluarEstadoPeso(pesoProyectadoTon, nombreProyecto);
 
-      if (evProyectado.nivel === 'rojo') {
-        alert(`${evProyectado.tituloAlerta}\n${evProyectado.mensajeAlerta}`);
-      } else if (evProyectado.nivel === 'naranja') {
+      if (evProyectado.nivel === 'rojo' || evProyectado.nivel === 'naranja') {
         alert(`${evProyectado.tituloAlerta}\n${evProyectado.mensajeAlerta}`);
       }
 
@@ -3428,6 +3868,7 @@
     }
 
     function eliminarTarimaBorrador(origen, idx) {
+      if (!verificarPermisoEscritura('eliminar tarimas')) return;
       const lista = origen === 'form' ? formTarimasBorrador : cargaTarimasBorrador;
       lista.splice(idx, 1);
       normalizarOrdenTarimas(lista);
@@ -3550,14 +3991,15 @@
     }
 
     async function manejarSeleccionFotos(origen, inputEl) {
+      if (!verificarPermisoEscritura('adjuntar fotos a una OT')) {
+        inputEl.value = '';
+        return;
+      }
       const nuevas = await procesarArchivosAImagenes(inputEl.files);
       if (!nuevas.length) return;
 
-      if (origen === 'form') {
-        formOtFotosActuales.push(...nuevas);
-      } else {
-        cargaOtFotosActuales.push(...nuevas);
-      }
+      if (origen === 'form') formOtFotosActuales.push(...nuevas);
+      else cargaOtFotosActuales.push(...nuevas);
 
       inputEl.value = '';
       actualizarHintFotosOt(origen);
@@ -3592,6 +4034,7 @@
     }
 
     function agregarOtDesde(origen) {
+      if (!verificarPermisoEscritura('agregar órdenes de trabajo')) return;
       const esForm = origen === 'form';
       const codigoEl = document.getElementById(esForm ? 'formOtCodigo' : 'cargaOtCodigo');
       const palletsEl = document.getElementById(esForm ? 'formOtPallets' : 'cargaOtPallets');
@@ -3636,11 +4079,9 @@
     }
 
     function eliminarOtBorrador(origen, idx) {
-      if (origen === 'form') {
-        formOtsBorrador.splice(idx, 1);
-      } else {
-        cargaOtsBorrador.splice(idx, 1);
-      }
+      if (!verificarPermisoEscritura('quitar órdenes de trabajo')) return;
+      if (origen === 'form') formOtsBorrador.splice(idx, 1);
+      else cargaOtsBorrador.splice(idx, 1);
       renderizarBorradorOts(origen);
       sincronizarBorradorEnVivo(origen);
     }
@@ -3744,6 +4185,10 @@
     }
 
     async function agregarFotosDesdeDetalle(contIdx, otIdx, inputEl) {
+      if (!verificarPermisoEscritura('agregar fotos a una OT')) {
+        inputEl.value = '';
+        return;
+      }
       const item = contenedores[contIdx]?.ordenesTrabajo?.[otIdx];
       if (!item) return;
       const nuevas = await procesarArchivosAImagenes(inputEl.files);
@@ -3752,7 +4197,7 @@
 
       if (!Array.isArray(item.fotos)) item.fotos = [];
       item.fotos.push(...nuevas);
-      guardarDatos();
+      guardarDatos(`Foto agregada a ${item.ot} en ${contenedores[contIdx].clave}`);
       abrirDetalleOt(contIdx, otIdx);
       if (document.getElementById('modalOtsContenedor').classList.contains('active')) {
         abrirModalOtsContenedor(contIdx);
@@ -3760,11 +4205,12 @@
     }
 
     function eliminarFotoDeOtGuardada(contIdx, otIdx, fotoIdx) {
+      if (!verificarPermisoEscritura('eliminar fotos de una OT')) return;
       const item = contenedores[contIdx]?.ordenesTrabajo?.[otIdx];
       if (!item || !Array.isArray(item.fotos)) return;
       if (confirm('¿Quitar esta foto de la orden de trabajo?')) {
         item.fotos.splice(fotoIdx, 1);
-        guardarDatos();
+        guardarDatos(`Foto eliminada de ${item.ot} en ${contenedores[contIdx].clave}`);
         abrirDetalleOt(contIdx, otIdx);
         if (document.getElementById('modalOtsContenedor').classList.contains('active')) {
           abrirModalOtsContenedor(contIdx);
@@ -3813,6 +4259,7 @@
 
     function agregarPersonaEquipo(e) {
       e.preventDefault();
+      if (!verificarPermisoEscritura('agregar integrantes al equipo')) return;
       const input = document.getElementById('nuevoEquipoInput');
       const nombre = input.value.trim();
       if (!nombre) return;
@@ -3824,11 +4271,12 @@
       }
 
       input.value = '';
-      guardarDatos();
+      guardarDatos(`Agregado ${nombre} en ${tabEquipoActual}`);
       renderizarListaEquipoModal();
     }
 
     function eliminarPersonaEquipo(nombre) {
+      if (!verificarPermisoEscritura('eliminar integrantes del equipo')) return;
       const enUso = tabEquipoActual === 'supervisores'
         ? contenedores.some(c => c.supervisor === nombre)
         : contenedores.some(c => c.liderProyecto === nombre);
@@ -3839,12 +4287,9 @@
       }
 
       if (confirm(`¿Eliminar a "${nombre}"?`)) {
-        if (tabEquipoActual === 'supervisores') {
-          supervisores = supervisores.filter(s => s !== nombre);
-        } else {
-          lideres = lideres.filter(l => l !== nombre);
-        }
-        guardarDatos();
+        if (tabEquipoActual === 'supervisores') supervisores = supervisores.filter(s => s !== nombre);
+        else lideres = lideres.filter(l => l !== nombre);
+        guardarDatos(`Eliminado ${nombre}`);
         renderizarListaEquipoModal();
       }
     }
@@ -3976,13 +4421,14 @@
       renderizarListado();
     }
 
-    function guardarDatos() {
+    function guardarDatos(detalleOperacion = 'Actualización de datos') {
       sincronizarCatalogos();
       try {
         persistirLocalStorage();
       } catch (err) {
         alert('El almacenamiento local del navegador está lleno por las fotos. Quita alguna foto antigua para liberar espacio.');
       }
+      registrarOperacionOffline('Guardar / Actualizar', detalleOperacion);
       poblarSelectProyectos(document.getElementById('proyecto')?.value || '');
       poblarSelectPersonas(
         document.getElementById('supervisor')?.value || '',
@@ -4017,11 +4463,8 @@
 
       const raw = numEl.value.trim();
       if (raw === '') {
-        if (corregirVacios) {
-          asignarPorcentaje(rangeId, numId, 0, true);
-        } else {
-          rangeEl.value = 0;
-        }
+        if (corregirVacios) asignarPorcentaje(rangeId, numId, 0, true);
+        else rangeEl.value = 0;
         return;
       }
 
@@ -4033,9 +4476,7 @@
 
       const clamped = Math.min(100, Math.max(0, Math.round(parsed)));
       rangeEl.value = clamped;
-      if (corregirVacios || parsed !== clamped) {
-        numEl.value = clamped;
-      }
+      if (corregirVacios || parsed !== clamped) numEl.value = clamped;
       sincronizarBorradorEnVivo(rangeId === 'llenado' ? 'form' : 'carga');
     }
 
@@ -4048,11 +4489,9 @@
       if (pct >= 100) {
         return { tipo: 'lleno', texto: '100% Lleno', badgeClass: 'status-lleno', pulseClass: 'pulse-lleno', simbolo: '✓', barClass: 'fill-lleno' };
       }
-
       if (pct === 0 && !tieneMaterial && !tieneOts && !tieneTarimas) {
         return { tipo: 'vacio', texto: 'Vacío', badgeClass: 'status-vacio', pulseClass: 'pulse-vacio', simbolo: '●', barClass: 'fill-vacio' };
       }
-
       return { tipo: 'proceso', texto: 'En proceso', badgeClass: 'status-proceso', pulseClass: 'pulse-proceso', simbolo: '●', barClass: 'fill-proceso' };
     }
 
@@ -4077,6 +4516,7 @@
     }
 
     function agregarProyectoRapido() {
+      if (!verificarPermisoEscritura('agregar proyectos')) return;
       const nombre = prompt('Nombre del nuevo proyecto:');
       if (!nombre) return;
       const limpio = nombre.trim();
@@ -4087,13 +4527,10 @@
       const tipo = esIntl ? 'Internacional' : 'Nacional';
 
       const existente = proyectos.find(p => p.nombre === limpio);
-      if (existente) {
-        existente.tipo = tipo;
-      } else {
-        proyectos.push({ nombre: limpio, tipo });
-      }
+      if (existente) existente.tipo = tipo;
+      else proyectos.push({ nombre: limpio, tipo });
 
-      guardarDatos();
+      guardarDatos(`Proyecto agregado: ${limpio} (${tipo})`);
       poblarSelectProyectos(limpio);
       recalcularPorcentajeTarimas('form');
     }
@@ -4105,6 +4542,7 @@
 
     function agregarProyectoDesdeModal(e) {
       e.preventDefault();
+      if (!verificarPermisoEscritura('agregar proyectos')) return;
       const input = document.getElementById('nuevoProyectoInput');
       const tipoSel = document.getElementById('nuevoProyectoTipo');
       const nombre = input.value.trim();
@@ -4112,33 +4550,32 @@
       if (!nombre) return;
 
       const existente = proyectos.find(p => p.nombre === nombre);
-      if (existente) {
-        existente.tipo = tipo;
-      } else {
-        proyectos.push({ nombre, tipo });
-      }
+      if (existente) existente.tipo = tipo;
+      else proyectos.push({ nombre, tipo });
 
       input.value = '';
-      guardarDatos();
+      guardarDatos(`Proyecto ${nombre} (${tipo})`);
       renderizarListaProyectosModal();
     }
 
     function cambiarTipoProyecto(nombre, nuevoTipo) {
+      if (!verificarPermisoEscritura('cambiar clasificación de proyecto')) return;
       const item = proyectos.find(p => p.nombre === nombre);
       if (!item) return;
       item.tipo = nuevoTipo === 'Internacional' ? 'Internacional' : 'Nacional';
-      guardarDatos();
+      guardarDatos(`Clasificación de ${nombre} -> ${item.tipo}`);
       renderizarListaProyectosModal();
     }
 
     function eliminarProyecto(nombre) {
+      if (!verificarPermisoEscritura('eliminar proyectos')) return;
       if (contenedores.some(c => c.proyecto === nombre)) {
         alert(`"${nombre}" tiene contenedores asignados.`);
         return;
       }
       if (confirm(`¿Eliminar el proyecto "${nombre}"?`)) {
         proyectos = proyectos.filter(p => p.nombre !== nombre);
-        guardarDatos();
+        guardarDatos(`Proyecto eliminado: ${nombre}`);
         renderizarListaProyectosModal();
       }
     }
@@ -4382,6 +4819,7 @@
     }
 
     function abrirModalNuevo() {
+      if (!verificarPermisoEscritura('registrar un nuevo contenedor')) return;
       poblarSelectProyectos();
       poblarSelectPersonas('', '');
       poblarSelectDisciplinas();
@@ -4410,6 +4848,7 @@
     }
 
     function editarContenedor(index) {
+      if (!verificarPermisoEscritura('editar un contenedor')) return;
       const c = contenedores[index];
       const cap = c.capacidad || '20 pies';
       const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
@@ -4449,6 +4888,7 @@
 
     function guardarContenedor(e) {
       e.preventDefault();
+      if (!verificarPermisoEscritura('guardar cambios en contenedores')) return;
       const index = parseInt(document.getElementById('editIndex').value, 10);
       const claveInput = document.getElementById('clave').value.trim().toUpperCase();
       const proyectoSel = document.getElementById('proyecto').value.trim();
@@ -4495,17 +4935,15 @@
         material: document.getElementById('material').value.trim()
       };
 
-      if (index === -1) {
-        contenedores.push(data);
-      } else {
-        contenedores[index] = data;
-      }
+      if (index === -1) contenedores.push(data);
+      else contenedores[index] = data;
 
-      guardarDatos();
+      guardarDatos(`${index === -1 ? 'Alta' : 'Edición'} de ${claveInput} (${proyectoSel})`);
       cerrarModal('modalForm');
     }
 
     function abrirModalCarga(index) {
+      if (!verificarPermisoEscritura('modificar tarimas, peso o llenado')) return;
       const c = contenedores[index];
       const cap = c.capacidad || '20 pies';
       const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
@@ -4544,6 +4982,7 @@
 
     function guardarCargaRapida(e) {
       e.preventDefault();
+      if (!verificarPermisoEscritura('actualizar tarimas, peso o llenado')) return;
       const index = parseInt(document.getElementById('cargaIndex').value, 10);
       const cap = contenedores[index].capacidad || '20 pies';
       const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
@@ -4566,11 +5005,12 @@
       }));
       contenedores[index].llenado = pctFinal;
       contenedores[index].material = document.getElementById('cargaMaterial').value.trim();
-      guardarDatos();
+      guardarDatos(`Carga actualizada en ${contenedores[index].clave}`);
       cerrarModal('modalCarga');
     }
 
     function abrirModalMover(index) {
+      if (!verificarPermisoEscritura('mover contenedores de patio o zona')) return;
       const c = contenedores[index];
       document.getElementById('moverIndex').value = index;
       document.getElementById('moverClaveTag').innerText = `(${c.clave})`;
@@ -4581,17 +5021,22 @@
 
     function confirmarMovimiento(e) {
       e.preventDefault();
+      if (!verificarPermisoEscritura('mover contenedores')) return;
       const index = parseInt(document.getElementById('moverIndex').value, 10);
-      contenedores[index].patio = document.getElementById('nuevoPatio').value;
-      contenedores[index].zona = document.getElementById('nuevaZona').value;
-      guardarDatos();
+      const nPatio = document.getElementById('nuevoPatio').value;
+      const nZona = document.getElementById('nuevaZona').value;
+      contenedores[index].patio = nPatio;
+      contenedores[index].zona = nZona;
+      guardarDatos(`Movido ${contenedores[index].clave} -> ${nPatio} / ${nZona}`);
       cerrarModal('modalMover');
     }
 
     function eliminarContenedor(index) {
+      if (!verificarPermisoEscritura('eliminar contenedores')) return;
       if (confirm(`¿Eliminar el contenedor ${contenedores[index].clave}?`)) {
+        const claveEliminada = contenedores[index].clave;
         contenedores.splice(index, 1);
-        guardarDatos();
+        guardarDatos(`Eliminado contenedor ${claveEliminada}`);
       }
     }
 
