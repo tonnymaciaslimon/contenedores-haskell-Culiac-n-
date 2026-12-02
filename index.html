@@ -117,7 +117,6 @@
       margin-left: auto;
     }
 
-    /* FECHA Y HORA COMPLETA, LIMPIA Y ELEGANTE ALINEADA A LA DERECHA */
     .header-datetime-box {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(148, 163, 184, 0.24);
@@ -332,7 +331,6 @@
       }
     }
 
-    /* BOTÓN FLOTANTE PARPADANTE ABAJO: VERDE (online) / ROJO (offline) */
     .net-floating-btn {
       position: fixed;
       bottom: 16px;
@@ -1688,6 +1686,17 @@
       margin-bottom: 0.85rem;
       font-size: 0.76rem;
     }
+
+    .perm-restricted-banner {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
   </style>
 </head>
 <body>
@@ -1705,13 +1714,11 @@
     </div>
 
     <div class="header-right-cluster">
-      <!-- FECHA Y HORA COMPLETA, LIMPIA Y ELEGANTE ALINEADA A LA DERECHA -->
       <div class="header-datetime-box" title="Fecha y hora actual en tiempo real">
         <span class="header-time" id="headerLiveTime">00:00:00 a. m.</span>
         <span class="header-date" id="headerLiveDate">Cargando fecha...</span>
       </div>
 
-      <!-- BARRA PRINCIPAL EN ORDEN: PROYECTOS (⛪), EQUIPO (👷🏻), DESCARGAR EXCEL, ACCESO (🔒) -->
       <div class="header-actions">
         <button type="button" class="btn-proyectos-header" onclick="abrirModalProyectos()">⛪ Proyectos</button>
         <button type="button" class="btn-proyectos-header" onclick="abrirModalEquipo()">👷🏻 Equipo</button>
@@ -1809,7 +1816,6 @@
     <section id="zonasContainer"></section>
   </main>
 
-  <!-- BOTÓN PARPADANTE INFERIOR (VERDE: online / ROJO: offline) -->
   <button type="button" id="netFloatingBtn" class="net-floating-btn net-online" onclick="abrirModalRedYRespaldo()" title="Estado de red y respaldos offline">
     <span class="net-floating-dot" aria-hidden="true"></span>
     <span id="netFloatingLabel" class="net-floating-label">online</span>
@@ -2394,7 +2400,7 @@
     </div>
   </div>
 
-  <!-- MODAL GESTIÓN DE SUPERVISORES Y LÍDERES -->
+  <!-- MODAL GESTIÓN DE SUPERVISORES Y LÍDERES (SOLO TONNY MACÍAS AGREGA/QUITA) -->
   <div class="modal" id="modalEquipo">
     <div class="modal-content">
       <div class="modal-header">
@@ -2402,12 +2408,14 @@
         <span class="close-btn" onclick="cerrarModal('modalEquipo')">&times;</span>
       </div>
 
+      <div id="equipoPermisoAviso"></div>
+
       <div class="equipo-tabs">
         <button type="button" class="equipo-tab active" id="tab-sup" onclick="cambiarTabEquipo('supervisores')">👷 Supervisores</button>
         <button type="button" class="equipo-tab" id="tab-lid" onclick="cambiarTabEquipo('lideres')">🎯 Líderes</button>
       </div>
 
-      <form onsubmit="agregarPersonaEquipo(event)" style="display: flex; gap: 6px; margin-bottom: 1rem;">
+      <form id="formAgregarEquipo" onsubmit="agregarPersonaEquipo(event)" style="display: flex; gap: 6px; margin-bottom: 1rem;">
         <input type="text" id="nuevoEquipoInput" required placeholder="Nombre..." style="flex: 1; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.85rem;">
         <button type="submit" class="btn btn-capri">+ Agregar</button>
       </form>
@@ -2457,7 +2465,29 @@
   </div>
 
   <script>
-    // FECHA Y HORA COMPLETA, LIMPIA Y ELEGANTE ALINEADA A LA DERECHA
+    const ADMIN_EQUIPO_NOMBRE = 'Tonny Macías';
+
+    function esAdminEquipo() {
+      return Boolean(
+        usuarioAutenticado &&
+        usuarioAutenticado.usuario === ADMIN_EQUIPO_NOMBRE &&
+        usuarioAutenticado.rol === 'Supervisor'
+      );
+    }
+
+    function verificarPermisoGestionEquipo() {
+      if (!usuarioAutenticado || !usuarioAutenticado.usuario) {
+        alert('Para generar algún movimiento tienes que acceder.');
+        abrirModalAcceso();
+        return false;
+      }
+      if (!esAdminEquipo()) {
+        alert(`Solo el perfil de supervisor ${ADMIN_EQUIPO_NOMBRE} puede agregar o quitar supervisores y líderes de proyecto.`);
+        return false;
+      }
+      return true;
+    }
+
     function actualizarRelojHeader() {
       const ahora = new Date();
       const elTime = document.getElementById('headerLiveTime');
@@ -2561,11 +2591,11 @@
       return lista;
     }
 
-    let credencialesUsuarios = JSON.parse(localStorage.getItem('credenciales_fkop_v33') || 'null') || construirCredencialesBase();
-    let usuarioAutenticado = JSON.parse(sessionStorage.getItem('sesion_fkop_v33') || 'null');
-    let simulacionOfflineForzada = JSON.parse(localStorage.getItem('sim_offline_fkop_v33') || 'false');
-    let colaRespaldoOffline = JSON.parse(localStorage.getItem('cola_offline_fkop_v33') || '[]');
-    let ultimoRespaldoInfo = JSON.parse(localStorage.getItem('ultimo_respaldo_fkop_v33') || 'null');
+    let credencialesUsuarios = JSON.parse(localStorage.getItem('credenciales_fkop_v34') || localStorage.getItem('credenciales_fkop_v33') || 'null') || construirCredencialesBase();
+    let usuarioAutenticado = JSON.parse(sessionStorage.getItem('sesion_fkop_v34') || sessionStorage.getItem('sesion_fkop_v33') || 'null');
+    let simulacionOfflineForzada = JSON.parse(localStorage.getItem('sim_offline_fkop_v34') || localStorage.getItem('sim_offline_fkop_v33') || 'false');
+    let colaRespaldoOffline = JSON.parse(localStorage.getItem('cola_offline_fkop_v34') || localStorage.getItem('cola_offline_fkop_v33') || '[]');
+    let ultimoRespaldoInfo = JSON.parse(localStorage.getItem('ultimo_respaldo_fkop_v34') || localStorage.getItem('ultimo_respaldo_fkop_v33') || 'null');
 
     function estaOnline() {
       if (simulacionOfflineForzada) return false;
@@ -2593,7 +2623,7 @@
       });
 
       credencialesUsuarios = Array.from(mapa.values());
-      localStorage.setItem('credenciales_fkop_v33', JSON.stringify(credencialesUsuarios));
+      localStorage.setItem('credenciales_fkop_v34', JSON.stringify(credencialesUsuarios));
     }
 
     function actualizarIndicadorSesionYRed() {
@@ -2702,14 +2732,14 @@
       }
 
       usuarioAutenticado = { usuario: encontrada.usuario, rol: encontrada.rol, desde: new Date().toISOString() };
-      sessionStorage.setItem('sesion_fkop_v33', JSON.stringify(usuarioAutenticado));
+      sessionStorage.setItem('sesion_fkop_v34', JSON.stringify(usuarioAutenticado));
       actualizarIndicadorSesionYRed();
       abrirModalAcceso();
     }
 
     function cerrarSesionUsuario() {
       usuarioAutenticado = null;
-      sessionStorage.removeItem('sesion_fkop_v33');
+      sessionStorage.removeItem('sesion_fkop_v34');
       actualizarIndicadorSesionYRed();
       abrirModalAcceso();
     }
@@ -2725,7 +2755,7 @@
       const target = credencialesUsuarios.find(u => u.usuario === usuarioAutenticado.usuario);
       if (target) {
         target.password = nueva;
-        localStorage.setItem('credenciales_fkop_v33', JSON.stringify(credencialesUsuarios));
+        localStorage.setItem('credenciales_fkop_v34', JSON.stringify(credencialesUsuarios));
         document.getElementById('nuevaPasswordInput').value = '';
         alert('Contraseña actualizada correctamente.');
         abrirModalAcceso();
@@ -2744,7 +2774,7 @@
       };
       colaRespaldoOffline.push(entry);
       try {
-        localStorage.setItem('cola_offline_fkop_v33', JSON.stringify(colaRespaldoOffline));
+        localStorage.setItem('cola_offline_fkop_v34', JSON.stringify(colaRespaldoOffline));
       } catch (err) {
         console.warn('No se pudo guardar cola offline:', err);
       }
@@ -2765,7 +2795,7 @@
         snapshot: contenedores
       };
       try {
-        localStorage.setItem('respaldo_wifi_fkop_v33', JSON.stringify(payloadRespaldo));
+        localStorage.setItem('respaldo_wifi_fkop_v34', JSON.stringify(payloadRespaldo));
       } catch (err) {
         console.warn('Snapshot excedió cuota localStorage:', err);
       }
@@ -2775,11 +2805,11 @@
         totalContenedores: payloadRespaldo.totalContenedores
       };
       try {
-        localStorage.setItem('ultimo_respaldo_fkop_v33', JSON.stringify(ultimoRespaldoInfo));
+        localStorage.setItem('ultimo_respaldo_fkop_v34', JSON.stringify(ultimoRespaldoInfo));
       } catch (err) {}
       colaRespaldoOffline = [];
       try {
-        localStorage.setItem('cola_offline_fkop_v33', JSON.stringify(colaRespaldoOffline));
+        localStorage.setItem('cola_offline_fkop_v34', JSON.stringify(colaRespaldoOffline));
       } catch (err) {}
       actualizarIndicadorSesionYRed();
       return true;
@@ -2796,7 +2826,7 @@
 
     function alternarSimularOffline() {
       simulacionOfflineForzada = !simulacionOfflineForzada;
-      localStorage.setItem('sim_offline_fkop_v33', JSON.stringify(simulacionOfflineForzada));
+      localStorage.setItem('sim_offline_fkop_v34', JSON.stringify(simulacionOfflineForzada));
       actualizarIndicadorSesionYRed();
       if (estaOnline() && colaRespaldoOffline.length > 0) {
         respaldarDatosOfflineEnRed();
@@ -2935,19 +2965,19 @@
     }
 
     let proyectos = normalizarCatalogoProyectos(
-      JSON.parse(localStorage.getItem('proyectos_contenedores_v33') || localStorage.getItem('proyectos_contenedores_v32') || 'null')
+      JSON.parse(localStorage.getItem('proyectos_contenedores_v34') || localStorage.getItem('proyectos_contenedores_v33') || 'null')
     );
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v33') || localStorage.getItem('supervisores_contenedores_v32') || 'null') || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v34') || localStorage.getItem('supervisores_contenedores_v33') || 'null') || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => { if (!supervisores.includes(s)) supervisores.push(s); });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v33') || localStorage.getItem('lideres_contenedores_v32') || 'null') || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v34') || localStorage.getItem('lideres_contenedores_v33') || 'null') || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => { if (!lideres.includes(l)) lideres.push(l); });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v33') || localStorage.getItem('disciplinas_contenedores_v32') || 'null') || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v34') || localStorage.getItem('disciplinas_contenedores_v33') || 'null') || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => { if (!disciplinas.includes(d)) disciplinas.push(d); });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v33') || localStorage.getItem('contenedores_v32') || 'null') || construirContenedoresIniciales();
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v34') || localStorage.getItem('contenedores_v33') || 'null') || construirContenedoresIniciales();
 
     let patioFiltro = 'Todos';
     let zonaFiltro = 'Todas';
@@ -3207,11 +3237,11 @@
     }
 
     function persistirLocalStorage() {
-      localStorage.setItem('contenedores_v33', JSON.stringify(contenedores));
-      localStorage.setItem('proyectos_contenedores_v33', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v33', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v33', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v33', JSON.stringify(disciplinas));
+      localStorage.setItem('contenedores_v34', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v34', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v34', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v34', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v34', JSON.stringify(disciplinas));
     }
 
     function sincronizarCatalogos() {
@@ -4143,7 +4173,7 @@
 
     function agregarPersonaEquipo(e) {
       e.preventDefault();
-      if (!verificarPermisoEscritura()) return;
+      if (!verificarPermisoGestionEquipo()) return;
       const input = document.getElementById('nuevoEquipoInput');
       const nombre = input.value.trim();
       if (!nombre) return;
@@ -4160,7 +4190,12 @@
     }
 
     function eliminarPersonaEquipo(nombre) {
-      if (!verificarPermisoEscritura()) return;
+      if (!verificarPermisoGestionEquipo()) return;
+      if (tabEquipoActual === 'supervisores' && nombre === ADMIN_EQUIPO_NOMBRE) {
+        alert(`No se puede quitar el perfil de ${ADMIN_EQUIPO_NOMBRE}.`);
+        return;
+      }
+
       const enUso = tabEquipoActual === 'supervisores'
         ? contenedores.some(c => c.supervisor === nombre)
         : contenedores.some(c => c.liderProyecto === nombre);
@@ -4180,12 +4215,27 @@
 
     function renderizarListaEquipoModal() {
       const cont = document.getElementById('listaEquipoModal');
+      const aviso = document.getElementById('equipoPermisoAviso');
+      const formEquipo = document.getElementById('formAgregarEquipo');
+      const puedeGestionar = esAdminEquipo();
       const lista = tabEquipoActual === 'supervisores' ? supervisores : lideres;
+
+      if (aviso) {
+        aviso.innerHTML = puedeGestionar
+          ? `<div class="perm-restricted-banner" style="background:#dcfce7;border-color:#86efac;color:#166534;">🔓 Perfil autorizado: <strong>${ADMIN_EQUIPO_NOMBRE}</strong> puede agregar o quitar supervisores y líderes de proyecto.</div>`
+          : `<div class="perm-restricted-banner">🔒 Solo el perfil de supervisor <strong>${ADMIN_EQUIPO_NOMBRE}</strong> puede agregar o quitar supervisores y líderes de proyecto.</div>`;
+      }
+
+      if (formEquipo) {
+        formEquipo.style.display = puedeGestionar ? 'flex' : 'none';
+      }
 
       cont.innerHTML = lista.map(persona => {
         const total = tabEquipoActual === 'supervisores'
           ? contenedores.filter(c => c.supervisor === persona).length
           : contenedores.filter(c => c.liderProyecto === persona).length;
+
+        const mostrarBotonEliminar = puedeGestionar && !(tabEquipoActual === 'supervisores' && persona === ADMIN_EQUIPO_NOMBRE);
 
         return `
           <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;padding:8px 10px;border-radius:8px;">
@@ -4193,7 +4243,9 @@
               <div style="font-size:0.82rem;font-weight:700;color:#0f1c2e;">${persona}</div>
               <div style="font-size:0.7rem;color:#64748b;">${total} contenedor(es)</div>
             </div>
-            <button type="button" onclick="eliminarPersonaEquipo('${persona.replace(/'/g, "\\'")}')" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:4px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;">✕</button>
+            ${mostrarBotonEliminar
+              ? `<button type="button" onclick="eliminarPersonaEquipo('${persona.replace(/'/g, "\\'")}')" style="background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:4px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;">✕</button>`
+              : ''}
           </div>
         `;
       }).join('');
