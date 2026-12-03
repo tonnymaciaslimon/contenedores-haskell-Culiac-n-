@@ -51,41 +51,6 @@
       overflow: hidden;
     }
 
-    /* PRUEBA: Logotipo como fondo desvanecido en el encabezado */
-    .main-header::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: var(--header-bg-logo);
-      background-repeat: no-repeat;
-      background-position: center 45%;
-      background-size: contain;
-      opacity: 0.18;
-      filter: saturate(1.1) contrast(1.05);
-      pointer-events: none;
-      z-index: 0;
-      transition: opacity 0.25s ease;
-    }
-
-    .main-header::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        90deg,
-        rgba(15, 28, 46, 0.78) 0%,
-        rgba(15, 28, 46, 0.56) 50%,
-        rgba(15, 28, 46, 0.78) 100%
-      );
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .main-header.sin-fondo-logo::before,
-    .main-header.sin-fondo-logo::after {
-      display: none;
-    }
-
     .main-header > * {
       position: relative;
       z-index: 1;
@@ -1745,7 +1710,7 @@
   <header class="main-header" id="mainHeader">
     <div class="brand">
       <div class="brand-logo-wrap">
-        <img id="brandLogoImg" src="" alt="Logo FKOP" class="brand-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+        <img id="brandLogoImg" src="logo-fkop.png" alt="Logo FKOP" class="brand-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
         <span class="brand-fallback-icon">📦</span>
       </div>
       <div class="brand-text">
@@ -1922,7 +1887,6 @@
       </div>
       <div id="contenidoModalRedRespaldo"></div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-capri" onclick="alternarFondoLogoHeader()">🖼️ Fondo logo header</button>
         <button type="button" class="btn btn-secondary" onclick="alternarSimularOffline()">⚡ Alternar Online/Offline (prueba)</button>
         <button type="button" class="btn btn-excel" onclick="respaldarDatosOfflineAHora()">☁️ Respaldar ahora</button>
         <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalRedRespaldo')">Cerrar</button>
@@ -2507,40 +2471,6 @@
   </div>
 
   <script>
-    const LOGO_FKOP_DATA_URL = "";
-
-    let mostrarFondoLogoHeader = JSON.parse(localStorage.getItem('prueba_fondo_logo_fkop_v35') || 'true');
-
-    function inicializarLogotipoFkOp() {
-      const header = document.getElementById('mainHeader');
-      const imgLogo = document.getElementById('brandLogoImg');
-
-      if (LOGO_FKOP_DATA_URL) {
-        if (imgLogo) imgLogo.src = LOGO_FKOP_DATA_URL;
-        if (header) header.style.setProperty('--header-bg-logo', `url("${LOGO_FKOP_DATA_URL}")`);
-      } else {
-        if (imgLogo) imgLogo.src = 'logo-fkop.png';
-        if (header) header.style.setProperty('--header-bg-logo', 'url("logo-fkop.png")');
-      }
-
-      aplicarEstadoFondoLogoHeader();
-    }
-
-    function aplicarEstadoFondoLogoHeader() {
-      const header = document.getElementById('mainHeader');
-      if (!header) return;
-      header.classList.toggle('sin-fondo-logo', !mostrarFondoLogoHeader);
-    }
-
-    function alternarFondoLogoHeader() {
-      mostrarFondoLogoHeader = !mostrarFondoLogoHeader;
-      localStorage.setItem('prueba_fondo_logo_fkop_v35', JSON.stringify(mostrarFondoLogoHeader));
-      aplicarEstadoFondoLogoHeader();
-      if (document.getElementById('modalRedRespaldo').classList.contains('active')) {
-        abrirModalRedYRespaldo();
-      }
-    }
-
     const ADMIN_EQUIPO_NOMBRE = 'Tonny Macías';
 
     function esAdminEquipo() {
@@ -2937,9 +2867,6 @@
             </span>
             <strong>Estado actual: ${online ? 'online' : 'offline'}</strong>
           </div>
-          <div style="font-size:0.73rem;color:#334155;">
-            Prueba de logotipo en encabezado: <strong>${mostrarFondoLogoHeader ? 'Activado (desvanecido)' : 'Desactivado'}</strong>.
-          </div>
           <div style="font-size:0.72rem;color:#0f1c2e;margin-top:6px;">
             <strong>Último respaldo:</strong> ${ultimoTxt}
           </div>
@@ -3071,7 +2998,6 @@
     let cargaOtFotosActuales = [];
 
     document.addEventListener('DOMContentLoaded', () => {
-      inicializarLogotipoFkOp();
       actualizarRelojHeader();
       asegurarCredencialesParaEquipo();
       sincronizarCatalogos();
