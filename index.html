@@ -1584,6 +1584,38 @@
       color: var(--text-dark);
     }
 
+    .password-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-input-wrap input {
+      padding-right: 40px;
+    }
+
+    .btn-toggle-pass {
+      position: absolute;
+      right: 6px;
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .btn-toggle-pass:hover {
+      background: #f1f5f9;
+      color: var(--azul-metalico);
+    }
+
     .form-group input[type="file"] { padding: 6px; background: #ffffff; font-size: 0.76rem; }
     .form-row { display: flex; gap: 8px; }
     .form-row .form-group { flex: 1; }
@@ -1847,7 +1879,10 @@
           </div>
           <div class="form-group">
             <label>Contraseña</label>
-            <input type="password" id="loginPasswordInput" required placeholder="Ingresa tu contraseña">
+            <div class="password-input-wrap">
+              <input type="password" id="loginPasswordInput" required placeholder="Ingresa tu contraseña">
+              <button type="button" id="btnToggleLoginPass" class="btn-toggle-pass" onclick="alternarVisibilidadPassword('loginPasswordInput', 'btnToggleLoginPass')" aria-label="Mostrar contraseña" aria-pressed="false" title="Ver u ocultar contraseña">🙈</button>
+            </div>
           </div>
           <div class="modal-actions" style="justify-content:space-between;margin-top:0.6rem;">
             <button type="button" class="btn btn-secondary" onclick="alternarSimularOffline()">⚡ Cambiar modo red (simular)</button>
@@ -1865,7 +1900,10 @@
         <form onsubmit="actualizarPasswordUsuario(event)" style="margin-bottom:0.85rem;">
           <div class="form-group" style="margin-bottom:0.5rem;">
             <label>Cambiar mi contraseña</label>
-            <input type="password" id="nuevaPasswordInput" required minlength="4" placeholder="Nueva contraseña (mín. 4 caracteres)">
+            <div class="password-input-wrap">
+              <input type="password" id="nuevaPasswordInput" required minlength="4" placeholder="Nueva contraseña (mín. 4 caracteres)">
+              <button type="button" id="btnToggleNuevaPass" class="btn-toggle-pass" onclick="alternarVisibilidadPassword('nuevaPasswordInput', 'btnToggleNuevaPass')" aria-label="Mostrar contraseña" aria-pressed="false" title="Ver u ocultar contraseña">🙈</button>
+            </div>
           </div>
           <button type="submit" class="btn btn-capri">Actualizar contraseña</button>
         </form>
@@ -2473,6 +2511,26 @@
   <script>
     const ADMIN_EQUIPO_NOMBRE = 'Tonny Macías';
 
+    function configurarVisibilidadPassword(inputId, btnId, visible) {
+      const input = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (!input) return;
+      input.type = visible ? 'text' : 'password';
+      if (btn) {
+        btn.innerText = visible ? '👁️' : '🙈';
+        btn.setAttribute('aria-pressed', String(Boolean(visible)));
+        btn.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      }
+    }
+
+    function alternarVisibilidadPassword(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const mostrar = input.type === 'password';
+      configurarVisibilidadPassword(inputId, btnId, mostrar);
+      input.focus({ preventScroll: true });
+    }
+
     function esAdminEquipo() {
       return Boolean(
         usuarioAutenticado &&
@@ -2706,6 +2764,8 @@
       }
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('nuevaPasswordInput').value = '';
+      configurarVisibilidadPassword('loginPasswordInput', 'btnToggleLoginPass', false);
+      configurarVisibilidadPassword('nuevaPasswordInput', 'btnToggleNuevaPass', false);
 
       const logBox = document.getElementById('seccionLoginUsuario');
       const actBox = document.getElementById('seccionSesionActiva');
@@ -2738,6 +2798,7 @@
         return;
       }
 
+      configurarVisibilidadPassword('loginPasswordInput', 'btnToggleLoginPass', false);
       usuarioAutenticado = { usuario: encontrada.usuario, rol: encontrada.rol, desde: new Date().toISOString() };
       sessionStorage.setItem('sesion_fkop_v35', JSON.stringify(usuarioAutenticado));
       actualizarIndicadorSesionYRed();
@@ -2764,6 +2825,7 @@
         target.password = nueva;
         localStorage.setItem('credenciales_fkop_v35', JSON.stringify(credencialesUsuarios));
         document.getElementById('nuevaPasswordInput').value = '';
+        configurarVisibilidadPassword('nuevaPasswordInput', 'btnToggleNuevaPass', false);
         alert('Contraseña actualizada correctamente.');
         abrirModalAcceso();
       }
@@ -4974,6 +5036,10 @@
     }
 
     function cerrarModal(id) {
+      if (id === 'modalAcceso') {
+        configurarVisibilidadPassword('loginPasswordInput', 'btnToggleLoginPass', false);
+        configurarVisibilidadPassword('nuevaPasswordInput', 'btnToggleNuevaPass', false);
+      }
       document.getElementById(id).classList.remove('active');
     }
   </script>
