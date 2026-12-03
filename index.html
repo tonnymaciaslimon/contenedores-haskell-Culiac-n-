@@ -86,7 +86,8 @@
 
     .brand-fallback-icon {
       display: none;
-      font-size: 1.05rem;
+      align-items: center;
+      justify-content: center;
     }
 
     .brand-text {
@@ -1747,8 +1748,16 @@
   <header class="main-header" id="mainHeader">
     <div class="brand">
       <div class="brand-logo-wrap">
-        <img id="brandLogoImg" src="logo-fkop.png" alt="Logo FKOP" class="brand-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
-        <span class="brand-fallback-icon">📦</span>
+        <img id="brandLogoImg" src="logo-fkop.png" alt="Logo FKOP" class="brand-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <span class="brand-fallback-icon" aria-label="Contenedor marítimo">
+          <svg width="24" height="17" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+            <rect x="1.5" y="2.5" width="25" height="15" rx="2.5" fill="#00b4d8" stroke="#e0f2fe" stroke-width="1.5"/>
+            <line x1="6.5" y1="5" x2="6.5" y2="15" stroke="#0f1c2e" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="11.5" y1="5" x2="11.5" y2="15" stroke="#0f1c2e" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="16.5" y1="5" x2="16.5" y2="15" stroke="#0f1c2e" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="21.5" y1="5" x2="21.5" y2="15" stroke="#0f1c2e" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
       </div>
       <div class="brand-text">
         <h1>Contenedores en FKOP</h1>
