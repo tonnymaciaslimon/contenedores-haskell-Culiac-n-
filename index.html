@@ -48,6 +48,47 @@
       z-index: 100;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
       flex-wrap: wrap;
+      overflow: hidden;
+    }
+
+    /* PRUEBA: Logotipo como fondo desvanecido en el encabezado */
+    .main-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--header-bg-logo);
+      background-repeat: no-repeat;
+      background-position: center 45%;
+      background-size: contain;
+      opacity: 0.18;
+      filter: saturate(1.1) contrast(1.05);
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .main-header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(15, 28, 46, 0.78) 0%,
+        rgba(15, 28, 46, 0.56) 50%,
+        rgba(15, 28, 46, 0.78) 100%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .main-header.sin-fondo-logo::before,
+    .main-header.sin-fondo-logo::after {
+      display: none;
+    }
+
+    .main-header > * {
+      position: relative;
+      z-index: 1;
     }
 
     .brand {
@@ -118,8 +159,8 @@
     }
 
     .header-datetime-box {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 28, 46, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.28);
       border-radius: 10px;
       padding: 5px 11px;
       display: flex;
@@ -155,9 +196,9 @@
     }
 
     .btn-auth-header {
-      background: rgba(0, 180, 216, 0.16);
+      background: rgba(0, 180, 216, 0.2);
       color: #e0f2fe;
-      border: 1px solid rgba(0, 180, 216, 0.45);
+      border: 1px solid rgba(0, 180, 216, 0.5);
       padding: 6px 9px;
       border-radius: 8px;
       font-size: 0.7rem;
@@ -221,9 +262,9 @@
     }
 
     .btn-proyectos-header {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(15, 28, 46, 0.58);
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       padding: 6px 9px;
       border-radius: 8px;
       font-size: 0.7rem;
@@ -1701,10 +1742,10 @@
 </head>
 <body>
 
-  <header class="main-header">
+  <header class="main-header" id="mainHeader">
     <div class="brand">
       <div class="brand-logo-wrap">
-        <img src="logo-fkop.png" alt="Logo FKOP" class="brand-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+        <img id="brandLogoImg" src="" alt="Logo FKOP" class="brand-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
         <span class="brand-fallback-icon">📦</span>
       </div>
       <div class="brand-text">
@@ -1881,6 +1922,7 @@
       </div>
       <div id="contenidoModalRedRespaldo"></div>
       <div class="modal-actions">
+        <button type="button" class="btn btn-capri" onclick="alternarFondoLogoHeader()">🖼️ Fondo logo header</button>
         <button type="button" class="btn btn-secondary" onclick="alternarSimularOffline()">⚡ Alternar Online/Offline (prueba)</button>
         <button type="button" class="btn btn-excel" onclick="respaldarDatosOfflineAHora()">☁️ Respaldar ahora</button>
         <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalRedRespaldo')">Cerrar</button>
@@ -2465,6 +2507,40 @@
   </div>
 
   <script>
+    const LOGO_FKOP_DATA_URL = "";
+
+    let mostrarFondoLogoHeader = JSON.parse(localStorage.getItem('prueba_fondo_logo_fkop_v35') || 'true');
+
+    function inicializarLogotipoFkOp() {
+      const header = document.getElementById('mainHeader');
+      const imgLogo = document.getElementById('brandLogoImg');
+
+      if (LOGO_FKOP_DATA_URL) {
+        if (imgLogo) imgLogo.src = LOGO_FKOP_DATA_URL;
+        if (header) header.style.setProperty('--header-bg-logo', `url("${LOGO_FKOP_DATA_URL}")`);
+      } else {
+        if (imgLogo) imgLogo.src = 'logo-fkop.png';
+        if (header) header.style.setProperty('--header-bg-logo', 'url("logo-fkop.png")');
+      }
+
+      aplicarEstadoFondoLogoHeader();
+    }
+
+    function aplicarEstadoFondoLogoHeader() {
+      const header = document.getElementById('mainHeader');
+      if (!header) return;
+      header.classList.toggle('sin-fondo-logo', !mostrarFondoLogoHeader);
+    }
+
+    function alternarFondoLogoHeader() {
+      mostrarFondoLogoHeader = !mostrarFondoLogoHeader;
+      localStorage.setItem('prueba_fondo_logo_fkop_v35', JSON.stringify(mostrarFondoLogoHeader));
+      aplicarEstadoFondoLogoHeader();
+      if (document.getElementById('modalRedRespaldo').classList.contains('active')) {
+        abrirModalRedYRespaldo();
+      }
+    }
+
     const ADMIN_EQUIPO_NOMBRE = 'Tonny Macías';
 
     function esAdminEquipo() {
@@ -2591,11 +2667,11 @@
       return lista;
     }
 
-    let credencialesUsuarios = JSON.parse(localStorage.getItem('credenciales_fkop_v34') || localStorage.getItem('credenciales_fkop_v33') || 'null') || construirCredencialesBase();
-    let usuarioAutenticado = JSON.parse(sessionStorage.getItem('sesion_fkop_v34') || sessionStorage.getItem('sesion_fkop_v33') || 'null');
-    let simulacionOfflineForzada = JSON.parse(localStorage.getItem('sim_offline_fkop_v34') || localStorage.getItem('sim_offline_fkop_v33') || 'false');
-    let colaRespaldoOffline = JSON.parse(localStorage.getItem('cola_offline_fkop_v34') || localStorage.getItem('cola_offline_fkop_v33') || '[]');
-    let ultimoRespaldoInfo = JSON.parse(localStorage.getItem('ultimo_respaldo_fkop_v34') || localStorage.getItem('ultimo_respaldo_fkop_v33') || 'null');
+    let credencialesUsuarios = JSON.parse(localStorage.getItem('credenciales_fkop_v35') || localStorage.getItem('credenciales_fkop_v34') || 'null') || construirCredencialesBase();
+    let usuarioAutenticado = JSON.parse(sessionStorage.getItem('sesion_fkop_v35') || sessionStorage.getItem('sesion_fkop_v34') || 'null');
+    let simulacionOfflineForzada = JSON.parse(localStorage.getItem('sim_offline_fkop_v35') || localStorage.getItem('sim_offline_fkop_v34') || 'false');
+    let colaRespaldoOffline = JSON.parse(localStorage.getItem('cola_offline_fkop_v35') || localStorage.getItem('cola_offline_fkop_v34') || '[]');
+    let ultimoRespaldoInfo = JSON.parse(localStorage.getItem('ultimo_respaldo_fkop_v35') || localStorage.getItem('ultimo_respaldo_fkop_v34') || 'null');
 
     function estaOnline() {
       if (simulacionOfflineForzada) return false;
@@ -2623,7 +2699,7 @@
       });
 
       credencialesUsuarios = Array.from(mapa.values());
-      localStorage.setItem('credenciales_fkop_v34', JSON.stringify(credencialesUsuarios));
+      localStorage.setItem('credenciales_fkop_v35', JSON.stringify(credencialesUsuarios));
     }
 
     function actualizarIndicadorSesionYRed() {
@@ -2732,14 +2808,14 @@
       }
 
       usuarioAutenticado = { usuario: encontrada.usuario, rol: encontrada.rol, desde: new Date().toISOString() };
-      sessionStorage.setItem('sesion_fkop_v34', JSON.stringify(usuarioAutenticado));
+      sessionStorage.setItem('sesion_fkop_v35', JSON.stringify(usuarioAutenticado));
       actualizarIndicadorSesionYRed();
       abrirModalAcceso();
     }
 
     function cerrarSesionUsuario() {
       usuarioAutenticado = null;
-      sessionStorage.removeItem('sesion_fkop_v34');
+      sessionStorage.removeItem('sesion_fkop_v35');
       actualizarIndicadorSesionYRed();
       abrirModalAcceso();
     }
@@ -2755,7 +2831,7 @@
       const target = credencialesUsuarios.find(u => u.usuario === usuarioAutenticado.usuario);
       if (target) {
         target.password = nueva;
-        localStorage.setItem('credenciales_fkop_v34', JSON.stringify(credencialesUsuarios));
+        localStorage.setItem('credenciales_fkop_v35', JSON.stringify(credencialesUsuarios));
         document.getElementById('nuevaPasswordInput').value = '';
         alert('Contraseña actualizada correctamente.');
         abrirModalAcceso();
@@ -2774,7 +2850,7 @@
       };
       colaRespaldoOffline.push(entry);
       try {
-        localStorage.setItem('cola_offline_fkop_v34', JSON.stringify(colaRespaldoOffline));
+        localStorage.setItem('cola_offline_fkop_v35', JSON.stringify(colaRespaldoOffline));
       } catch (err) {
         console.warn('No se pudo guardar cola offline:', err);
       }
@@ -2795,7 +2871,7 @@
         snapshot: contenedores
       };
       try {
-        localStorage.setItem('respaldo_wifi_fkop_v34', JSON.stringify(payloadRespaldo));
+        localStorage.setItem('respaldo_wifi_fkop_v35', JSON.stringify(payloadRespaldo));
       } catch (err) {
         console.warn('Snapshot excedió cuota localStorage:', err);
       }
@@ -2805,11 +2881,11 @@
         totalContenedores: payloadRespaldo.totalContenedores
       };
       try {
-        localStorage.setItem('ultimo_respaldo_fkop_v34', JSON.stringify(ultimoRespaldoInfo));
+        localStorage.setItem('ultimo_respaldo_fkop_v35', JSON.stringify(ultimoRespaldoInfo));
       } catch (err) {}
       colaRespaldoOffline = [];
       try {
-        localStorage.setItem('cola_offline_fkop_v34', JSON.stringify(colaRespaldoOffline));
+        localStorage.setItem('cola_offline_fkop_v35', JSON.stringify(colaRespaldoOffline));
       } catch (err) {}
       actualizarIndicadorSesionYRed();
       return true;
@@ -2826,7 +2902,7 @@
 
     function alternarSimularOffline() {
       simulacionOfflineForzada = !simulacionOfflineForzada;
-      localStorage.setItem('sim_offline_fkop_v34', JSON.stringify(simulacionOfflineForzada));
+      localStorage.setItem('sim_offline_fkop_v35', JSON.stringify(simulacionOfflineForzada));
       actualizarIndicadorSesionYRed();
       if (estaOnline() && colaRespaldoOffline.length > 0) {
         respaldarDatosOfflineEnRed();
@@ -2861,7 +2937,7 @@
             <strong>Estado actual: ${online ? 'online' : 'offline'}</strong>
           </div>
           <div style="font-size:0.73rem;color:#334155;">
-            Cuando cargas información offline, se guarda en el dispositivo y pasa a la cola de respaldo. Al conectarse a WiFi se respalda automáticamente y pasa a online.
+            Prueba de logotipo en encabezado: <strong>${mostrarFondoLogoHeader ? 'Activado (desvanecido)' : 'Desactivado'}</strong>.
           </div>
           <div style="font-size:0.72rem;color:#0f1c2e;margin-top:6px;">
             <strong>Último respaldo:</strong> ${ultimoTxt}
@@ -2965,19 +3041,19 @@
     }
 
     let proyectos = normalizarCatalogoProyectos(
-      JSON.parse(localStorage.getItem('proyectos_contenedores_v34') || localStorage.getItem('proyectos_contenedores_v33') || 'null')
+      JSON.parse(localStorage.getItem('proyectos_contenedores_v35') || localStorage.getItem('proyectos_contenedores_v34') || 'null')
     );
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v34') || localStorage.getItem('supervisores_contenedores_v33') || 'null') || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v35') || localStorage.getItem('supervisores_contenedores_v34') || 'null') || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => { if (!supervisores.includes(s)) supervisores.push(s); });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v34') || localStorage.getItem('lideres_contenedores_v33') || 'null') || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v35') || localStorage.getItem('lideres_contenedores_v34') || 'null') || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => { if (!lideres.includes(l)) lideres.push(l); });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v34') || localStorage.getItem('disciplinas_contenedores_v33') || 'null') || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v35') || localStorage.getItem('disciplinas_contenedores_v34') || 'null') || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => { if (!disciplinas.includes(d)) disciplinas.push(d); });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v34') || localStorage.getItem('contenedores_v33') || 'null') || construirContenedoresIniciales();
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v35') || localStorage.getItem('contenedores_v34') || 'null') || construirContenedoresIniciales();
 
     let patioFiltro = 'Todos';
     let zonaFiltro = 'Todas';
@@ -2994,6 +3070,7 @@
     let cargaOtFotosActuales = [];
 
     document.addEventListener('DOMContentLoaded', () => {
+      inicializarLogotipoFkOp();
       actualizarRelojHeader();
       asegurarCredencialesParaEquipo();
       sincronizarCatalogos();
@@ -3237,11 +3314,11 @@
     }
 
     function persistirLocalStorage() {
-      localStorage.setItem('contenedores_v34', JSON.stringify(contenedores));
-      localStorage.setItem('proyectos_contenedores_v34', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v34', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v34', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v34', JSON.stringify(disciplinas));
+      localStorage.setItem('contenedores_v35', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v35', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v35', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v35', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v35', JSON.stringify(disciplinas));
     }
 
     function sincronizarCatalogos() {
@@ -4975,4 +5052,3 @@
   </script>
 </body>
 </html>
- 
