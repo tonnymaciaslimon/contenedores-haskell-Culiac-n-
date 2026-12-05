@@ -939,7 +939,7 @@
 
     .vtop-wrapper { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
     .vtop-header-bar { background: #0f1c2e; color: #00e5ff; font-size: 0.68rem; font-weight: 800; text-align: center; padding: 6px; border-radius: 6px; margin-bottom: 8px; letter-spacing: 0.5px; }
-    .vtop-scroll { max-height: 490px; overflow-y: auto; overflow-x: auto; padding: 10px 22px 26px 22px; background: #ffffff; }
+    .vtop-scroll { max-height: 520px; overflow-y: auto; overflow-x: auto; padding: 10px 22px 26px 22px; background: #ffffff; }
 
     .cad-top-cota {
       display: flex;
@@ -1009,10 +1009,10 @@
     }
 
     .cad-pallet-item:hover { background: #e0f2fe !important; border-color: #0284c7 !important; z-index: 10 !important; }
-    .cad-num-tag { font-size: 0.62rem; font-weight: 900; color: #0f1c2e; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .cad-dim-tag { font-size: 0.56rem; font-weight: 800; color: #1e293b; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .cad-weight-tag { font-size: 0.56rem; font-weight: 800; color: #0369a1; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .cad-note-tag { font-size: 0.52rem; font-weight: 700; color: #475569; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .cad-num-tag { font-weight: 900; color: #0f1c2e; line-height: 1.12; max-width: 100%; word-break: break-word; }
+    .cad-dim-tag { font-weight: 800; color: #0f172a; line-height: 1.12; max-width: 100%; white-space: nowrap; }
+    .cad-weight-tag { font-weight: 800; color: #0369a1; line-height: 1.12; max-width: 100%; white-space: nowrap; }
+    .cad-note-tag { font-weight: 700; color: #475569; line-height: 1.08; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .cad-side-cota {
       position: absolute;
@@ -2371,11 +2371,11 @@
       return lista;
     }
 
-    let credencialesUsuarios = JSON.parse(localStorage.getItem('credenciales_fkop_v37') || localStorage.getItem('credenciales_fkop_v36') || 'null') || construirCredencialesBase();
-    let usuarioAutenticado = JSON.parse(sessionStorage.getItem('sesion_fkop_v37') || sessionStorage.getItem('sesion_fkop_v36') || 'null');
-    let simulacionOfflineForzada = JSON.parse(localStorage.getItem('sim_offline_fkop_v37') || localStorage.getItem('sim_offline_fkop_v36') || 'false');
-    let colaRespaldoOffline = JSON.parse(localStorage.getItem('cola_offline_fkop_v37') || localStorage.getItem('cola_offline_fkop_v36') || '[]');
-    let ultimoRespaldoInfo = JSON.parse(localStorage.getItem('ultimo_respaldo_fkop_v37') || localStorage.getItem('ultimo_respaldo_fkop_v36') || 'null');
+    let credencialesUsuarios = JSON.parse(localStorage.getItem('credenciales_fkop_v38') || localStorage.getItem('credenciales_fkop_v37') || 'null') || construirCredencialesBase();
+    let usuarioAutenticado = JSON.parse(sessionStorage.getItem('sesion_fkop_v38') || sessionStorage.getItem('sesion_fkop_v37') || 'null');
+    let simulacionOfflineForzada = JSON.parse(localStorage.getItem('sim_offline_fkop_v38') || localStorage.getItem('sim_offline_fkop_v37') || 'false');
+    let colaRespaldoOffline = JSON.parse(localStorage.getItem('cola_offline_fkop_v38') || localStorage.getItem('cola_offline_fkop_v37') || '[]');
+    let ultimoRespaldoInfo = JSON.parse(localStorage.getItem('ultimo_respaldo_fkop_v38') || localStorage.getItem('ultimo_respaldo_fkop_v37') || 'null');
 
     function estaOnline() {
       if (simulacionOfflineForzada) return false;
@@ -2401,12 +2401,12 @@
       }
 
       credencialesUsuarios = Array.from(mapa.values());
-      localStorage.setItem('credenciales_fkop_v37', JSON.stringify(credencialesUsuarios));
+      localStorage.setItem('credenciales_fkop_v38', JSON.stringify(credencialesUsuarios));
     }
 
     function restablecerTodasCredenciales() {
       credencialesUsuarios = construirCredencialesBase();
-      localStorage.setItem('credenciales_fkop_v37', JSON.stringify(credencialesUsuarios));
+      localStorage.setItem('credenciales_fkop_v38', JSON.stringify(credencialesUsuarios));
       alert(`Credenciales restablecidas. Clave de acceso principal para ${ADMIN_EQUIPO_NOMBRE}: ${CLAVE_MAESTRA_ACCESO}`);
       abrirModalAcceso();
     }
@@ -2534,14 +2534,14 @@
 
       configurarVisibilidadPassword('loginPasswordInput', 'btnToggleLoginPass', false);
       usuarioAutenticado = { usuario: encontrada.usuario, rol: encontrada.rol, desde: new Date().toISOString() };
-      sessionStorage.setItem('sesion_fkop_v37', JSON.stringify(usuarioAutenticado));
+      sessionStorage.setItem('sesion_fkop_v38', JSON.stringify(usuarioAutenticado));
       actualizarIndicadorSesionYRed();
       abrirModalAcceso();
     }
 
     function cerrarSesionUsuario() {
       usuarioAutenticado = null;
-      sessionStorage.removeItem('sesion_fkop_v37');
+      sessionStorage.removeItem('sesion_fkop_v38');
       actualizarIndicadorSesionYRed();
       abrirModalAcceso();
     }
@@ -2557,7 +2557,7 @@
       const target = credencialesUsuarios.find(u => u.usuario === usuarioAutenticado.usuario);
       if (target) {
         target.password = nueva;
-        localStorage.setItem('credenciales_fkop_v37', JSON.stringify(credencialesUsuarios));
+        localStorage.setItem('credenciales_fkop_v38', JSON.stringify(credencialesUsuarios));
         document.getElementById('nuevaPasswordInput').value = '';
         configurarVisibilidadPassword('nuevaPasswordInput', 'btnToggleNuevaPass', false);
         alert('Contraseña actualizada correctamente.');
@@ -2577,7 +2577,7 @@
       };
       colaRespaldoOffline.push(entry);
       try {
-        localStorage.setItem('cola_offline_fkop_v37', JSON.stringify(colaRespaldoOffline));
+        localStorage.setItem('cola_offline_fkop_v38', JSON.stringify(colaRespaldoOffline));
       } catch (err) {
         console.warn('No se pudo guardar cola offline:', err);
       }
@@ -2598,7 +2598,7 @@
         snapshot: contenedores
       };
       try {
-        localStorage.setItem('respaldo_wifi_fkop_v37', JSON.stringify(payloadRespaldo));
+        localStorage.setItem('respaldo_wifi_fkop_v38', JSON.stringify(payloadRespaldo));
       } catch (err) {
         console.warn('Snapshot excedió cuota localStorage:', err);
       }
@@ -2608,11 +2608,11 @@
         totalContenedores: payloadRespaldo.totalContenedores
       };
       try {
-        localStorage.setItem('ultimo_respaldo_fkop_v37', JSON.stringify(ultimoRespaldoInfo));
+        localStorage.setItem('ultimo_respaldo_fkop_v38', JSON.stringify(ultimoRespaldoInfo));
       } catch (err) {}
       colaRespaldoOffline = [];
       try {
-        localStorage.setItem('cola_offline_fkop_v37', JSON.stringify(colaRespaldoOffline));
+        localStorage.setItem('cola_offline_fkop_v38', JSON.stringify(colaRespaldoOffline));
       } catch (err) {}
       actualizarIndicadorSesionYRed();
       return true;
@@ -2629,7 +2629,7 @@
 
     function alternarSimularOffline() {
       simulacionOfflineForzada = !simulacionOfflineForzada;
-      localStorage.setItem('sim_offline_fkop_v37', JSON.stringify(simulacionOfflineForzada));
+      localStorage.setItem('sim_offline_fkop_v38', JSON.stringify(simulacionOfflineForzada));
       actualizarIndicadorSesionYRed();
       if (estaOnline() && colaRespaldoOffline.length > 0) {
         respaldarDatosOfflineEnRed();
@@ -2765,19 +2765,19 @@
     }
 
     let proyectos = normalizarCatalogoProyectos(
-      JSON.parse(localStorage.getItem('proyectos_contenedores_v37') || localStorage.getItem('proyectos_contenedores_v36') || 'null')
+      JSON.parse(localStorage.getItem('proyectos_contenedores_v38') || localStorage.getItem('proyectos_contenedores_v37') || 'null')
     );
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v37') || localStorage.getItem('supervisores_contenedores_v36') || 'null') || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v38') || localStorage.getItem('supervisores_contenedores_v37') || 'null') || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => { if (!supervisores.includes(s)) supervisores.push(s); });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v37') || localStorage.getItem('lideres_contenedores_v36') || 'null') || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v38') || localStorage.getItem('lideres_contenedores_v37') || 'null') || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => { if (!lideres.includes(l)) lideres.push(l); });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v37') || localStorage.getItem('disciplinas_contenedores_v36') || 'null') || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v38') || localStorage.getItem('disciplinas_contenedores_v37') || 'null') || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => { if (!disciplinas.includes(d)) disciplinas.push(d); });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v37') || localStorage.getItem('contenedores_v36') || 'null') || construirContenedoresIniciales();
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v38') || localStorage.getItem('contenedores_v37') || 'null') || construirContenedoresIniciales();
 
     let patioFiltro = 'Todos';
     let zonaFiltro = 'Todas';
@@ -3038,11 +3038,11 @@
     }
 
     function persistirLocalStorage() {
-      localStorage.setItem('contenedores_v37', JSON.stringify(contenedores));
-      localStorage.setItem('proyectos_contenedores_v37', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v37', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v37', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v37', JSON.stringify(disciplinas));
+      localStorage.setItem('contenedores_v38', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v38', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v38', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v38', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v38', JSON.stringify(disciplinas));
     }
 
     function sincronizarCatalogos() {
@@ -3246,11 +3246,12 @@
       const aTar = Number(anchoTar) || 0;
       const lCont = Number(largoCont) || 5.90;
       const aCont = Number(anchoCont) || 2.35;
+      const tol = 0.0001;
 
-      if (aTar > aCont + 0.0001) {
+      if (aTar > aCont + tol) {
         avisos.push(`El ancho de la tarima (${aTar.toFixed(2)} m) excede el ancho del contenedor (${aCont.toFixed(2)} m).`);
       }
-      if (lTar > lCont + 0.0001) {
+      if (lTar > lCont + tol) {
         avisos.push(`El largo de la tarima (${lTar.toFixed(2)} m) excede el largo del contenedor (${lCont.toFixed(2)} m).`);
       }
 
@@ -3265,9 +3266,29 @@
         }
       });
 
-      if (lTar > 0 && largoAcumuladoMismoLado > lCont + 0.0001) {
+      if (lTar > 0 && largoAcumuladoMismoLado > lCont + tol) {
         const ladoEtiqueta = ladoElegido === 'izquierda' ? 'izquierdo' : 'derecho';
         avisos.push(`El largo acumulado en el lado ${ladoEtiqueta} (${largoAcumuladoMismoLado.toFixed(2)} m) rebasa el largo del contenedor (${lCont.toFixed(2)} m).`);
+      }
+
+      let anchoTotalFranja = aTar;
+      listaExistente.forEach((t, idx) => {
+        if (idx === editIdx) return;
+        const ladoItem = (t.lado === 'izquierda' || t.lado === 'derecha')
+          ? t.lado
+          : (((idx + 1) % 2 === 1) ? 'derecha' : 'izquierda');
+        if (ladoItem !== ladoElegido) {
+          const lItem = Number(t.largo) || 0;
+          const aItem = Number(t.ancho) || 0;
+          const seCruzanEnLargo = lTar > 0 && lItem > 0 && (lTar <= lItem + tol || lItem <= lTar + tol);
+          if (seCruzanEnLargo) {
+            anchoTotalFranja += aItem;
+          }
+        }
+      });
+
+      if (aTar > 0 && anchoTotalFranja > aCont + tol) {
+        avisos.push(`El ancho combinado de las tarimas lado a lado (${anchoTotalFranja.toFixed(2)} m) excede el ancho del contenedor (${aCont.toFixed(2)} m).`);
       }
 
       return {
@@ -3307,7 +3328,7 @@
       if (validacion.excede) {
         box.innerHTML = `
           <div class="medida-alerta-box">
-            ⚠️ Revisa la medida de la tarima (Contenedor ${lCont.toFixed(2)}m × ${aCont.toFixed(2)}m):
+            🚫 No se puede agregar: revisa la medida de la tarima (Contenedor ${lCont.toFixed(2)}m × ${aCont.toFixed(2)}m):
             <ul style="margin:4px 0 0 16px;">
               ${validacion.avisos.map(a => `<li>${a}</li>`).join('')}
             </ul>
@@ -3402,7 +3423,7 @@
       const lCont = res.largoContenedor > 0 ? res.largoContenedor : 5.90;
       const aCont = res.anchoContenedor > 0 ? res.anchoContenedor : 2.35;
 
-      const pxPorMetro = 62;
+      const pxPorMetro = 74;
       const frameWidthPx = Math.round(aCont * pxPorMetro);
       const frameHeightPx = Math.round(lCont * pxPorMetro);
 
@@ -3424,23 +3445,33 @@
 
         const metroInicio = esDerecha ? cursorDerMetros : cursorIzqMetros;
         const topPx = Math.round((metroInicio / lCont) * frameHeightPx);
-        const heightPx = Math.max(38, Math.round((lTar / lCont) * frameHeightPx));
-        const widthPct = Math.min(100, Math.max(36, (aTar / aCont) * 100));
+        const heightPx = Math.max(46, Math.round((lTar / lCont) * frameHeightPx));
+        const widthPct = Math.min(100, Math.max(42, (aTar / aCont) * 100));
         const leftPct = esDerecha ? Math.max(0, 100 - widthPct) : 0;
+        const boxWidthPx = (widthPct / 100) * frameWidthPx;
 
         if (esDerecha) cursorDerMetros += lTar;
         else cursorIzqMetros += lTar;
 
-        const ladoTexto = esDerecha ? 'Der' : 'Izq';
-        const tituloCompleto = `${etiquetaTarima} (${esDerecha ? 'Derecha' : 'Izquierda'}) · ${lTar.toFixed(2)}m × ${aTar.toFixed(2)}m · ${kgTar} kg${excedeMedida ? ' · ⚠️ REVISAR MEDIDA' : ''}${t.nota ? ' · ' + t.nota : ''}`;
+        const esAngosta = boxWidthPx < 96;
+        const fontTitle = esAngosta ? '0.56rem' : '0.64rem';
+        const fontDim = esAngosta ? '0.54rem' : '0.62rem';
+        const fontWeight = esAngosta ? '0.53rem' : '0.60rem';
+
+        const etiquetaCorta = esAngosta
+          ? `${etiquetaTarima.replace(/^Tarima\s+/i, 'T')} · ${esDerecha ? 'Der' : 'Izq'}`
+          : `${etiquetaTarima} (${esDerecha ? 'Der' : 'Izq'})`;
+        const medidaCorta = `${lTar.toFixed(2)}m×${aTar.toFixed(2)}m`;
+
+        const tituloCompleto = `${etiquetaTarima} (${esDerecha ? 'Derecha' : 'Izquierda'}) · Largo ${lTar.toFixed(2)}m × Ancho ${aTar.toFixed(2)}m · ${kgTar} kg${excedeMedida ? ' · ⚠️ REVISAR MEDIDA' : ''}${t.nota ? ' · ' + t.nota : ''}`;
         const estiloAlerta = excedeMedida ? 'background:#fef2f2;border-color:#dc2626;' : '';
 
         return `
           <div class="cad-pallet-item" style="top:${topPx}px;height:${heightPx}px;left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;${estiloAlerta}" title="${tituloCompleto.replace(/"/g, '&quot;')}">
-            <div class="cad-num-tag">${excedeMedida ? '⚠️ ' : ''}${etiquetaTarima} (${ladoTexto})</div>
-            <div class="cad-dim-tag">${lTar.toFixed(2)}m × ${aTar.toFixed(2)}m</div>
-            <div class="cad-weight-tag">${kgTar} kg</div>
-            ${heightPx > 50 && t.nota ? `<div class="cad-note-tag">${t.nota}</div>` : ''}
+            <div class="cad-num-tag" style="font-size:${fontTitle};">${excedeMedida ? '⚠️ ' : ''}${etiquetaCorta}</div>
+            <div class="cad-dim-tag" style="font-size:${fontDim};">${medidaCorta}</div>
+            <div class="cad-weight-tag" style="font-size:${fontWeight};">${kgTar} kg</div>
+            ${heightPx > 58 && t.nota ? `<div class="cad-note-tag" style="font-size:0.52rem;">${t.nota}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -3682,11 +3713,13 @@
       );
 
       if (validacionMedidas.excede) {
+        actualizarAvisoMedidasEnVivo(origen);
         alert(
-          `⚠️ AVISO DE MEDIDAS EN ${etiquetaTarima.toUpperCase()}:\n` +
+          `🚫 AVISO DE MEDIDAS EN ${etiquetaTarima.toUpperCase()}:\n` +
           `${validacionMedidas.avisos.join('\n')}\n\n` +
-          `Revisa la medida de la tarima antes de continuar.`
+          `Revisa la medida de la tarima antes de agregarla.`
         );
+        return;
       }
 
       const pesoTon = unidad === 't' ? Number(pesoRaw.toFixed(3)) : Number((pesoRaw / 1000).toFixed(3));
@@ -4867,7 +4900,11 @@
       e.preventDefault();
       if (!verificarPermisoEscritura()) return;
       const index = parseInt(document.getElementById('cargaIndex').value, 10);
-      const cap = contenedores[index].capacidad || '20 pies';
+      const pctFinal = asignarPorcentaje('cargaLlenado', 'cargaLlenadoNum', document.getElementById('cargaLlenadoNum').value, true);
+      normalizarOrdenTarimas(cargaTarimasBorrador);
+
+      const c = contenedores[index];
+      const cap = c.capacidad || '20 pies';
       const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
       const largoCont = Number(document.getElementById('cargaContLargo').value) > 0
         ? Number(Number(document.getElementById('cargaContLargo').value).toFixed(2))
@@ -4876,17 +4913,15 @@
         ? Number(Number(document.getElementById('cargaContAncho').value).toFixed(2))
         : refMed.ancho;
 
-      const pctFinal = asignarPorcentaje('cargaLlenado', 'cargaLlenadoNum', document.getElementById('cargaLlenadoNum').value, true);
-      normalizarOrdenTarimas(cargaTarimasBorrador);
-      contenedores[index].largoContenedor = largoCont;
-      contenedores[index].anchoContenedor = anchoCont;
-      contenedores[index].pesoExtraTon = obtenerPesoExtraActual('carga');
-      contenedores[index].tarimasCroquis = cargaTarimasBorrador.map(t => ({ ...t }));
-      contenedores[index].ordenesTrabajo = cargaOtsBorrador.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] }));
-      contenedores[index].llenado = pctFinal;
-      contenedores[index].material = document.getElementById('cargaMaterial').value.trim();
+      c.largoContenedor = largoCont;
+      c.anchoContenedor = anchoCont;
+      c.pesoExtraTon = obtenerPesoExtraActual('carga');
+      c.tarimasCroquis = cargaTarimasBorrador.map(t => ({ ...t }));
+      c.ordenesTrabajo = cargaOtsBorrador.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] }));
+      c.llenado = pctFinal;
+      c.material = document.getElementById('cargaMaterial').value.trim();
 
-      guardarDatos(`Carga actualizada en ${contenedores[index].clave} (${pctFinal}%)`);
+      guardarDatos(`Carga actualizada en ${c.clave} (${pctFinal}%)`);
       cerrarModal('modalCarga');
     }
 
@@ -4904,14 +4939,12 @@
       e.preventDefault();
       if (!verificarPermisoEscritura()) return;
       const index = parseInt(document.getElementById('moverIndex').value, 10);
-      const pDestino = document.getElementById('nuevoPatio').value;
-      const zDestino = document.getElementById('nuevaZona').value;
-      const clave = contenedores[index].clave;
-
-      contenedores[index].patio = pDestino;
-      contenedores[index].zona = zDestino;
-
-      guardarDatos(`Movimiento de ${clave} a ${pDestino} · ${zDestino}`);
+      const c = contenedores[index];
+      const nPatio = document.getElementById('nuevoPatio').value;
+      const nZona = document.getElementById('nuevaZona').value;
+      c.patio = nPatio;
+      c.zona = nZona;
+      guardarDatos(`Movido ${c.clave} a ${nPatio} / ${nZona}`);
       cerrarModal('modalMover');
     }
 
@@ -4920,19 +4953,17 @@
       const clave = contenedores[index].clave;
       if (confirm(`¿Eliminar el contenedor ${clave}?`)) {
         contenedores.splice(index, 1);
-        guardarDatos(`Contenedor eliminado: ${clave}`);
+        guardarDatos(`Eliminado contenedor ${clave}`);
       }
     }
 
     function cerrarModal(id) {
+      if (id === 'modalAcceso') {
+        configurarVisibilidadPassword('loginPasswordInput', 'btnToggleLoginPass', false);
+        configurarVisibilidadPassword('nuevaPasswordInput', 'btnToggleNuevaPass', false);
+      }
       document.getElementById(id).classList.remove('active');
     }
-
-    window.onclick = function (e) {
-      if (e.target.classList && e.target.classList.contains('modal')) {
-        e.target.classList.remove('active');
-      }
-    };
   </script>
 </body>
 </html>
