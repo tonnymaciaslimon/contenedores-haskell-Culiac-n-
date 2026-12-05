@@ -939,14 +939,14 @@
 
     .vtop-wrapper { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
     .vtop-header-bar { background: #0f1c2e; color: #00e5ff; font-size: 0.68rem; font-weight: 800; text-align: center; padding: 6px; border-radius: 6px; margin-bottom: 8px; letter-spacing: 0.5px; }
-    .vtop-scroll { max-height: 480px; overflow-y: auto; padding: 10px 22px 25px 22px; background: #ffffff; }
+    .vtop-scroll { max-height: 490px; overflow-y: auto; overflow-x: auto; padding: 10px 22px 26px 22px; background: #ffffff; }
 
     .cad-top-cota {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-family: monospace;
-      font-size: 0.62rem;
+      font-size: 0.64rem;
       font-weight: bold;
       color: #1e293b;
       border-bottom: 1.5px solid #000;
@@ -992,7 +992,7 @@
 
     .cad-pallet-item {
       position: absolute;
-      border: 1.5px solid #000;
+      border: 1.5px solid #0f1c2e;
       background: #ffffff;
       box-sizing: border-box;
       display: flex;
@@ -1005,12 +1005,14 @@
       cursor: pointer;
       overflow: hidden;
       text-align: center;
+      gap: 1px;
     }
 
     .cad-pallet-item:hover { background: #e0f2fe !important; border-color: #0284c7 !important; z-index: 10 !important; }
-    .cad-num-tag { font-size: 0.64rem; font-weight: 900; color: #0f1c2e; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .cad-dim-tag { font-size: 0.54rem; font-weight: 700; color: #334155; line-height: 1.1; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .cad-note-tag { font-size: 0.52rem; font-weight: 700; color: #0369a1; line-height: 1.1; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .cad-num-tag { font-size: 0.62rem; font-weight: 900; color: #0f1c2e; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .cad-dim-tag { font-size: 0.56rem; font-weight: 800; color: #1e293b; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .cad-weight-tag { font-size: 0.56rem; font-weight: 800; color: #0369a1; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .cad-note-tag { font-size: 0.52rem; font-weight: 700; color: #475569; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
     .cad-side-cota {
       position: absolute;
@@ -1026,6 +1028,19 @@
 
     .cad-side-cota-txt { writing-mode: vertical-rl; transform: rotate(180deg); font-family: monospace; font-size: 0.58rem; font-weight: bold; color: #000; }
     .vtop-footer-bar { background: #18283b; color: #e2e8f0; font-size: 0.65rem; font-weight: 800; text-align: center; padding: 5px 8px; border-radius: 6px; margin-top: 22px; }
+
+    .medida-alerta-box {
+      background: #fef2f2;
+      border: 1.5px solid #ef4444;
+      border-left: 4px solid #dc2626;
+      color: #991b1b;
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-bottom: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
 
     .tarima-builder-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.7rem; margin-bottom: 0.85rem; }
     .tarima-builder-title { font-size: 0.75rem; font-weight: 800; color: var(--azul-metalico); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -1800,11 +1815,11 @@
           <div class="form-row" style="margin-bottom:6px;">
             <div class="form-group" style="margin-bottom:0;">
               <label>Largo (m)</label>
-              <input type="number" id="formTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.00">
+              <input type="number" id="formTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.00" oninput="recalcularPorcentajeTarimas('form')">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Ancho (m)</label>
-              <input type="number" id="formTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.00">
+              <input type="number" id="formTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.00" oninput="recalcularPorcentajeTarimas('form')">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Alto (m, opc.)</label>
@@ -1829,6 +1844,8 @@
               <input type="text" id="formTarimaNota" placeholder="Ej. OT-101 · Placas">
             </div>
           </div>
+
+          <div id="formMedidaAlertaBox"></div>
 
           <div style="display:flex;gap:6px;margin-bottom:8px;">
             <button type="button" class="btn btn-capri" style="flex:1;" id="formBtnGuardarTarima" onclick="agregarTarimaDesde('form')">+ Agregar Tarima</button>
@@ -1958,11 +1975,11 @@
           <div class="form-row" style="margin-bottom:6px;">
             <div class="form-group" style="margin-bottom:0;">
               <label>Largo (m)</label>
-              <input type="number" id="cargaTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.00">
+              <input type="number" id="cargaTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.00" oninput="recalcularPorcentajeTarimas('carga')">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Ancho (m)</label>
-              <input type="number" id="cargaTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.00">
+              <input type="number" id="cargaTarimaAncho" step="0.01" min="0.05" placeholder="Ej. 1.00" oninput="recalcularPorcentajeTarimas('carga')">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Alto (m, opc.)</label>
@@ -1987,6 +2004,8 @@
               <input type="text" id="cargaTarimaNota" placeholder="Ej. OT-205 · Tubería">
             </div>
           </div>
+
+          <div id="cargaMedidaAlertaBox"></div>
 
           <div style="display:flex;gap:6px;margin-bottom:8px;">
             <button type="button" class="btn btn-capri" style="flex:1;" id="cargaBtnGuardarTarima" onclick="agregarTarimaDesde('carga')">+ Agregar Tarima</button>
@@ -2352,11 +2371,11 @@
       return lista;
     }
 
-    let credencialesUsuarios = JSON.parse(localStorage.getItem('credenciales_fkop_v36') || localStorage.getItem('credenciales_fkop_v35') || 'null') || construirCredencialesBase();
-    let usuarioAutenticado = JSON.parse(sessionStorage.getItem('sesion_fkop_v36') || sessionStorage.getItem('sesion_fkop_v35') || 'null');
-    let simulacionOfflineForzada = JSON.parse(localStorage.getItem('sim_offline_fkop_v36') || localStorage.getItem('sim_offline_fkop_v35') || 'false');
-    let colaRespaldoOffline = JSON.parse(localStorage.getItem('cola_offline_fkop_v36') || localStorage.getItem('cola_offline_fkop_v35') || '[]');
-    let ultimoRespaldoInfo = JSON.parse(localStorage.getItem('ultimo_respaldo_fkop_v36') || localStorage.getItem('ultimo_respaldo_fkop_v35') || 'null');
+    let credencialesUsuarios = JSON.parse(localStorage.getItem('credenciales_fkop_v37') || localStorage.getItem('credenciales_fkop_v36') || 'null') || construirCredencialesBase();
+    let usuarioAutenticado = JSON.parse(sessionStorage.getItem('sesion_fkop_v37') || sessionStorage.getItem('sesion_fkop_v36') || 'null');
+    let simulacionOfflineForzada = JSON.parse(localStorage.getItem('sim_offline_fkop_v37') || localStorage.getItem('sim_offline_fkop_v36') || 'false');
+    let colaRespaldoOffline = JSON.parse(localStorage.getItem('cola_offline_fkop_v37') || localStorage.getItem('cola_offline_fkop_v36') || '[]');
+    let ultimoRespaldoInfo = JSON.parse(localStorage.getItem('ultimo_respaldo_fkop_v37') || localStorage.getItem('ultimo_respaldo_fkop_v36') || 'null');
 
     function estaOnline() {
       if (simulacionOfflineForzada) return false;
@@ -2382,12 +2401,12 @@
       }
 
       credencialesUsuarios = Array.from(mapa.values());
-      localStorage.setItem('credenciales_fkop_v36', JSON.stringify(credencialesUsuarios));
+      localStorage.setItem('credenciales_fkop_v37', JSON.stringify(credencialesUsuarios));
     }
 
     function restablecerTodasCredenciales() {
       credencialesUsuarios = construirCredencialesBase();
-      localStorage.setItem('credenciales_fkop_v36', JSON.stringify(credencialesUsuarios));
+      localStorage.setItem('credenciales_fkop_v37', JSON.stringify(credencialesUsuarios));
       alert(`Credenciales restablecidas. Clave de acceso principal para ${ADMIN_EQUIPO_NOMBRE}: ${CLAVE_MAESTRA_ACCESO}`);
       abrirModalAcceso();
     }
@@ -2515,14 +2534,14 @@
 
       configurarVisibilidadPassword('loginPasswordInput', 'btnToggleLoginPass', false);
       usuarioAutenticado = { usuario: encontrada.usuario, rol: encontrada.rol, desde: new Date().toISOString() };
-      sessionStorage.setItem('sesion_fkop_v36', JSON.stringify(usuarioAutenticado));
+      sessionStorage.setItem('sesion_fkop_v37', JSON.stringify(usuarioAutenticado));
       actualizarIndicadorSesionYRed();
       abrirModalAcceso();
     }
 
     function cerrarSesionUsuario() {
       usuarioAutenticado = null;
-      sessionStorage.removeItem('sesion_fkop_v36');
+      sessionStorage.removeItem('sesion_fkop_v37');
       actualizarIndicadorSesionYRed();
       abrirModalAcceso();
     }
@@ -2538,7 +2557,7 @@
       const target = credencialesUsuarios.find(u => u.usuario === usuarioAutenticado.usuario);
       if (target) {
         target.password = nueva;
-        localStorage.setItem('credenciales_fkop_v36', JSON.stringify(credencialesUsuarios));
+        localStorage.setItem('credenciales_fkop_v37', JSON.stringify(credencialesUsuarios));
         document.getElementById('nuevaPasswordInput').value = '';
         configurarVisibilidadPassword('nuevaPasswordInput', 'btnToggleNuevaPass', false);
         alert('Contraseña actualizada correctamente.');
@@ -2558,7 +2577,7 @@
       };
       colaRespaldoOffline.push(entry);
       try {
-        localStorage.setItem('cola_offline_fkop_v36', JSON.stringify(colaRespaldoOffline));
+        localStorage.setItem('cola_offline_fkop_v37', JSON.stringify(colaRespaldoOffline));
       } catch (err) {
         console.warn('No se pudo guardar cola offline:', err);
       }
@@ -2579,7 +2598,7 @@
         snapshot: contenedores
       };
       try {
-        localStorage.setItem('respaldo_wifi_fkop_v36', JSON.stringify(payloadRespaldo));
+        localStorage.setItem('respaldo_wifi_fkop_v37', JSON.stringify(payloadRespaldo));
       } catch (err) {
         console.warn('Snapshot excedió cuota localStorage:', err);
       }
@@ -2589,11 +2608,11 @@
         totalContenedores: payloadRespaldo.totalContenedores
       };
       try {
-        localStorage.setItem('ultimo_respaldo_fkop_v36', JSON.stringify(ultimoRespaldoInfo));
+        localStorage.setItem('ultimo_respaldo_fkop_v37', JSON.stringify(ultimoRespaldoInfo));
       } catch (err) {}
       colaRespaldoOffline = [];
       try {
-        localStorage.setItem('cola_offline_fkop_v36', JSON.stringify(colaRespaldoOffline));
+        localStorage.setItem('cola_offline_fkop_v37', JSON.stringify(colaRespaldoOffline));
       } catch (err) {}
       actualizarIndicadorSesionYRed();
       return true;
@@ -2610,7 +2629,7 @@
 
     function alternarSimularOffline() {
       simulacionOfflineForzada = !simulacionOfflineForzada;
-      localStorage.setItem('sim_offline_fkop_v36', JSON.stringify(simulacionOfflineForzada));
+      localStorage.setItem('sim_offline_fkop_v37', JSON.stringify(simulacionOfflineForzada));
       actualizarIndicadorSesionYRed();
       if (estaOnline() && colaRespaldoOffline.length > 0) {
         respaldarDatosOfflineEnRed();
@@ -2746,19 +2765,19 @@
     }
 
     let proyectos = normalizarCatalogoProyectos(
-      JSON.parse(localStorage.getItem('proyectos_contenedores_v36') || localStorage.getItem('proyectos_contenedores_v35') || 'null')
+      JSON.parse(localStorage.getItem('proyectos_contenedores_v37') || localStorage.getItem('proyectos_contenedores_v36') || 'null')
     );
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v36') || localStorage.getItem('supervisores_contenedores_v35') || 'null') || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v37') || localStorage.getItem('supervisores_contenedores_v36') || 'null') || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => { if (!supervisores.includes(s)) supervisores.push(s); });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v36') || localStorage.getItem('lideres_contenedores_v35') || 'null') || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v37') || localStorage.getItem('lideres_contenedores_v36') || 'null') || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => { if (!lideres.includes(l)) lideres.push(l); });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v36') || localStorage.getItem('disciplinas_contenedores_v35') || 'null') || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v37') || localStorage.getItem('disciplinas_contenedores_v36') || 'null') || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => { if (!disciplinas.includes(d)) disciplinas.push(d); });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v36') || localStorage.getItem('contenedores_v35') || 'null') || construirContenedoresIniciales();
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v37') || localStorage.getItem('contenedores_v36') || 'null') || construirContenedoresIniciales();
 
     let patioFiltro = 'Todos';
     let zonaFiltro = 'Todas';
@@ -3019,11 +3038,11 @@
     }
 
     function persistirLocalStorage() {
-      localStorage.setItem('contenedores_v36', JSON.stringify(contenedores));
-      localStorage.setItem('proyectos_contenedores_v36', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v36', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v36', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v36', JSON.stringify(disciplinas));
+      localStorage.setItem('contenedores_v37', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v37', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v37', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v37', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v37', JSON.stringify(disciplinas));
     }
 
     function sincronizarCatalogos() {
@@ -3221,6 +3240,84 @@
       return { pesoTon: pTar, pctCapacidad, sem, alertaCapacidad };
     }
 
+    function validarDimensionesTarimaContraContenedor(largoTar, anchoTar, largoCont, anchoCont, ladoElegido, listaExistente = [], editIdx = -1) {
+      const avisos = [];
+      const lTar = Number(largoTar) || 0;
+      const aTar = Number(anchoTar) || 0;
+      const lCont = Number(largoCont) || 5.90;
+      const aCont = Number(anchoCont) || 2.35;
+
+      if (aTar > aCont + 0.0001) {
+        avisos.push(`El ancho de la tarima (${aTar.toFixed(2)} m) excede el ancho del contenedor (${aCont.toFixed(2)} m).`);
+      }
+      if (lTar > lCont + 0.0001) {
+        avisos.push(`El largo de la tarima (${lTar.toFixed(2)} m) excede el largo del contenedor (${lCont.toFixed(2)} m).`);
+      }
+
+      let largoAcumuladoMismoLado = lTar;
+      listaExistente.forEach((t, idx) => {
+        if (idx === editIdx) return;
+        const ladoItem = (t.lado === 'izquierda' || t.lado === 'derecha')
+          ? t.lado
+          : (((idx + 1) % 2 === 1) ? 'derecha' : 'izquierda');
+        if (ladoItem === ladoElegido) {
+          largoAcumuladoMismoLado += (Number(t.largo) || 0);
+        }
+      });
+
+      if (lTar > 0 && largoAcumuladoMismoLado > lCont + 0.0001) {
+        const ladoEtiqueta = ladoElegido === 'izquierda' ? 'izquierdo' : 'derecho';
+        avisos.push(`El largo acumulado en el lado ${ladoEtiqueta} (${largoAcumuladoMismoLado.toFixed(2)} m) rebasa el largo del contenedor (${lCont.toFixed(2)} m).`);
+      }
+
+      return {
+        excede: avisos.length > 0,
+        avisos
+      };
+    }
+
+    function actualizarAvisoMedidasEnVivo(origen) {
+      const esForm = origen === 'form';
+      const box = document.getElementById(esForm ? 'formMedidaAlertaBox' : 'cargaMedidaAlertaBox');
+      if (!box) return;
+
+      const lTar = parseFloat(document.getElementById(esForm ? 'formTarimaLargo' : 'cargaTarimaLargo')?.value);
+      const aTar = parseFloat(document.getElementById(esForm ? 'formTarimaAncho' : 'cargaTarimaAncho')?.value);
+      const lCont = Number(document.getElementById(esForm ? 'contLargo' : 'cargaContLargo')?.value) || 5.90;
+      const aCont = Number(document.getElementById(esForm ? 'contAncho' : 'cargaContAncho')?.value) || 2.35;
+      const lado = document.getElementById(esForm ? 'formTarimaLado' : 'cargaTarimaLado')?.value === 'izquierda' ? 'izquierda' : 'derecha';
+      const lista = esForm ? formTarimasBorrador : cargaTarimasBorrador;
+      const editIdx = esForm ? formEditTarimaIdx : cargaEditTarimaIdx;
+
+      if (!(lTar > 0) && !(aTar > 0)) {
+        box.innerHTML = '';
+        return;
+      }
+
+      const validacion = validarDimensionesTarimaContraContenedor(
+        lTar > 0 ? lTar : 0,
+        aTar > 0 ? aTar : 0,
+        lCont,
+        aCont,
+        lado,
+        lista,
+        editIdx
+      );
+
+      if (validacion.excede) {
+        box.innerHTML = `
+          <div class="medida-alerta-box">
+            ⚠️ Revisa la medida de la tarima (Contenedor ${lCont.toFixed(2)}m × ${aCont.toFixed(2)}m):
+            <ul style="margin:4px 0 0 16px;">
+              ${validacion.avisos.map(a => `<li>${a}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      } else {
+        box.innerHTML = '';
+      }
+    }
+
     function renderizarAlertaPesoHtml(pesoTon, nombreProyecto) {
       const ev = evaluarEstadoPeso(pesoTon, nombreProyecto);
       const sem = ev.sem;
@@ -3305,7 +3402,7 @@
       const lCont = res.largoContenedor > 0 ? res.largoContenedor : 5.90;
       const aCont = res.anchoContenedor > 0 ? res.anchoContenedor : 2.35;
 
-      const pxPorMetro = 52;
+      const pxPorMetro = 62;
       const frameWidthPx = Math.round(aCont * pxPorMetro);
       const frameHeightPx = Math.round(lCont * pxPorMetro);
 
@@ -3318,26 +3415,32 @@
           ? (t.lado === 'derecha')
           : ((idx + 1) % 2 === 1);
         const lTar = Math.max(0.05, Number(t.largo) || 1.0);
-        const aTar = Math.max(0.05, Math.min(aCont, Number(t.ancho) || 1.0));
+        const aTar = Math.max(0.05, Number(t.ancho) || 1.0);
         const kgTar = Math.round((Number(t.pesoTon) || 0) * 1000);
+
+        const excedeAncho = aTar > aCont + 0.0001;
+        const excedeLargo = lTar > lCont + 0.0001;
+        const excedeMedida = excedeAncho || excedeLargo;
 
         const metroInicio = esDerecha ? cursorDerMetros : cursorIzqMetros;
         const topPx = Math.round((metroInicio / lCont) * frameHeightPx);
-        const heightPx = Math.max(24, Math.round((lTar / lCont) * frameHeightPx));
-        const widthPct = Math.min(100, Math.max(26, (aTar / aCont) * 100));
-        const leftPct = esDerecha ? (100 - widthPct) : 0;
+        const heightPx = Math.max(38, Math.round((lTar / lCont) * frameHeightPx));
+        const widthPct = Math.min(100, Math.max(36, (aTar / aCont) * 100));
+        const leftPct = esDerecha ? Math.max(0, 100 - widthPct) : 0;
 
         if (esDerecha) cursorDerMetros += lTar;
         else cursorIzqMetros += lTar;
 
         const ladoTexto = esDerecha ? 'Der' : 'Izq';
-        const tituloCompleto = `${etiquetaTarima} (${esDerecha ? 'Derecha' : 'Izquierda'}) · ${formatearMedidasTarima(t)} · ${kgTar} kg${t.nota ? ' · ' + t.nota : ''}`;
+        const tituloCompleto = `${etiquetaTarima} (${esDerecha ? 'Derecha' : 'Izquierda'}) · ${lTar.toFixed(2)}m × ${aTar.toFixed(2)}m · ${kgTar} kg${excedeMedida ? ' · ⚠️ REVISAR MEDIDA' : ''}${t.nota ? ' · ' + t.nota : ''}`;
+        const estiloAlerta = excedeMedida ? 'background:#fef2f2;border-color:#dc2626;' : '';
 
         return `
-          <div class="cad-pallet-item" style="top:${topPx}px;height:${heightPx}px;left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;" title="${tituloCompleto.replace(/"/g, '&quot;')}">
-            <div class="cad-num-tag">${etiquetaTarima} · ${ladoTexto}</div>
-            <div class="cad-dim-tag">${lTar.toFixed(2)}m × ${aTar.toFixed(2)}m · ${kgTar} kg</div>
-            ${heightPx > 36 && t.nota ? `<div class="cad-note-tag">${t.nota}</div>` : ''}
+          <div class="cad-pallet-item" style="top:${topPx}px;height:${heightPx}px;left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;${estiloAlerta}" title="${tituloCompleto.replace(/"/g, '&quot;')}">
+            <div class="cad-num-tag">${excedeMedida ? '⚠️ ' : ''}${etiquetaTarima} (${ladoTexto})</div>
+            <div class="cad-dim-tag">${lTar.toFixed(2)}m × ${aTar.toFixed(2)}m</div>
+            <div class="cad-weight-tag">${kgTar} kg</div>
+            ${heightPx > 50 && t.nota ? `<div class="cad-note-tag">${t.nota}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -3477,6 +3580,7 @@
       const numId = esForm ? 'llenadoNum' : 'cargaLlenadoNum';
       asignarPorcentaje(rangeId, numId, res.porcentajeCalculado, true);
 
+      actualizarAvisoMedidasEnVivo(origen);
       renderizarTarimasBorrador(origen);
     }
 
@@ -3505,6 +3609,7 @@
       document.getElementById(esForm ? 'formTarimaBuilderHeading' : 'cargaTarimaBuilderHeading').innerText = `✏️ Editando ${etiqueta}`;
       document.getElementById(esForm ? 'formBtnGuardarTarima' : 'cargaBtnGuardarTarima').innerText = `💾 Guardar ${etiqueta}`;
       document.getElementById(esForm ? 'formBtnCancelarEditTarima' : 'cargaBtnCancelarEditTarima').style.display = 'inline-block';
+      actualizarAvisoMedidasEnVivo(origen);
     }
 
     function cancelarEdicionTarima(origen) {
@@ -3524,6 +3629,7 @@
       document.getElementById(esForm ? 'formTarimaBuilderHeading' : 'cargaTarimaBuilderHeading').innerText = '📐 Croquis Plano a Escala y Peso por Tarima';
       document.getElementById(esForm ? 'formBtnGuardarTarima' : 'cargaBtnGuardarTarima').innerText = '+ Agregar Tarima';
       document.getElementById(esForm ? 'formBtnCancelarEditTarima' : 'cargaBtnCancelarEditTarima').style.display = 'none';
+      actualizarAvisoMedidasEnVivo(origen);
     }
 
     function agregarTarimaDesde(origen) {
@@ -3558,12 +3664,33 @@
         return;
       }
 
-      const pesoTon = unidad === 't' ? Number(pesoRaw.toFixed(3)) : Number((pesoRaw / 1000).toFixed(3));
-      const nombreProyecto = obtenerNombreProyectoActual(origen);
+      const lCont = Number(document.getElementById(esForm ? 'contLargo' : 'cargaContLargo')?.value) || 5.90;
+      const aCont = Number(document.getElementById(esForm ? 'contAncho' : 'cargaContAncho')?.value) || 2.35;
       const lista = esForm ? formTarimasBorrador : cargaTarimasBorrador;
       const editIdx = esForm ? formEditTarimaIdx : cargaEditTarimaIdx;
       const idxDestino = editIdx >= 0 ? editIdx : lista.length;
       const etiquetaTarima = formatearEtiquetaTarima({ etiqueta: numEl?.value }, idxDestino);
+
+      const validacionMedidas = validarDimensionesTarimaContraContenedor(
+        largo,
+        ancho,
+        lCont,
+        aCont,
+        ladoElegido,
+        lista,
+        editIdx
+      );
+
+      if (validacionMedidas.excede) {
+        alert(
+          `⚠️ AVISO DE MEDIDAS EN ${etiquetaTarima.toUpperCase()}:\n` +
+          `${validacionMedidas.avisos.join('\n')}\n\n` +
+          `Revisa la medida de la tarima antes de continuar.`
+        );
+      }
+
+      const pesoTon = unidad === 't' ? Number(pesoRaw.toFixed(3)) : Number((pesoRaw / 1000).toFixed(3));
+      const nombreProyecto = obtenerNombreProyectoActual(origen);
       const pesoExtra = obtenerPesoExtraActual(origen);
 
       const tarimaNueva = {
@@ -3649,12 +3776,15 @@
           : ((idx + 1) % 2 === 1);
         const evalTar = evaluarSemaforoTarima(t.pesoTon, nombreProyecto);
         const sem = evalTar.sem;
+        const valMedida = validarDimensionesTarimaContraContenedor(
+          t.largo, t.ancho, largoCont, anchoCont, esDerecha ? 'derecha' : 'izquierda', lista, idx
+        );
 
         return `
-          <div class="tarima-draft-item" style="background:${sem.bgSuave};border-color:${sem.colorHex};">
+          <div class="tarima-draft-item" style="background:${valMedida.excede ? '#fef2f2' : sem.bgSuave};border-color:${valMedida.excede ? '#dc2626' : sem.colorHex};">
             <div>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px;">
-                <strong>${etiquetaTarima}</strong>
+                <strong>${valMedida.excede ? '⚠️ ' : ''}${etiquetaTarima}</strong>
                 <span class="${esDerecha ? 'lado-badge-impar' : 'lado-badge-par'}">${esDerecha ? 'Derecha' : 'Izquierda'}</span>
                 <span class="ot-pallets-badge">${formatearMedidasTarima(t)}</span>
                 <span class="tarima-peso-chip" style="background:#ffffff;color:${sem.textoOscuro};border-color:${sem.colorHex};">
@@ -3662,6 +3792,7 @@
                 </span>
               </div>
               <div style="font-size:0.67rem;font-weight:800;color:${sem.textoOscuro};">${evalTar.alertaCapacidad}</div>
+              ${valMedida.excede ? `<div style="font-size:0.68rem;font-weight:800;color:#991b1b;margin-top:2px;">⚠️ ${valMedida.avisos.join(' · ')}</div>` : ''}
               ${t.nota ? `<div class="ot-item-desc">${t.nota}</div>` : ''}
             </div>
             <div class="tarima-item-actions">
@@ -4751,13 +4882,11 @@
       contenedores[index].anchoContenedor = anchoCont;
       contenedores[index].pesoExtraTon = obtenerPesoExtraActual('carga');
       contenedores[index].tarimasCroquis = cargaTarimasBorrador.map(t => ({ ...t }));
-      contenedores[index].ordenesTrabajo = cargaOtsBorrador.map(o => ({
-        ...o,
-        fotos: Array.isArray(o.fotos) ? [...o.fotos] : []
-      }));
+      contenedores[index].ordenesTrabajo = cargaOtsBorrador.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] }));
       contenedores[index].llenado = pctFinal;
       contenedores[index].material = document.getElementById('cargaMaterial').value.trim();
-      guardarDatos(`Carga actualizada en ${contenedores[index].clave}`);
+
+      guardarDatos(`Carga actualizada en ${contenedores[index].clave} (${pctFinal}%)`);
       cerrarModal('modalCarga');
     }
 
@@ -4775,30 +4904,35 @@
       e.preventDefault();
       if (!verificarPermisoEscritura()) return;
       const index = parseInt(document.getElementById('moverIndex').value, 10);
-      const nPatio = document.getElementById('nuevoPatio').value;
-      const nZona = document.getElementById('nuevaZona').value;
-      contenedores[index].patio = nPatio;
-      contenedores[index].zona = nZona;
-      guardarDatos(`Movido ${contenedores[index].clave} -> ${nPatio} / ${nZona}`);
+      const pDestino = document.getElementById('nuevoPatio').value;
+      const zDestino = document.getElementById('nuevaZona').value;
+      const clave = contenedores[index].clave;
+
+      contenedores[index].patio = pDestino;
+      contenedores[index].zona = zDestino;
+
+      guardarDatos(`Movimiento de ${clave} a ${pDestino} · ${zDestino}`);
       cerrarModal('modalMover');
     }
 
     function eliminarContenedor(index) {
       if (!verificarPermisoEscritura()) return;
-      if (confirm(`¿Eliminar el contenedor ${contenedores[index].clave}?`)) {
-        const claveEliminada = contenedores[index].clave;
+      const clave = contenedores[index].clave;
+      if (confirm(`¿Eliminar el contenedor ${clave}?`)) {
         contenedores.splice(index, 1);
-        guardarDatos(`Eliminado contenedor ${claveEliminada}`);
+        guardarDatos(`Contenedor eliminado: ${clave}`);
       }
     }
 
     function cerrarModal(id) {
-      if (id === 'modalAcceso') {
-        configurarVisibilidadPassword('loginPasswordInput', 'btnToggleLoginPass', false);
-        configurarVisibilidadPassword('nuevaPasswordInput', 'btnToggleNuevaPass', false);
-      }
       document.getElementById(id).classList.remove('active');
     }
+
+    window.onclick = function (e) {
+      if (e.target.classList && e.target.classList.contains('modal')) {
+        e.target.classList.remove('active');
+      }
+    };
   </script>
 </body>
 </html>
