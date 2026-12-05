@@ -1000,15 +1000,16 @@
       align-items: center;
       justify-content: center;
       font-family: monospace;
-      padding: 1px;
+      padding: 2px;
       transition: all 0.15s ease;
       cursor: pointer;
+      overflow: hidden;
     }
 
     .cad-pallet-item:hover { background: #e0f2fe !important; border-color: #0284c7 !important; z-index: 10 !important; }
-    .cad-num-tag { font-size: 0.62rem; font-weight: 900; color: #000; line-height: 1; }
-    .cad-dim-tag { font-size: 0.52rem; font-weight: 700; color: #334155; line-height: 1; margin-top: 1px; }
-    .cad-note-tag { font-size: 0.5rem; color: #0369a1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 95%; }
+    .cad-num-tag { font-size: 0.62rem; font-weight: 900; color: #0f1c2e; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96%; }
+    .cad-dim-tag { font-size: 0.52rem; font-weight: 700; color: #334155; line-height: 1.05; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96%; }
+    .cad-note-tag { font-size: 0.5rem; color: #0369a1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96%; }
 
     .cad-side-cota {
       position: absolute;
@@ -1783,6 +1784,20 @@
 
           <div class="form-row" style="margin-bottom:6px;">
             <div class="form-group" style="margin-bottom:0;">
+              <label>No. / Nombre Tarima o Pallet</label>
+              <input type="text" id="formTarimaNumero" placeholder="Ej. #1 o Pallet-A">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Lado en Contenedor</label>
+              <select id="formTarimaLado">
+                <option value="derecha">Derecha</option>
+                <option value="izquierda">Izquierda</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:6px;">
+            <div class="form-group" style="margin-bottom:0;">
               <label>Largo (m)</label>
               <input type="number" id="formTarimaLargo" step="0.01" min="0.05" placeholder="Ej. 1.00">
             </div>
@@ -1923,6 +1938,20 @@
           <div class="tarima-builder-title">
             <span id="cargaTarimaBuilderHeading">📐 Croquis Plano a Escala y Peso por Tarima</span>
             <span id="cargaTarimasResumenBadge" style="font-size:0.69rem;color:#0369a1;">0 tarima(s) · 0.00 / 22.00 t</span>
+          </div>
+
+          <div class="form-row" style="margin-bottom:6px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>No. / Nombre Tarima o Pallet</label>
+              <input type="text" id="cargaTarimaNumero" placeholder="Ej. #4 o Pallet-A">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Lado en Contenedor</label>
+              <select id="cargaTarimaLado">
+                <option value="derecha">Derecha</option>
+                <option value="izquierda">Izquierda</option>
+              </select>
+            </div>
           </div>
 
           <div class="form-row" style="margin-bottom:6px;">
@@ -3005,9 +3034,13 @@
         if (!Array.isArray(c.ordenesTrabajo)) c.ordenesTrabajo = [];
         if (!Array.isArray(c.tarimasCroquis)) c.tarimasCroquis = [];
 
-        c.tarimasCroquis.forEach(t => {
+        c.tarimasCroquis.forEach((t, idx) => {
           const pesoRaw = Number(t.pesoTon);
           t.pesoTon = Number.isFinite(pesoRaw) && pesoRaw >= 0 ? Number(pesoRaw.toFixed(3)) : 0;
+          t.etiqueta = formatearEtiquetaTarima(t, idx);
+          if (t.lado !== 'izquierda' && t.lado !== 'derecha') {
+            t.lado = ((idx + 1) % 2 === 1) ? 'derecha' : 'izquierda';
+          }
         });
 
         normalizarOrdenTarimas(c.tarimasCroquis);
@@ -3035,12 +3068,21 @@
       recalcularPorcentajeTarimas('form');
     }
 
+    function formatearEtiquetaTarima(t, idx) {
+      const raw = String((t && (t.etiqueta || t.numero)) ?? '').trim();
+      if (!raw) return `#${idx + 1}`;
+      return /^[#a-zA-Z]/.test(raw) ? raw : `#${raw}`;
+    }
+
     function normalizarOrdenTarimas(lista) {
       if (!Array.isArray(lista)) return;
       lista.forEach((t, idx) => {
-        const num = idx + 1;
-        t.numero = num;
-        t.lado = (num % 2 === 1) ? 'derecha' : 'izquierda';
+        const ladoLimpio = (t.lado === 'izquierda' || t.lado === 'derecha')
+          ? t.lado
+          : (((idx + 1) % 2 === 1) ? 'derecha' : 'izquierda');
+        t.lado = ladoLimpio;
+        t.etiqueta = formatearEtiquetaTarima(t, idx);
+        t.numero = idx + 1;
       });
     }
 
@@ -3259,26 +3301,31 @@
       let cursorIzqMetros = 0;
 
       const cajasHtml = tarimas.map((t, idx) => {
-        const num = idx + 1;
-        const esImpar = num % 2 === 1;
+        const etiquetaTarima = formatearEtiquetaTarima(t, idx);
+        const esDerecha = (t.lado === 'derecha' || t.lado === 'izquierda')
+          ? (t.lado === 'derecha')
+          : ((idx + 1) % 2 === 1);
         const lTar = Math.max(0.05, Number(t.largo) || 1.0);
         const aTar = Math.max(0.05, Math.min(aCont, Number(t.ancho) || 1.0));
         const pesoTar = Number(t.pesoTon) || 0;
 
-        const metroInicio = esImpar ? cursorDerMetros : cursorIzqMetros;
+        const metroInicio = esDerecha ? cursorDerMetros : cursorIzqMetros;
         const topPx = Math.round((metroInicio / lCont) * frameHeightPx);
         const heightPx = Math.max(18, Math.round((lTar / lCont) * frameHeightPx));
         const widthPct = Math.min(100, Math.max(8, (aTar / aCont) * 100));
-        const leftPct = esImpar ? (100 - widthPct) : 0;
+        const leftPct = esDerecha ? (100 - widthPct) : 0;
 
-        if (esImpar) cursorDerMetros += lTar;
+        if (esDerecha) cursorDerMetros += lTar;
         else cursorIzqMetros += lTar;
 
+        const descTarima = t.nota ? t.nota : `${lTar.toFixed(2)}m × ${aTar.toFixed(2)}m`;
+        const ladoTexto = esDerecha ? 'Der' : 'Izq';
+
         return `
-          <div class="cad-pallet-item" style="top:${topPx}px;height:${heightPx}px;left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;" title="#${num} (${esImpar ? 'Derecha' : 'Izquierda'}) · ${formatearMedidasTarima(t)} · ${pesoTar.toFixed(2)} t${t.nota ? ' · ' + t.nota : ''}">
-            <div class="cad-num-tag">#${num}</div>
-            <div class="cad-dim-tag">${lTar.toFixed(2)}m × ${aTar.toFixed(2)}m</div>
-            ${heightPx > 30 && t.nota ? `<div class="cad-note-tag">${t.nota}</div>` : ''}
+          <div class="cad-pallet-item" style="top:${topPx}px;height:${heightPx}px;left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;" title="${etiquetaTarima} (${esDerecha ? 'Derecha' : 'Izquierda'}) · ${formatearMedidasTarima(t)} · ${pesoTar.toFixed(2)} t${t.nota ? ' · ' + t.nota : ''}">
+            <div class="cad-num-tag">${etiquetaTarima} · ${ladoTexto}</div>
+            <div class="cad-dim-tag">${descTarima}</div>
+            ${heightPx > 32 ? `<div class="cad-note-tag">${lTar.toFixed(2)}m × ${aTar.toFixed(2)}m · ${pesoTar.toFixed(2)}t</div>` : ''}
           </div>
         `;
       }).join('');
@@ -3431,6 +3478,10 @@
       if (esForm) formEditTarimaIdx = idx;
       else cargaEditTarimaIdx = idx;
 
+      document.getElementById(esForm ? 'formTarimaNumero' : 'cargaTarimaNumero').value = formatearEtiquetaTarima(t, idx);
+      document.getElementById(esForm ? 'formTarimaLado' : 'cargaTarimaLado').value = (t.lado === 'izquierda' || t.lado === 'derecha')
+        ? t.lado
+        : (((idx + 1) % 2 === 1) ? 'derecha' : 'izquierda');
       document.getElementById(esForm ? 'formTarimaLargo' : 'cargaTarimaLargo').value = (Number(t.largo) || 0).toFixed(2);
       document.getElementById(esForm ? 'formTarimaAncho' : 'cargaTarimaAncho').value = (Number(t.ancho) || 0).toFixed(2);
       document.getElementById(esForm ? 'formTarimaAlto' : 'cargaTarimaAlto').value = Number(t.alto) > 0 ? Number(t.alto).toFixed(2) : '';
@@ -3438,8 +3489,8 @@
       document.getElementById(esForm ? 'formTarimaPesoUnidad' : 'cargaTarimaPesoUnidad').value = 't';
       document.getElementById(esForm ? 'formTarimaNota' : 'cargaTarimaNota').value = t.nota || '';
 
-      document.getElementById(esForm ? 'formTarimaBuilderHeading' : 'cargaTarimaBuilderHeading').innerText = `✏️ Editando Tarima #${idx + 1}`;
-      document.getElementById(esForm ? 'formBtnGuardarTarima' : 'cargaBtnGuardarTarima').innerText = `💾 Guardar Tarima #${idx + 1}`;
+      document.getElementById(esForm ? 'formTarimaBuilderHeading' : 'cargaTarimaBuilderHeading').innerText = `✏️ Editando ${formatearEtiquetaTarima(t, idx)}`;
+      document.getElementById(esForm ? 'formBtnGuardarTarima' : 'cargaBtnGuardarTarima').innerText = `💾 Guardar ${formatearEtiquetaTarima(t, idx)}`;
       document.getElementById(esForm ? 'formBtnCancelarEditTarima' : 'cargaBtnCancelarEditTarima').style.display = 'inline-block';
     }
 
@@ -3448,6 +3499,8 @@
       if (esForm) formEditTarimaIdx = -1;
       else cargaEditTarimaIdx = -1;
 
+      document.getElementById(esForm ? 'formTarimaNumero' : 'cargaTarimaNumero').value = '';
+      document.getElementById(esForm ? 'formTarimaLado' : 'cargaTarimaLado').value = 'derecha';
       document.getElementById(esForm ? 'formTarimaLargo' : 'cargaTarimaLargo').value = '';
       document.getElementById(esForm ? 'formTarimaAncho' : 'cargaTarimaAncho').value = '';
       document.getElementById(esForm ? 'formTarimaAlto' : 'cargaTarimaAlto').value = '';
@@ -3463,6 +3516,8 @@
     function agregarTarimaDesde(origen) {
       if (!verificarPermisoEscritura()) return;
       const esForm = origen === 'form';
+      const numEl = document.getElementById(esForm ? 'formTarimaNumero' : 'cargaTarimaNumero');
+      const ladoEl = document.getElementById(esForm ? 'formTarimaLado' : 'cargaTarimaLado');
       const largoEl = document.getElementById(esForm ? 'formTarimaLargo' : 'cargaTarimaLargo');
       const anchoEl = document.getElementById(esForm ? 'formTarimaAncho' : 'cargaTarimaAncho');
       const altoEl = document.getElementById(esForm ? 'formTarimaAlto' : 'cargaTarimaAlto');
@@ -3476,6 +3531,7 @@
       const pesoRaw = parseFloat(pesoEl.value);
       const unidad = unidadEl.value;
       const nota = notaEl.value.trim();
+      const ladoElegido = ladoEl?.value === 'izquierda' ? 'izquierda' : 'derecha';
 
       if (!(largo > 0) || !(ancho > 0)) {
         alert('Ingresa al menos el largo y ancho de la tarima en metros.');
@@ -3493,13 +3549,23 @@
       const nombreProyecto = obtenerNombreProyectoActual(origen);
       const lista = esForm ? formTarimasBorrador : cargaTarimasBorrador;
       const editIdx = esForm ? formEditTarimaIdx : cargaEditTarimaIdx;
+      const idxDestino = editIdx >= 0 ? editIdx : lista.length;
+      const etiquetaTarima = formatearEtiquetaTarima({ etiqueta: numEl?.value }, idxDestino);
       const pesoExtra = obtenerPesoExtraActual(origen);
 
-      const listaSimulada = lista.map((item, i) => {
-        if (i === editIdx) return { ...item, largo, ancho, alto: alto > 0 ? alto : 0, pesoTon, nota };
-        return item;
-      });
-      if (editIdx < 0) listaSimulada.push({ largo, ancho, alto: alto > 0 ? alto : 0, pesoTon, nota });
+      const tarimaNueva = {
+        etiqueta: etiquetaTarima,
+        numero: idxDestino + 1,
+        lado: ladoElegido,
+        largo: Number(largo.toFixed(2)),
+        ancho: Number(ancho.toFixed(2)),
+        alto: alto > 0 ? Number(alto.toFixed(2)) : 0,
+        pesoTon,
+        nota
+      };
+
+      const listaSimulada = lista.map((item, i) => (i === editIdx ? tarimaNueva : item));
+      if (editIdx < 0) listaSimulada.push(tarimaNueva);
 
       const pesoProyectadoTon = calcularPesoTotalTon(listaSimulada, pesoExtra);
       const evProyectado = evaluarEstadoPeso(pesoProyectadoTon, nombreProyecto);
@@ -3509,24 +3575,9 @@
       }
 
       if (editIdx >= 0 && lista[editIdx]) {
-        lista[editIdx] = {
-          ...lista[editIdx],
-          largo: Number(largo.toFixed(2)),
-          ancho: Number(ancho.toFixed(2)),
-          alto: alto > 0 ? Number(alto.toFixed(2)) : 0,
-          pesoTon,
-          nota
-        };
+        lista[editIdx] = tarimaNueva;
       } else {
-        lista.push({
-          numero: lista.length + 1,
-          lado: ((lista.length + 1) % 2 === 1) ? 'derecha' : 'izquierda',
-          largo: Number(largo.toFixed(2)),
-          ancho: Number(ancho.toFixed(2)),
-          alto: alto > 0 ? Number(alto.toFixed(2)) : 0,
-          pesoTon,
-          nota
-        });
+        lista.push(tarimaNueva);
       }
 
       normalizarOrdenTarimas(lista);
@@ -3574,13 +3625,15 @@
       pesoBox.innerHTML = renderizarAlertaPesoHtml(res.pesoTotalTon, nombreProyecto);
 
       if (!lista.length) {
-        contLista.innerHTML = `<div class="ot-empty-msg">Agrega las tarimas con sus medidas y peso en el orden de carga.</div>`;
+        contLista.innerHTML = `<div class="ot-empty-msg">Agrega las tarimas con su número/nombre, lado, medidas y peso en el orden de carga.</div>`;
         return;
       }
 
       contLista.innerHTML = lista.map((t, idx) => {
-        const num = idx + 1;
-        const esImpar = num % 2 === 1;
+        const etiquetaTarima = formatearEtiquetaTarima(t, idx);
+        const esDerecha = (t.lado === 'derecha' || t.lado === 'izquierda')
+          ? (t.lado === 'derecha')
+          : ((idx + 1) % 2 === 1);
         const evalTar = evaluarSemaforoTarima(t.pesoTon, nombreProyecto);
         const sem = evalTar.sem;
 
@@ -3588,8 +3641,8 @@
           <div class="tarima-draft-item" style="background:${sem.bgSuave};border-color:${sem.colorHex};">
             <div>
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px;">
-                <strong>Tarima #${num}</strong>
-                <span class="${esImpar ? 'lado-badge-impar' : 'lado-badge-par'}">${esImpar ? 'Derecha (Impar)' : 'Izquierda (Par)'}</span>
+                <strong>${etiquetaTarima}</strong>
+                <span class="${esDerecha ? 'lado-badge-impar' : 'lado-badge-par'}">${esDerecha ? 'Derecha' : 'Izquierda'}</span>
                 <span class="ot-pallets-badge">${formatearMedidasTarima(t)}</span>
                 <span class="tarima-peso-chip" style="background:#ffffff;color:${sem.textoOscuro};border-color:${sem.colorHex};">
                   ⚖️ ${formatearPesoTarima(t)}
@@ -4332,7 +4385,9 @@
           (item.material && item.material.toLowerCase().includes(busqueda))
         );
         const tarimas = Array.isArray(c.tarimasCroquis) ? c.tarimasCroquis : [];
-        const cumpleTarimas = tarimas.some(t =>
+        const cumpleTarimas = tarimas.some((t, idx) =>
+          formatearEtiquetaTarima(t, idx).toLowerCase().includes(busqueda) ||
+          (t.lado && t.lado.toLowerCase().includes(busqueda)) ||
           (t.nota && t.nota.toLowerCase().includes(busqueda)) ||
           formatearMedidasTarima(t).toLowerCase().includes(busqueda) ||
           formatearPesoTarima(t).toLowerCase().includes(busqueda)
@@ -4446,7 +4501,7 @@
 
               <button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquis(${idx})" title="Clic para abrir el croquis técnico estilo plano">
                 <div class="croquis-trigger-main">
-                  <span class="croquis-trigger-title">📐 Croquis Técnico Plano (Impares Der / Pares Izq)</span>
+                  <span class="croquis-trigger-title">📐 Croquis Técnico Plano (Der / Izq)</span>
                   <span class="croquis-trigger-sub">${totalTarimasSincronizado} tarima(s) · ${resTarimas.pesoTotalTon.toFixed(2)}/${evPeso.limiteTon.toFixed(2)} t · ${resTarimas.porcentajeCalculado}% área</span>
                 </div>
                 <span class="croquis-trigger-action">Ver croquis →</span>
@@ -4634,6 +4689,8 @@
       document.getElementById('cargaContLargo').value = (Number(c.largoContenedor) > 0 ? Number(c.largoContenedor) : refMed.largo).toFixed(2);
       document.getElementById('cargaContAncho').value = (Number(c.anchoContenedor) > 0 ? Number(c.anchoContenedor) : refMed.ancho).toFixed(2);
       document.getElementById('cargaPesoExtraTon').value = (Number(c.pesoExtraTon) || 0).toFixed(2);
+      document.getElementById('cargaTarimaNumero').value = '';
+      document.getElementById('cargaTarimaLado').value = 'derecha';
       document.getElementById('cargaTarimaLargo').value = '';
       document.getElementById('cargaTarimaAncho').value = '';
       document.getElementById('cargaTarimaAlto').value = '';
