@@ -1343,6 +1343,17 @@
     .export-sample-row { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 7px; padding: 5px 8px; font-size: 0.71rem; color: #1e293b; }
     .auth-card-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.75rem; margin-bottom: 0.85rem; font-size: 0.76rem; }
 
+    .reset-notice-box {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 0.7rem 0.8rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.75rem;
+      line-height: 1.35;
+    }
+
     .perm-restricted-banner {
       background: #fef3c7;
       border: 1px solid #fcd34d;
@@ -1501,12 +1512,15 @@
         <form onsubmit="iniciarSesionUsuario(event)">
           <div class="form-group">
             <label>Usuario (Supervisor o Líder de Proyecto)</label>
-            <select id="loginUsuarioSelect" required></select>
+            <select id="loginUsuarioSelect" required onchange="alCambiarUsuarioLogin()"></select>
           </div>
-          <div class="form-group">
+
+          <div id="avisoClaveReseteadaBox" class="reset-notice-box" style="display:none;"></div>
+
+          <div class="form-group" id="grupoPasswordActualLogin">
             <label for="loginPasswordInput">Contraseña</label>
             <div class="password-input-wrap">
-              <input type="password" id="loginPasswordInput" required placeholder="Ingresa tu contraseña" autocomplete="current-password">
+              <input type="password" id="loginPasswordInput" placeholder="Ingresa tu contraseña" autocomplete="current-password">
               <button
                 type="button"
                 id="btnToggleLoginPass"
@@ -1526,14 +1540,38 @@
               </button>
             </div>
           </div>
+
+          <div class="form-group" id="grupoNuevaClaveResetLogin" style="display:none;">
+            <label for="resetNuevaPasswordInput">Establecer nueva contraseña (mín. 4 caracteres)</label>
+            <div class="password-input-wrap">
+              <input type="password" id="resetNuevaPasswordInput" minlength="4" placeholder="Escribe tu nueva contraseña" autocomplete="new-password">
+              <button
+                type="button"
+                id="btnToggleResetPass"
+                class="btn-toggle-pass"
+                onclick="alternarVisibilidadPassword('resetNuevaPasswordInput', 'btnToggleResetPass')"
+                aria-label="Mostrar contraseña"
+                aria-pressed="false"
+                title="Mostrar contraseña"
+              >
+                <svg class="icon-eye-closed" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+                <svg class="icon-eye-open" style="display:none;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
           <div class="modal-actions" style="justify-content:space-between;margin-top:0.6rem;">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn btn-secondary" onclick="alternarSimularOffline()">⚡ Modo red</button>
-              <button type="button" class="btn btn-secondary" onclick="restablecerTodasCredenciales()">🔄 Resetear claves</button>
             </div>
             <div style="display:flex;gap:8px;">
               <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalAcceso')">Cerrar</button>
-              <button type="submit" class="btn btn-capri">Ingresar</button>
+              <button type="submit" id="btnSubmitLogin" class="btn btn-capri">Ingresar</button>
             </div>
           </div>
         </form>
@@ -1569,8 +1607,19 @@
           <button type="submit" class="btn btn-capri">Actualizar contraseña</button>
         </form>
 
+        <div id="panelReseteoTonnyMacias" class="auth-card-box" style="display:none;background:#eff6ff;border-color:#93c5fd;">
+          <div style="font-weight:800;color:#0f1c2e;margin-bottom:4px;">🔑 Resetear clave de Supervisor o Líder</div>
+          <div style="font-size:0.72rem;color:#334155;margin-bottom:8px;">
+            Al resetear, se borra la clave anterior y se habilita el acceso para que ese usuario ponga su nueva contraseña.
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <select id="usuarioAResetearSelect" style="flex:1;min-width:170px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.8rem;background:#ffffff;"></select>
+            <button type="button" class="btn btn-capri" onclick="resetearClavePorTonnyMacias()">🔄 Resetear clave</button>
+          </div>
+          <div id="estadoUsuariosResetList" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+
         <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" onclick="restablecerTodasCredenciales()">🔄 Resetear claves</button>
           <button type="button" class="btn btn-secondary" onclick="cerrarSesionUsuario()">Cerrar sesión</button>
           <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalAcceso')">Listo</button>
         </div>
@@ -2357,7 +2406,9 @@
         lista.push({
           usuario: nombre,
           rol: 'Supervisor',
-          password: nombre === ADMIN_EQUIPO_NOMBRE ? CLAVE_MAESTRA_ACCESO : `sup${raiz}2026`
+          password: nombre === ADMIN_EQUIPO_NOMBRE ? CLAVE_MAESTRA_ACCESO : `sup${raiz}2026`,
+          requiereCambioClave: false,
+          reseteadaPor: ''
         });
       });
       LIDERES_BASE.forEach((nombre, i) => {
@@ -2365,17 +2416,19 @@
         lista.push({
           usuario: nombre,
           rol: 'Líder de Proyecto',
-          password: `lid${raiz}2026`
+          password: `lid${raiz}2026`,
+          requiereCambioClave: false,
+          reseteadaPor: ''
         });
       });
       return lista;
     }
 
-    let credencialesUsuarios = JSON.parse(localStorage.getItem('credenciales_fkop_v38') || localStorage.getItem('credenciales_fkop_v37') || 'null') || construirCredencialesBase();
-    let usuarioAutenticado = JSON.parse(sessionStorage.getItem('sesion_fkop_v38') || sessionStorage.getItem('sesion_fkop_v37') || 'null');
-    let simulacionOfflineForzada = JSON.parse(localStorage.getItem('sim_offline_fkop_v38') || localStorage.getItem('sim_offline_fkop_v37') || 'false');
-    let colaRespaldoOffline = JSON.parse(localStorage.getItem('cola_offline_fkop_v38') || localStorage.getItem('cola_offline_fkop_v37') || '[]');
-    let ultimoRespaldoInfo = JSON.parse(localStorage.getItem('ultimo_respaldo_fkop_v38') || localStorage.getItem('ultimo_respaldo_fkop_v37') || 'null');
+    let credencialesUsuarios = JSON.parse(localStorage.getItem('credenciales_fkop_v39') || localStorage.getItem('credenciales_fkop_v38') || 'null') || construirCredencialesBase();
+    let usuarioAutenticado = JSON.parse(sessionStorage.getItem('sesion_fkop_v39') || sessionStorage.getItem('sesion_fkop_v38') || 'null');
+    let simulacionOfflineForzada = JSON.parse(localStorage.getItem('sim_offline_fkop_v39') || localStorage.getItem('sim_offline_fkop_v38') || 'false');
+    let colaRespaldoOffline = JSON.parse(localStorage.getItem('cola_offline_fkop_v39') || localStorage.getItem('cola_offline_fkop_v38') || '[]');
+    let ultimoRespaldoInfo = JSON.parse(localStorage.getItem('ultimo_respaldo_fkop_v39') || localStorage.getItem('ultimo_respaldo_fkop_v38') || 'null');
 
     function estaOnline() {
       if (simulacionOfflineForzada) return false;
@@ -2390,25 +2443,135 @@
       if (Array.isArray(credencialesUsuarios)) {
         credencialesUsuarios.forEach(u => {
           if (u && u.usuario) {
-            const actual = mapa.get(u.usuario) || { usuario: u.usuario, rol: u.rol || 'Supervisor', password: '' };
+            const actual = mapa.get(u.usuario) || {
+              usuario: u.usuario,
+              rol: u.rol || 'Supervisor',
+              password: '',
+              requiereCambioClave: false,
+              reseteadaPor: ''
+            };
+            const requiereCambio = Boolean(u.requiereCambioClave);
+            let claveFinal = u.password !== undefined && u.password !== null ? String(u.password).trim() : actual.password;
+            if (!requiereCambio && !claveFinal) {
+              claveFinal = actual.password;
+            }
             mapa.set(u.usuario, {
               ...actual,
               rol: u.rol || actual.rol,
-              password: u.password && String(u.password).trim() ? String(u.password).trim() : actual.password
+              password: requiereCambio ? null : claveFinal,
+              requiereCambioClave: requiereCambio,
+              reseteadaPor: requiereCambio ? (u.reseteadaPor || ADMIN_EQUIPO_NOMBRE) : ''
             });
           }
         });
       }
 
       credencialesUsuarios = Array.from(mapa.values());
-      localStorage.setItem('credenciales_fkop_v38', JSON.stringify(credencialesUsuarios));
+      localStorage.setItem('credenciales_fkop_v39', JSON.stringify(credencialesUsuarios));
     }
 
-    function restablecerTodasCredenciales() {
-      credencialesUsuarios = construirCredencialesBase();
-      localStorage.setItem('credenciales_fkop_v38', JSON.stringify(credencialesUsuarios));
-      alert(`Credenciales restablecidas. Clave de acceso principal para ${ADMIN_EQUIPO_NOMBRE}: ${CLAVE_MAESTRA_ACCESO}`);
-      abrirModalAcceso();
+    function alCambiarUsuarioLogin() {
+      asegurarCredencialesParaEquipo();
+      const usuarioSel = document.getElementById('loginUsuarioSelect')?.value;
+      const encontrada = credencialesUsuarios.find(u => u.usuario === usuarioSel);
+      const avisoBox = document.getElementById('avisoClaveReseteadaBox');
+      const grupoActual = document.getElementById('grupoPasswordActualLogin');
+      const grupoNuevaReset = document.getElementById('grupoNuevaClaveResetLogin');
+      const inputActual = document.getElementById('loginPasswordInput');
+      const inputNuevaReset = document.getElementById('resetNuevaPasswordInput');
+      const btnSubmit = document.getElementById('btnSubmitLogin');
+
+      const estaReseteada = Boolean(encontrada && encontrada.requiereCambioClave);
+
+      if (avisoBox) {
+        if (estaReseteada) {
+          avisoBox.style.display = 'block';
+          avisoBox.innerHTML = `🔑 <strong>Clave reseteada por ${encontrada.reseteadaPor || ADMIN_EQUIPO_NOMBRE}:</strong> tienes acceso habilitado para restablecer y guardar tu nueva contraseña ahora mismo.`;
+        } else {
+          avisoBox.style.display = 'none';
+          avisoBox.innerHTML = '';
+        }
+      }
+
+      if (grupoActual) grupoActual.style.display = estaReseteada ? 'none' : 'block';
+      if (inputActual) {
+        inputActual.required = !estaReseteada;
+        inputActual.value = '';
+      }
+
+      if (grupoNuevaReset) grupoNuevaReset.style.display = estaReseteada ? 'block' : 'none';
+      if (inputNuevaReset) {
+        inputNuevaReset.required = estaReseteada;
+        inputNuevaReset.value = '';
+      }
+
+      if (btnSubmit) {
+        btnSubmit.innerText = estaReseteada ? 'Guardar clave e ingresar' : 'Ingresar';
+      }
+    }
+
+    function poblarPanelReseteoTonnyMacias() {
+      const panel = document.getElementById('panelReseteoTonnyMacias');
+      if (!panel) return;
+
+      if (!esAdminEquipo()) {
+        panel.style.display = 'none';
+        return;
+      }
+
+      panel.style.display = 'block';
+      const sel = document.getElementById('usuarioAResetearSelect');
+      const listaDiv = document.getElementById('estadoUsuariosResetList');
+      const objetivos = credencialesUsuarios.filter(u => u.usuario !== ADMIN_EQUIPO_NOMBRE);
+
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = objetivos.map(u =>
+          `<option value="${u.usuario.replace(/"/g, '&quot;')}">${u.usuario} (${u.rol})${u.requiereCambioClave ? ' · Pendiente de nueva clave' : ''}</option>`
+        ).join('');
+        if (prev && objetivos.some(u => u.usuario === prev)) {
+          sel.value = prev;
+        }
+      }
+
+      if (listaDiv) {
+        listaDiv.innerHTML = objetivos.map(u => `
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#ffffff;border:1px solid #bfdbfe;border-radius:7px;padding:4px 8px;font-size:0.69rem;">
+            <span><strong>${u.usuario}</strong> · ${u.rol}</span>
+            ${u.requiereCambioClave
+              ? `<span style="background:#fef3c7;color:#92400e;font-weight:800;padding:1px 6px;border-radius:999px;">Restablecimiento habilitado</span>`
+              : `<span style="background:#dcfce7;color:#166534;font-weight:700;padding:1px 6px;border-radius:999px;">Clave activa</span>`}
+          </div>
+        `).join('');
+      }
+    }
+
+    function resetearClavePorTonnyMacias() {
+      if (!esAdminEquipo()) {
+        alert(`Solo ${ADMIN_EQUIPO_NOMBRE} está autorizado para resetear claves.`);
+        return;
+      }
+      asegurarCredencialesParaEquipo();
+      const usuarioObjetivo = document.getElementById('usuarioAResetearSelect')?.value;
+      if (!usuarioObjetivo || usuarioObjetivo === ADMIN_EQUIPO_NOMBRE) {
+        alert('Selecciona un supervisor o líder de proyecto para resetear su clave.');
+        return;
+      }
+
+      const target = credencialesUsuarios.find(u => u.usuario === usuarioObjetivo);
+      if (!target) {
+        alert('No se encontró el usuario seleccionado.');
+        return;
+      }
+
+      target.password = null;
+      target.requiereCambioClave = true;
+      target.reseteadaPor = ADMIN_EQUIPO_NOMBRE;
+
+      localStorage.setItem('credenciales_fkop_v39', JSON.stringify(credencialesUsuarios));
+      registrarOperacionOffline('Reset de clave', `${ADMIN_EQUIPO_NOMBRE} reseteó la clave de ${usuarioObjetivo}`);
+      poblarPanelReseteoTonnyMacias();
+      alert(`Clave reseteada para ${usuarioObjetivo}. Ya tiene acceso habilitado para ingresar y poner su nueva contraseña.`);
     }
 
     function actualizarIndicadorSesionYRed() {
@@ -2479,12 +2642,14 @@
       const sel = document.getElementById('loginUsuarioSelect');
       if (sel) {
         sel.innerHTML = credencialesUsuarios.map(u =>
-          `<option value="${u.usuario.replace(/"/g, '&quot;')}">${u.usuario} — ${u.rol}</option>`
+          `<option value="${u.usuario.replace(/"/g, '&quot;')}">${u.usuario} — ${u.rol}${u.requiereCambioClave ? ' (Clave reseteada)' : ''}</option>`
         ).join('');
       }
       document.getElementById('loginPasswordInput').value = '';
+      document.getElementById('resetNuevaPasswordInput').value = '';
       document.getElementById('nuevaPasswordInput').value = '';
       configurarVisibilidadPassword('loginPasswordInput', 'btnToggleLoginPass', false);
+      configurarVisibilidadPassword('resetNuevaPasswordInput', 'btnToggleResetPass', false);
       configurarVisibilidadPassword('nuevaPasswordInput', 'btnToggleNuevaPass', false);
 
       const logBox = document.getElementById('seccionLoginUsuario');
@@ -2498,9 +2663,11 @@
           <div><strong>Rol:</strong> ${usuarioAutenticado.rol}</div>
           <div style="font-size:0.7rem;color:#475569;margin-top:3px;">Sesión iniciada para generar movimientos.</div>
         `;
+        poblarPanelReseteoTonnyMacias();
       } else {
         logBox.style.display = 'block';
         actBox.style.display = 'none';
+        alCambiarUsuarioLogin();
       }
 
       document.getElementById('modalAcceso').classList.add('active');
@@ -2510,38 +2677,52 @@
       e.preventDefault();
       asegurarCredencialesParaEquipo();
       const usuarioSel = document.getElementById('loginUsuarioSelect').value;
-      const passLimpia = limpiarTextoClave(document.getElementById('loginPasswordInput').value);
-
       const encontrada = credencialesUsuarios.find(u => u.usuario === usuarioSel);
       if (!encontrada) {
         alert('Usuario o contraseña incorrectos.');
         return;
       }
 
-      const raiz = obtenerRaizApellido(encontrada.usuario);
-      const prefijo = encontrada.rol === 'Supervisor' ? 'sup' : 'lid';
-      const clavesValidas = new Set([
-        limpiarTextoClave(encontrada.password),
-        limpiarTextoClave(CLAVE_MAESTRA_ACCESO),
-        limpiarTextoClave(`${prefijo}${raiz}2026`),
-        limpiarTextoClave(`${raiz}2026`)
-      ]);
+      if (encontrada.requiereCambioClave) {
+        const nuevaClave = (document.getElementById('resetNuevaPasswordInput')?.value || '').trim();
+        if (nuevaClave.length < 4) {
+          alert('Ingresa tu nueva contraseña (mínimo 4 caracteres) para completar el restablecimiento.');
+          document.getElementById('resetNuevaPasswordInput')?.focus();
+          return;
+        }
+        encontrada.password = nuevaClave;
+        encontrada.requiereCambioClave = false;
+        encontrada.reseteadaPor = '';
+        localStorage.setItem('credenciales_fkop_v39', JSON.stringify(credencialesUsuarios));
+        registrarOperacionOffline('Nueva contraseña establecida', `${encontrada.usuario} estableció su contraseña tras reset de ${ADMIN_EQUIPO_NOMBRE}`);
+      } else {
+        const passLimpia = limpiarTextoClave(document.getElementById('loginPasswordInput').value);
+        const raiz = obtenerRaizApellido(encontrada.usuario);
+        const prefijo = encontrada.rol === 'Supervisor' ? 'sup' : 'lid';
+        const clavesValidas = new Set([
+          limpiarTextoClave(encontrada.password),
+          ...(encontrada.usuario === ADMIN_EQUIPO_NOMBRE ? [limpiarTextoClave(CLAVE_MAESTRA_ACCESO)] : []),
+          limpiarTextoClave(`${prefijo}${raiz}2026`),
+          limpiarTextoClave(`${raiz}2026`)
+        ]);
 
-      if (!clavesValidas.has(passLimpia)) {
-        alert('Usuario o contraseña incorrectos.');
-        return;
+        if (!clavesValidas.has(passLimpia)) {
+          alert('Usuario o contraseña incorrectos. Si olvidaste tu clave, solicita a Tonny Macías que la resetee.');
+          return;
+        }
       }
 
       configurarVisibilidadPassword('loginPasswordInput', 'btnToggleLoginPass', false);
+      configurarVisibilidadPassword('resetNuevaPasswordInput', 'btnToggleResetPass', false);
       usuarioAutenticado = { usuario: encontrada.usuario, rol: encontrada.rol, desde: new Date().toISOString() };
-      sessionStorage.setItem('sesion_fkop_v38', JSON.stringify(usuarioAutenticado));
+      sessionStorage.setItem('sesion_fkop_v39', JSON.stringify(usuarioAutenticado));
       actualizarIndicadorSesionYRed();
       abrirModalAcceso();
     }
 
     function cerrarSesionUsuario() {
       usuarioAutenticado = null;
-      sessionStorage.removeItem('sesion_fkop_v38');
+      sessionStorage.removeItem('sesion_fkop_v39');
       actualizarIndicadorSesionYRed();
       abrirModalAcceso();
     }
@@ -2557,7 +2738,9 @@
       const target = credencialesUsuarios.find(u => u.usuario === usuarioAutenticado.usuario);
       if (target) {
         target.password = nueva;
-        localStorage.setItem('credenciales_fkop_v38', JSON.stringify(credencialesUsuarios));
+        target.requiereCambioClave = false;
+        target.reseteadaPor = '';
+        localStorage.setItem('credenciales_fkop_v39', JSON.stringify(credencialesUsuarios));
         document.getElementById('nuevaPasswordInput').value = '';
         configurarVisibilidadPassword('nuevaPasswordInput', 'btnToggleNuevaPass', false);
         alert('Contraseña actualizada correctamente.');
@@ -2577,7 +2760,7 @@
       };
       colaRespaldoOffline.push(entry);
       try {
-        localStorage.setItem('cola_offline_fkop_v38', JSON.stringify(colaRespaldoOffline));
+        localStorage.setItem('cola_offline_fkop_v39', JSON.stringify(colaRespaldoOffline));
       } catch (err) {
         console.warn('No se pudo guardar cola offline:', err);
       }
@@ -2598,7 +2781,7 @@
         snapshot: contenedores
       };
       try {
-        localStorage.setItem('respaldo_wifi_fkop_v38', JSON.stringify(payloadRespaldo));
+        localStorage.setItem('respaldo_wifi_fkop_v39', JSON.stringify(payloadRespaldo));
       } catch (err) {
         console.warn('Snapshot excedió cuota localStorage:', err);
       }
@@ -2608,11 +2791,11 @@
         totalContenedores: payloadRespaldo.totalContenedores
       };
       try {
-        localStorage.setItem('ultimo_respaldo_fkop_v38', JSON.stringify(ultimoRespaldoInfo));
+        localStorage.setItem('ultimo_respaldo_fkop_v39', JSON.stringify(ultimoRespaldoInfo));
       } catch (err) {}
       colaRespaldoOffline = [];
       try {
-        localStorage.setItem('cola_offline_fkop_v38', JSON.stringify(colaRespaldoOffline));
+        localStorage.setItem('cola_offline_fkop_v39', JSON.stringify(colaRespaldoOffline));
       } catch (err) {}
       actualizarIndicadorSesionYRed();
       return true;
@@ -2629,7 +2812,7 @@
 
     function alternarSimularOffline() {
       simulacionOfflineForzada = !simulacionOfflineForzada;
-      localStorage.setItem('sim_offline_fkop_v38', JSON.stringify(simulacionOfflineForzada));
+      localStorage.setItem('sim_offline_fkop_v39', JSON.stringify(simulacionOfflineForzada));
       actualizarIndicadorSesionYRed();
       if (estaOnline() && colaRespaldoOffline.length > 0) {
         respaldarDatosOfflineEnRed();
@@ -2765,19 +2948,19 @@
     }
 
     let proyectos = normalizarCatalogoProyectos(
-      JSON.parse(localStorage.getItem('proyectos_contenedores_v38') || localStorage.getItem('proyectos_contenedores_v37') || 'null')
+      JSON.parse(localStorage.getItem('proyectos_contenedores_v39') || localStorage.getItem('proyectos_contenedores_v38') || 'null')
     );
 
-    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v38') || localStorage.getItem('supervisores_contenedores_v37') || 'null') || [...SUPERVISORES_BASE];
+    let supervisores = JSON.parse(localStorage.getItem('supervisores_contenedores_v39') || localStorage.getItem('supervisores_contenedores_v38') || 'null') || [...SUPERVISORES_BASE];
     SUPERVISORES_BASE.forEach(s => { if (!supervisores.includes(s)) supervisores.push(s); });
 
-    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v38') || localStorage.getItem('lideres_contenedores_v37') || 'null') || [...LIDERES_BASE];
+    let lideres = JSON.parse(localStorage.getItem('lideres_contenedores_v39') || localStorage.getItem('lideres_contenedores_v38') || 'null') || [...LIDERES_BASE];
     LIDERES_BASE.forEach(l => { if (!lideres.includes(l)) lideres.push(l); });
 
-    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v38') || localStorage.getItem('disciplinas_contenedores_v37') || 'null') || [...DISCIPLINAS_BASE];
+    let disciplinas = JSON.parse(localStorage.getItem('disciplinas_contenedores_v39') || localStorage.getItem('disciplinas_contenedores_v38') || 'null') || [...DISCIPLINAS_BASE];
     DISCIPLINAS_BASE.forEach(d => { if (!disciplinas.includes(d)) disciplinas.push(d); });
 
-    let contenedores = JSON.parse(localStorage.getItem('contenedores_v38') || localStorage.getItem('contenedores_v37') || 'null') || construirContenedoresIniciales();
+    let contenedores = JSON.parse(localStorage.getItem('contenedores_v39') || localStorage.getItem('contenedores_v38') || 'null') || construirContenedoresIniciales();
 
     let patioFiltro = 'Todos';
     let zonaFiltro = 'Todas';
@@ -3038,11 +3221,11 @@
     }
 
     function persistirLocalStorage() {
-      localStorage.setItem('contenedores_v38', JSON.stringify(contenedores));
-      localStorage.setItem('proyectos_contenedores_v38', JSON.stringify(proyectos));
-      localStorage.setItem('supervisores_contenedores_v38', JSON.stringify(supervisores));
-      localStorage.setItem('lideres_contenedores_v38', JSON.stringify(lideres));
-      localStorage.setItem('disciplinas_contenedores_v38', JSON.stringify(disciplinas));
+      localStorage.setItem('contenedores_v39', JSON.stringify(contenedores));
+      localStorage.setItem('proyectos_contenedores_v39', JSON.stringify(proyectos));
+      localStorage.setItem('supervisores_contenedores_v39', JSON.stringify(supervisores));
+      localStorage.setItem('lideres_contenedores_v39', JSON.stringify(lideres));
+      localStorage.setItem('disciplinas_contenedores_v39', JSON.stringify(disciplinas));
     }
 
     function sincronizarCatalogos() {
@@ -4681,31 +4864,28 @@
                   <span class="croquis-trigger-title">📐 Croquis Técnico Plano (Der / Izq)</span>
                   <span class="croquis-trigger-sub">${totalTarimasSincronizado} tarima(s) · ${resTarimas.pesoTotalKg} kg (${resTarimas.pesoTotalTon.toFixed(2)}/${evPeso.limiteTon.toFixed(2)} t) · ${resTarimas.porcentajeCalculado}% área</span>
                 </div>
-                <span class="croquis-trigger-action">Ver croquis →</span>
+                <span class="croquis-trigger-action">Ver Plano →</span>
               </button>
 
               ${renderizarAlertaPesoHtml(resTarimas.pesoTotalTon, c.proyecto)}
 
               <div class="material-box">
-                <div class="material-comment ${(!tieneMaterial && totalTarimasSincronizado === 0) ? 'sin-material' : ''}">
-                  ${tieneMaterial
-                    ? `🧱 <strong>Nota:</strong> ${c.material}`
-                    : (totalTarimasSincronizado > 0 ? `📦 Material organizado en tarimas (${totalTarimasSincronizado} tarima(s))` : '🟢 Sin material dentro (vacío)')}
-                </div>
+                <p class="material-comment ${tieneMaterial ? '' : 'sin-material'}">
+                  ${tieneMaterial ? `<strong>Material:</strong> ${c.material}` : '✓ Sin observación general extra del contenedor.'}
+                </p>
                 <div class="fill-header">
-                  <span>Porcentaje de material</span>
+                  <span>% de Material</span>
                   <span>${pct}%</span>
                 </div>
                 <div class="progress-track">
                   <div class="progress-fill ${estatus.barClass}" style="width: ${pct}%;"></div>
                 </div>
-              </div>
-
-              <div class="cont-actions-inline">
-                <button type="button" class="btn-mover-wide" onclick="abrirModalMover(${idx})">📍 Mover</button>
-                <button type="button" class="btn-carga-rapida" onclick="abrirModalCarga(${idx})">⚖️ Tarimas / Peso</button>
-                <button type="button" class="btn-icon-action" onclick="editarContenedor(${idx})" title="Editar">✏️</button>
-                <button type="button" class="btn-icon-action" onclick="eliminarContenedor(${idx})" title="Eliminar">🗑️</button>
+                <div class="cont-actions-inline">
+                  <button type="button" class="btn-mover-wide" onclick="abrirModalMover(${idx})">⇄ Mover de Zona</button>
+                  <button type="button" class="btn-carga-rapida" onclick="abrirModalCarga(${idx})">📦 Llenado / OT / Peso</button>
+                  <button type="button" class="btn-icon-action" onclick="editarContenedor(${idx})" title="Editar">✏️</button>
+                  <button type="button" class="btn-icon-action" onclick="eliminarContenedor(${idx})" title="Eliminar">🗑️</button>
+                </div>
               </div>
             </div>
           `;
@@ -4726,210 +4906,185 @@
       });
 
       if (!zonasContainer.innerHTML) {
-        zonasContainer.innerHTML = `<p style="text-align:center;color:#64748b;padding:2rem;">No hay contenedores con este filtro.</p>`;
+        zonasContainer.innerHTML = `<div style="text-align:center;padding:2rem;color:#64748b;">No hay contenedores con ese filtro.</div>`;
       }
     }
 
     function abrirModalNuevo() {
       if (!verificarPermisoEscritura()) return;
-      poblarSelectProyectos();
-      poblarSelectPersonas('', '');
-      poblarSelectDisciplinas();
-      cancelarEdicionTarima('form');
       document.getElementById('modalTitle').innerText = 'Nuevo Contenedor';
-      document.getElementById('editIndex').value = '-1';
-      document.getElementById('contenedorForm').reset();
+      document.getElementById('editIndex').value = '';
+      document.getElementById('clave').value = '';
       document.getElementById('capacidad').value = '20 pies';
       document.getElementById('contLargo').value = '5.90';
       document.getElementById('contAncho').value = '2.35';
-      document.getElementById('formPesoExtraTon').value = '0';
-      document.getElementById('formTarimaPesoUnidad').value = 'kg';
-      document.getElementById('supervisor').value = '';
-      document.getElementById('liderProyecto').value = '';
-      document.getElementById('colorContenedor').value = '#2563EB';
-      actualizarEtiquetaColor('Azul');
-      formTarimasBorrador = [];
-      renderizarTarimasBorrador('form');
+      poblarSelectProyectos(proyectos[0]?.nombre || '');
+      poblarSelectPersonas('', '');
+      poblarSelectDisciplinas();
+      seleccionarColorRapido('#2563EB', 'Azul');
+      document.getElementById('patio').value = patioFiltro !== 'Todos' ? patioFiltro : 'Patio 1';
+      document.getElementById('zona').value = zonaFiltro !== 'Todas' ? zonaFiltro : 'Zona 1';
+      document.getElementById('formPesoExtraTon').value = '';
+      asignarPorcentaje('llenado', 'llenadoNum', 0, true);
+      document.getElementById('material').value = '';
       formOtsBorrador = [];
+      formTarimasBorrador = [];
+      formEditTarimaIdx = -1;
       formOtFotosActuales = [];
+      cancelarEdicionTarima('form');
       actualizarHintFotosOt('form');
       renderizarBorradorOts('form');
-      asignarPorcentaje('llenado', 'llenadoNum', 0, true);
-      poblarSelectProyectos();
-      recalcularPorcentajeTarimas('form');
+      renderizarTarimasBorrador('form');
       document.getElementById('modalForm').classList.add('active');
     }
 
     function editarContenedor(index) {
       if (!verificarPermisoEscritura()) return;
       const c = contenedores[index];
+      if (!c) return;
       const cap = c.capacidad || '20 pies';
       const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
-      poblarSelectProyectos(c.proyecto);
-      poblarSelectPersonas(c.supervisor || '', c.liderProyecto || '');
-      poblarSelectDisciplinas();
-      cancelarEdicionTarima('form');
+
       document.getElementById('modalTitle').innerText = 'Editar Contenedor';
       document.getElementById('editIndex').value = index;
       document.getElementById('clave').value = c.clave;
       document.getElementById('capacidad').value = cap;
       document.getElementById('contLargo').value = (Number(c.largoContenedor) > 0 ? Number(c.largoContenedor) : refMed.largo).toFixed(2);
       document.getElementById('contAncho').value = (Number(c.anchoContenedor) > 0 ? Number(c.anchoContenedor) : refMed.ancho).toFixed(2);
-      document.getElementById('formPesoExtraTon').value = (Number(c.pesoExtraTon) || 0).toFixed(2);
-      document.getElementById('formTarimaPesoUnidad').value = 'kg';
-      document.getElementById('proyecto').value = c.proyecto;
-      document.getElementById('supervisor').value = c.supervisor || '';
-      document.getElementById('liderProyecto').value = c.liderProyecto || '';
-      document.getElementById('colorContenedor').value = normalizarHex(c.color);
-      actualizarEtiquetaColor();
+      poblarSelectProyectos(c.proyecto);
+      poblarSelectPersonas(c.supervisor || '', c.liderProyecto || '');
+      poblarSelectDisciplinas();
+      seleccionarColorRapido(c.color || '#2563EB');
       document.getElementById('patio').value = c.patio;
       document.getElementById('zona').value = c.zona;
-      formTarimasBorrador = Array.isArray(c.tarimasCroquis)
-        ? c.tarimasCroquis.map(t => ({ ...t }))
-        : [];
+      document.getElementById('formPesoExtraTon').value = Number(c.pesoExtraTon) ? Number(c.pesoExtraTon) : '';
+      asignarPorcentaje('llenado', 'llenadoNum', c.llenado || 0, true);
+      document.getElementById('material').value = c.material || '';
+      formOtsBorrador = Array.isArray(c.ordenesTrabajo) ? c.ordenesTrabajo.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] })) : [];
+      formTarimasBorrador = Array.isArray(c.tarimasCroquis) ? c.tarimasCroquis.map(t => ({ ...t })) : [];
       normalizarOrdenTarimas(formTarimasBorrador);
-      renderizarTarimasBorrador('form');
-      formOtsBorrador = Array.isArray(c.ordenesTrabajo)
-        ? c.ordenesTrabajo.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] }))
-        : [];
+      formEditTarimaIdx = -1;
       formOtFotosActuales = [];
+      cancelarEdicionTarima('form');
       actualizarHintFotosOt('form');
       renderizarBorradorOts('form');
-      asignarPorcentaje('llenado', 'llenadoNum', Number(c.llenado) || 0, true);
-      document.getElementById('material').value = c.material || '';
+      renderizarTarimasBorrador('form');
       document.getElementById('modalForm').classList.add('active');
     }
 
     function guardarContenedor(e) {
       e.preventDefault();
       if (!verificarPermisoEscritura()) return;
-      const index = parseInt(document.getElementById('editIndex').value, 10);
-      const claveInput = document.getElementById('clave').value.trim().toUpperCase();
-      const proyectoSel = document.getElementById('proyecto').value.trim();
-      const supervisorSel = document.getElementById('supervisor').value.trim();
-      const liderSel = document.getElementById('liderProyecto').value.trim();
-      const cap = document.getElementById('capacidad').value;
-      const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
-      const largoCont = Number(document.getElementById('contLargo').value) > 0
-        ? Number(Number(document.getElementById('contLargo').value).toFixed(2))
-        : refMed.largo;
-      const anchoCont = Number(document.getElementById('contAncho').value) > 0
-        ? Number(Number(document.getElementById('contAncho').value).toFixed(2))
-        : refMed.ancho;
+      const idx = document.getElementById('editIndex').value;
+      const clave = document.getElementById('clave').value.trim().toUpperCase();
+      const capacidad = document.getElementById('capacidad').value;
+      const refMed = MEDIDAS_POR_CAPACIDAD[capacidad] || MEDIDAS_POR_CAPACIDAD["20 pies"];
+      const largoContenedor = Math.max(0.5, Number(document.getElementById('contLargo').value) || refMed.largo);
+      const anchoContenedor = Math.max(0.5, Number(document.getElementById('contAncho').value) || refMed.ancho);
+      const proyecto = document.getElementById('proyecto').value;
+      const supervisor = document.getElementById('supervisor').value;
+      const liderProyecto = document.getElementById('liderProyecto').value;
+      const color = normalizarHex(document.getElementById('colorContenedor').value);
+      const patio = document.getElementById('patio').value;
+      const zona = document.getElementById('zona').value;
+      const pesoExtraVal = parseFloat(document.getElementById('formPesoExtraTon').value);
+      const pesoExtraTon = Number.isFinite(pesoExtraVal) ? Number(pesoExtraVal.toFixed(3)) : 0;
 
-      if (index === -1 && contenedores.some(c => c.clave === claveInput)) {
-        alert('Esa clave de contenedor ya existe.');
-        return;
-      }
+      sincronizarPorcentajeDesdeNumero('llenado', 'llenadoNum', true);
+      const llenado = parseInt(document.getElementById('llenado').value, 10) || 0;
+      const material = document.getElementById('material').value.trim();
 
-      if (proyectoSel && !proyectos.some(p => p.nombre === proyectoSel)) {
-        proyectos.push({ nombre: proyectoSel, tipo: 'Nacional' });
-      }
-      if (supervisorSel && !supervisores.includes(supervisorSel)) supervisores.push(supervisorSel);
-      if (liderSel && !lideres.includes(liderSel)) lideres.push(liderSel);
-
-      const pctFinal = asignarPorcentaje('llenado', 'llenadoNum', document.getElementById('llenadoNum').value, true);
       normalizarOrdenTarimas(formTarimasBorrador);
 
-      const data = {
-        clave: claveInput,
-        capacidad: cap,
-        largoContenedor: largoCont,
-        anchoContenedor: anchoCont,
-        proyecto: proyectoSel,
-        supervisor: supervisorSel,
-        liderProyecto: liderSel,
-        color: normalizarHex(document.getElementById('colorContenedor').value),
-        patio: document.getElementById('patio').value,
-        zona: document.getElementById('zona').value,
-        pesoExtraTon: obtenerPesoExtraActual('form'),
+      const obj = {
+        clave,
+        capacidad,
+        largoContenedor: Number(largoContenedor.toFixed(2)),
+        anchoContenedor: Number(anchoContenedor.toFixed(2)),
+        proyecto,
+        supervisor,
+        liderProyecto,
+        color,
+        patio,
+        zona,
+        llenado,
+        pesoExtraTon,
+        material,
         tarimasCroquis: formTarimasBorrador.map(t => ({ ...t })),
-        ordenesTrabajo: formOtsBorrador.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] })),
-        llenado: pctFinal,
-        material: document.getElementById('material').value.trim()
+        ordenesTrabajo: formOtsBorrador.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] }))
       };
 
-      if (index === -1) contenedores.push(data);
-      else contenedores[index] = data;
-
-      guardarDatos(`${index === -1 ? 'Alta' : 'Edición'} de ${claveInput} (${proyectoSel})`);
+      if (idx === '') {
+        contenedores.push(obj);
+        guardarDatos(`Nuevo contenedor ${clave} en ${patio} · ${zona}`);
+      } else {
+        contenedores[parseInt(idx, 10)] = obj;
+        guardarDatos(`Editado contenedor ${clave}`);
+      }
       cerrarModal('modalForm');
     }
 
     function abrirModalCarga(index) {
       if (!verificarPermisoEscritura()) return;
       const c = contenedores[index];
+      if (!c) return;
       const cap = c.capacidad || '20 pies';
       const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
-      poblarSelectDisciplinas();
-      cancelarEdicionTarima('carga');
+
       document.getElementById('cargaIndex').value = index;
-      document.getElementById('cargaClaveTag').innerText = `(${c.clave})`;
+      document.getElementById('cargaClaveTag').innerText = `— ${c.clave}`;
       document.getElementById('cargaContLargo').value = (Number(c.largoContenedor) > 0 ? Number(c.largoContenedor) : refMed.largo).toFixed(2);
       document.getElementById('cargaContAncho').value = (Number(c.anchoContenedor) > 0 ? Number(c.anchoContenedor) : refMed.ancho).toFixed(2);
-      document.getElementById('cargaPesoExtraTon').value = (Number(c.pesoExtraTon) || 0).toFixed(2);
-      document.getElementById('cargaTarimaNumero').value = '';
-      document.getElementById('cargaTarimaLado').value = 'derecha';
-      document.getElementById('cargaTarimaLargo').value = '';
-      document.getElementById('cargaTarimaAncho').value = '';
-      document.getElementById('cargaTarimaAlto').value = '';
-      document.getElementById('cargaTarimaPeso').value = '';
-      document.getElementById('cargaTarimaPesoUnidad').value = 'kg';
-      document.getElementById('cargaTarimaNota').value = '';
-      cargaTarimasBorrador = Array.isArray(c.tarimasCroquis)
-        ? c.tarimasCroquis.map(t => ({ ...t }))
-        : [];
+      document.getElementById('cargaPesoExtraTon').value = Number(c.pesoExtraTon) ? Number(c.pesoExtraTon) : '';
+      poblarSelectDisciplinas();
+      asignarPorcentaje('cargaLlenado', 'cargaLlenadoNum', c.llenado || 0, true);
+      document.getElementById('cargaMaterial').value = c.material || '';
+      cargaOtsBorrador = Array.isArray(c.ordenesTrabajo) ? c.ordenesTrabajo.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] })) : [];
+      cargaTarimasBorrador = Array.isArray(c.tarimasCroquis) ? c.tarimasCroquis.map(t => ({ ...t })) : [];
       normalizarOrdenTarimas(cargaTarimasBorrador);
-      renderizarTarimasBorrador('carga');
-      document.getElementById('cargaOtCodigo').value = '';
-      document.getElementById('cargaOtPallets').value = '';
-      document.getElementById('cargaOtDisciplinaCustom').value = '';
-      document.getElementById('cargaOtMaterial').value = '';
-      cargaOtsBorrador = Array.isArray(c.ordenesTrabajo)
-        ? c.ordenesTrabajo.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] }))
-        : [];
+      cargaEditTarimaIdx = -1;
       cargaOtFotosActuales = [];
+      cancelarEdicionTarima('carga');
       actualizarHintFotosOt('carga');
       renderizarBorradorOts('carga');
-      asignarPorcentaje('cargaLlenado', 'cargaLlenadoNum', Number(c.llenado) || 0, true);
-      document.getElementById('cargaMaterial').value = c.material || '';
+      renderizarTarimasBorrador('carga');
       document.getElementById('modalCarga').classList.add('active');
     }
 
     function guardarCargaRapida(e) {
       e.preventDefault();
       if (!verificarPermisoEscritura()) return;
-      const index = parseInt(document.getElementById('cargaIndex').value, 10);
-      const pctFinal = asignarPorcentaje('cargaLlenado', 'cargaLlenadoNum', document.getElementById('cargaLlenadoNum').value, true);
-      normalizarOrdenTarimas(cargaTarimasBorrador);
+      const idx = parseInt(document.getElementById('cargaIndex').value, 10);
+      const c = contenedores[idx];
+      if (!c) return;
 
-      const c = contenedores[index];
+      sincronizarPorcentajeDesdeNumero('cargaLlenado', 'cargaLlenadoNum', true);
       const cap = c.capacidad || '20 pies';
       const refMed = MEDIDAS_POR_CAPACIDAD[cap] || MEDIDAS_POR_CAPACIDAD["20 pies"];
-      const largoCont = Number(document.getElementById('cargaContLargo').value) > 0
-        ? Number(Number(document.getElementById('cargaContLargo').value).toFixed(2))
-        : refMed.largo;
-      const anchoCont = Number(document.getElementById('cargaContAncho').value) > 0
-        ? Number(Number(document.getElementById('cargaContAncho').value).toFixed(2))
-        : refMed.ancho;
+      const largoCont = Math.max(0.5, Number(document.getElementById('cargaContLargo').value) || refMed.largo);
+      const anchoCont = Math.max(0.5, Number(document.getElementById('cargaContAncho').value) || refMed.ancho);
+      const pesoExtraVal = parseFloat(document.getElementById('cargaPesoExtraTon').value);
 
-      c.largoContenedor = largoCont;
-      c.anchoContenedor = anchoCont;
-      c.pesoExtraTon = obtenerPesoExtraActual('carga');
-      c.tarimasCroquis = cargaTarimasBorrador.map(t => ({ ...t }));
-      c.ordenesTrabajo = cargaOtsBorrador.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] }));
-      c.llenado = pctFinal;
+      c.largoContenedor = Number(largoCont.toFixed(2));
+      c.anchoContenedor = Number(anchoCont.toFixed(2));
+      c.pesoExtraTon = Number.isFinite(pesoExtraVal) ? Number(pesoExtraVal.toFixed(3)) : 0;
+      c.llenado = parseInt(document.getElementById('cargaLlenado').value, 10) || 0;
       c.material = document.getElementById('cargaMaterial').value.trim();
 
-      guardarDatos(`Carga actualizada en ${c.clave} (${pctFinal}%)`);
+      normalizarOrdenTarimas(cargaTarimasBorrador);
+      c.tarimasCroquis = cargaTarimasBorrador.map(t => ({ ...t }));
+      c.ordenesTrabajo = cargaOtsBorrador.map(o => ({ ...o, fotos: Array.isArray(o.fotos) ? [...o.fotos] : [] }));
+
+      guardarDatos(`Actualizada carga/OT/peso de ${c.clave}`);
       cerrarModal('modalCarga');
     }
 
     function abrirModalMover(index) {
       if (!verificarPermisoEscritura()) return;
       const c = contenedores[index];
+      if (!c) return;
       document.getElementById('moverIndex').value = index;
-      document.getElementById('moverClaveTag').innerText = `(${c.clave})`;
+      document.getElementById('moverClaveTag').innerText = `— ${c.clave}`;
       document.getElementById('nuevoPatio').value = c.patio;
       document.getElementById('nuevaZona').value = c.zona;
       document.getElementById('modalMover').classList.add('active');
@@ -4938,30 +5093,28 @@
     function confirmarMovimiento(e) {
       e.preventDefault();
       if (!verificarPermisoEscritura()) return;
-      const index = parseInt(document.getElementById('moverIndex').value, 10);
-      const c = contenedores[index];
-      const nPatio = document.getElementById('nuevoPatio').value;
-      const nZona = document.getElementById('nuevaZona').value;
-      c.patio = nPatio;
-      c.zona = nZona;
-      guardarDatos(`Movido ${c.clave} a ${nPatio} / ${nZona}`);
+      const idx = parseInt(document.getElementById('moverIndex').value, 10);
+      const c = contenedores[idx];
+      if (!c) return;
+      const nuevoPatio = document.getElementById('nuevoPatio').value;
+      const nuevaZona = document.getElementById('nuevaZona').value;
+      c.patio = nuevoPatio;
+      c.zona = nuevaZona;
+      guardarDatos(`Movido ${c.clave} a ${nuevoPatio} · ${nuevaZona}`);
       cerrarModal('modalMover');
     }
 
     function eliminarContenedor(index) {
       if (!verificarPermisoEscritura()) return;
-      const clave = contenedores[index].clave;
-      if (confirm(`¿Eliminar el contenedor ${clave}?`)) {
+      const c = contenedores[index];
+      if (!c) return;
+      if (confirm(`¿Eliminar el contenedor ${c.clave}?`)) {
         contenedores.splice(index, 1);
-        guardarDatos(`Eliminado contenedor ${clave}`);
+        guardarDatos(`Eliminado contenedor ${c.clave}`);
       }
     }
 
     function cerrarModal(id) {
-      if (id === 'modalAcceso') {
-        configurarVisibilidadPassword('loginPasswordInput', 'btnToggleLoginPass', false);
-        configurarVisibilidadPassword('nuevaPasswordInput', 'btnToggleNuevaPass', false);
-      }
       document.getElementById(id).classList.remove('active');
     }
   </script>
