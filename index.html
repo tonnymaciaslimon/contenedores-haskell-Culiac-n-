@@ -621,6 +621,7 @@
       const contW = Math.max(0.5, parseFloat(contWidthInput.value) || 2.35);
       const maxW = Math.max(100, parseFloat(contMaxWeightInput.value) || 26000);
 
+      // Limpiar columnas del croquis
       const cols = {
         izquierda: document.getElementById("col-izquierda"),
         medio: document.getElementById("col-medio"),
@@ -644,6 +645,7 @@
       }
 
       pallets.forEach((p) => {
+        // Centro longitudinal de la tarima respecto al fondo (0 = fondo, contL = entrada)
         const centerFromBack = p.pos + p.length / 2;
         const isBack = centerFromBack <= contL / 2;
 
@@ -668,6 +670,7 @@
 
         const outOfBounds = (p.pos + p.length > contL) || (p.width > contW);
 
+        // Dibujar bloque en croquis
         const topPct = Math.max(0, Math.min(92, (p.pos / contL) * 100));
         const heightPct = Math.max(8, Math.min(100 - topPct, (p.length / contL) * 100));
         const widthPct = Math.max(24, Math.min(96, (p.width / (contW / 3)) * 85));
@@ -686,6 +689,7 @@
         `;
         cols[p.lane].appendChild(block);
 
+        // Fila en tabla de tarimas
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><strong>${p.name}</strong></td>
@@ -709,6 +713,7 @@
       document.getElementById("totalWeightLabel").textContent =
         `Peso total: ${totalW.toLocaleString()} kg / ${maxW.toLocaleString()} kg máx.`;
 
+      // Barra de distribución lateral
       const pIzqNum = totalW > 0 ? (wIzq / totalW) * 100 : 33.33;
       const pMedNum = totalW > 0 ? (wMed / totalW) * 100 : 33.33;
       const pDerNum = totalW > 0 ? (wDer / totalW) * 100 : 33.34;
@@ -725,6 +730,7 @@
       barMed.textContent = totalW > 0 ? `Med ${pct(wMed)}%` : "Med 0%";
       barDer.textContent = totalW > 0 ? `Der ${pct(wDer)}%` : "Der 0%";
 
+      // Actualizar tabla de balance
       document.getElementById("wIzq").textContent = `${wIzq.toLocaleString()} kg`;
       document.getElementById("pIzq").textContent = `${pct(wIzq)}%`;
       document.getElementById("cIzq").textContent = cIzq;
@@ -745,6 +751,7 @@
       document.getElementById("pEntrada").textContent = `${pct(wEntrada)}%`;
       document.getElementById("cEntrada").textContent = cEntrada;
 
+      // Diagnóstico rápido
       const feedback = document.getElementById("balanceFeedback");
       if (totalW === 0) {
         feedback.textContent = "Agrega tarimas para revisar el balance lateral y longitudinal.";
