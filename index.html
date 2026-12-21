@@ -398,8 +398,6 @@
     .peso-alert-banner.naranja { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
     .peso-alert-banner.rojo { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
 
-    .tarima-peso-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.64rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; border: 1px solid transparent; }
-
     .espacio-restante-panel { background: #f0f9ff; border: 1.5px solid #38bdf8; border-radius: 10px; padding: 8px 10px; margin-top: 8px; margin-bottom: 6px; }
     .espacio-restante-panel.espacio-bajo { background: #fffbeb; border-color: #f59e0b; }
     .espacio-restante-panel.espacio-lleno { background: #fef2f2; border-color: #ef4444; }
@@ -1270,7 +1268,7 @@
           <span class="export-count-pill" id="expCoincidenciasBadge">0 contenedor(es) seleccionados</span>
           <button type="button" class="btn btn-secondary" style="padding:4px 9px;font-size:0.7rem;" onclick="limpiarFiltrosExportacion()">Limpiar filtros</button>
         </div>
-        <div style="color:#475569;font-size:0.7rem;">Se descargará en formato Excel estándar (.xlsx) compatible con cualquier Excel, con filas y columnas separadas.</div>
+        <div style="color:#475569;font-size:0.7rem;">Se descargará en formato Excel estándar (.xlsx) con hojas de Contenedores y Detalle de Tarimas/OTs.</div>
         <div class="export-sample-list" id="expVistaPreviaLista"></div>
       </div>
 
@@ -1363,13 +1361,13 @@
         <div class="form-group">
           <label>Color del Contenedor</label>
           <div class="color-presets-row" id="colorPresetsRow">
-            <button type="button" class="color-preset-btn" data-color="#EAB308" onclick="seleccionarColorRapido('#EAB308', 'Amarillo')"><span class="color-dot" style="background:#EAB308;"></span> Amarillo</button>
-            <button type="button" class="color-preset-btn" data-color="#DC2626" onclick="seleccionarColorRapido('#DC2626', 'Rojo')"><span class="color-dot" style="background:#DC2626;"></span> Rojo</button>
-            <button type="button" class="color-preset-btn" data-color="#16A34A" onclick="seleccionarColorRapido('#16A34A', 'Verde')"><span class="color-dot" style="background:#16A34A;"></span> Verde</button>
-            <button type="button" class="color-preset-btn" data-color="#2563EB" onclick="seleccionarColorRapido('#2563EB', 'Azul')"><span class="color-dot" style="background:#2563EB;"></span> Azul</button>
-            <button type="button" class="color-preset-btn" data-color="#64748B" onclick="seleccionarColorRapido('#64748B', 'Gris')"><span class="color-dot" style="background:#64748B;"></span> Gris</button>
-            <button type="button" class="color-preset-btn" data-color="#7F1D1D" onclick="seleccionarColorRapido('#7F1D1D', 'Tinto')"><span class="color-dot" style="background:#7F1D1D;"></span> Tinto</button>
-            <button type="button" class="color-preset-btn" data-color="#475569" onclick="seleccionarColorRapido('#475569', 'Sin marca')"><span class="color-dot" style="background:#475569;"></span> Sin marca</button>
+            <button type="button" class="color-preset-btn" data-color="#EAB308" onclick="seleccionarColorRapido('#EAB308')"><span class="color-dot" style="background:#EAB308;"></span> Amarillo</button>
+            <button type="button" class="color-preset-btn" data-color="#DC2626" onclick="seleccionarColorRapido('#DC2626')"><span class="color-dot" style="background:#DC2626;"></span> Rojo</button>
+            <button type="button" class="color-preset-btn" data-color="#16A34A" onclick="seleccionarColorRapido('#16A34A')"><span class="color-dot" style="background:#16A34A;"></span> Verde</button>
+            <button type="button" class="color-preset-btn" data-color="#2563EB" onclick="seleccionarColorRapido('#2563EB')"><span class="color-dot" style="background:#2563EB;"></span> Azul</button>
+            <button type="button" class="color-preset-btn" data-color="#64748B" onclick="seleccionarColorRapido('#64748B')"><span class="color-dot" style="background:#64748B;"></span> Gris</button>
+            <button type="button" class="color-preset-btn" data-color="#7F1D1D" onclick="seleccionarColorRapido('#7F1D1D')"><span class="color-dot" style="background:#7F1D1D;"></span> Tinto</button>
+            <button type="button" class="color-preset-btn" data-color="#475569" onclick="seleccionarColorRapido('#475569')"><span class="color-dot" style="background:#475569;"></span> Sin marca</button>
           </div>
           <div class="color-picker-wrap">
             <input type="color" id="colorContenedor" value="#2563EB" oninput="actualizarEtiquetaColor()">
@@ -1819,7 +1817,25 @@
     let accionAlCerrarAviso = null;
     let ultimoCroquisExportable = null;
     let mostrarSeccionEnviados = false;
+    let filtroSolo100 = false;
     const carpetasColapsadas = {};
+
+    function escapeHtml(valor) {
+      return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsSingle(valor) {
+      return String(valor ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\r/g, '\\r')
+        .replace(/\n/g, '\\n');
+    }
 
     function forzarRepintadoModales() {
       document.querySelectorAll('.modal.active .modal-content').forEach(box => {
@@ -2131,7 +2147,13 @@
     function guardarJSON(clave, valor) {
       try {
         localStorage.setItem(clave, JSON.stringify(valor));
-      } catch (e) {}
+        return true;
+      } catch (e) {
+        if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
+          mostrarAvisoApp('Almacenamiento lleno (probablemente por fotos en OTs). Elimina alguna evidencia o exporta a Excel.', { titulo: 'Espacio Local Lleno' });
+        }
+        return false;
+      }
     }
 
     let proyectos = cargarJSON(STORAGE_KEY_PROYECTOS, PROYECTOS_BASE.slice());
@@ -2274,7 +2296,7 @@
         <div class="auth-card-box">
           <div><strong>Estado actual:</strong> ${online ? '🟢 Conectado (Online)' : '🔴 Sin conexión / Modo Offline'}</div>
           <div style="margin-top:4px;"><strong>Cambios pendientes:</strong> ${colaOffline.length}</div>
-          <div style="margin-top:4px;"><strong>Último respaldo:</strong> ${respaldoNube.ultimaSincronizacion || 'Aún no registrado'}</div>
+          <div style="margin-top:4px;"><strong>Último respaldo:</strong> ${escapeHtml(respaldoNube.ultimaSincronizacion || 'Aún no registrado')}</div>
           <div style="margin-top:4px;"><strong>Contenedores en memoria:</strong> ${contenedores.length} (Activos: ${contenedores.filter(c => !c.enviadoObra).length} · Enviados: ${contenedores.filter(c => c.enviadoObra).length})</div>
         </div>
       `;
@@ -2339,7 +2361,7 @@
       const opciones = [];
       supervisores.forEach(s => opciones.push({ valor: `Supervisor|${s}`, texto: `👷 Supervisor: ${s}` }));
       lideres.forEach(l => opciones.push({ valor: `Líder de Proyecto|${l}`, texto: `🎯 Líder: ${l}` }));
-      sel.innerHTML = opciones.map(o => `<option value="${o.valor}">${o.texto}</option>`).join('');
+      sel.innerHTML = opciones.map(o => `<option value="${escapeHtml(o.valor)}">${escapeHtml(o.texto)}</option>`).join('');
       if (actual && opciones.some(o => o.valor === actual)) {
         sel.value = actual;
       } else if (opciones.length) {
@@ -2396,8 +2418,8 @@
         secLogin.style.display = 'none';
         secActiva.style.display = 'block';
         document.getElementById('infoUsuarioActivoBox').innerHTML = `
-          <div><strong>Usuario activo:</strong> ${usuarioAutenticado.usuario}</div>
-          <div style="margin-top:3px;"><strong>Rol:</strong> ${usuarioAutenticado.rol}</div>
+          <div><strong>Usuario activo:</strong> ${escapeHtml(usuarioAutenticado.usuario)}</div>
+          <div style="margin-top:3px;"><strong>Rol:</strong> ${escapeHtml(usuarioAutenticado.rol)}</div>
         `;
         const panelReset = document.getElementById('panelReseteoTonnyMacias');
         if (panelReset) {
@@ -2483,11 +2505,11 @@
       });
       lideres.forEach(l => items.push({ key: `Líder de Proyecto|${l}`, label: `🎯 Líder: ${l}` }));
 
-      sel.innerHTML = items.map(it => `<option value="${it.key}">${it.label}</option>`).join('');
+      sel.innerHTML = items.map(it => `<option value="${escapeHtml(it.key)}">${escapeHtml(it.label)}</option>`).join('');
       list.innerHTML = items.map(it => {
         const c = credencialesUsuarios[it.key];
         const estado = c && c.resetPendiente ? '🔄 Reset pendiente' : (c && c.password ? '✅ Clave configurada' : '⚪ Sin clave');
-        return `<div style="font-size:0.69rem;color:#1e293b;background:#ffffff;border:1px solid #dbeafe;border-radius:6px;padding:4px 7px;display:flex;justify-content:space-between;"><span>${it.label}</span><strong>${estado}</strong></div>`;
+        return `<div style="font-size:0.69rem;color:#1e293b;background:#ffffff;border:1px solid #dbeafe;border-radius:6px;padding:4px 7px;display:flex;justify-content:space-between;"><span>${escapeHtml(it.label)}</span><strong>${estado}</strong></div>`;
       }).join('');
     }
 
@@ -2768,7 +2790,7 @@
       const boxW = Math.max(160, Math.round(layout.W * scale));
       const boxH = Math.max(220, Math.round(layout.L * scale));
 
-      const itemsHtml = layout.colocadas.map((item, idx) => {
+      const itemsHtml = layout.colocadas.map((item) => {
         const leftPx = Math.round(item.xDesdeIzq * scale);
         const topPx = Math.round(item.yDesdeFondo * scale);
         const wPx = Math.max(36, Math.round(item.anchoM * scale));
@@ -2776,20 +2798,21 @@
         const bg = item.excedeLargo ? '#fee2e2' : (item.lado === 'izquierda' ? '#f0f9ff' : '#fffbeb');
         const borderCol = item.excedeLargo ? '#dc2626' : '#0f1c2e';
         const pesoTexto = item.pesoTon >= 1 ? `${item.pesoTon.toFixed(2)} t` : `${Math.round(item.pesoTon * 1000)} kg`;
+        const titleTxt = `${item.numero} · ${item.largo.toFixed(2)}×${item.ancho.toFixed(2)}m · ${pesoTexto}${item.nota ? ' · ' + item.nota : ''}`;
 
         return `
-          <div class="cad-pallet-item" style="left:${leftPx}px;top:${topPx}px;width:${wPx}px;height:${hPx}px;background:${bg};border-color:${borderCol};" title="${item.numero} · ${item.largo.toFixed(2)}×${item.ancho.toFixed(2)}m · ${pesoTexto}${item.nota ? ' · ' + item.nota : ''}">
-            <span class="cad-num-tag" style="font-size:0.62rem;">${item.numero.replace(/^Tarima\s+/i, 'T')}</span>
+          <div class="cad-pallet-item" style="left:${leftPx}px;top:${topPx}px;width:${wPx}px;height:${hPx}px;background:${bg};border-color:${borderCol};" title="${escapeHtml(titleTxt)}">
+            <span class="cad-num-tag" style="font-size:0.62rem;">${escapeHtml(item.numero.replace(/^Tarima\s+/i, 'T'))}</span>
             <span class="cad-dim-tag" style="font-size:0.58rem;">${item.largo.toFixed(2)}×${item.ancho.toFixed(2)}m</span>
             <span class="cad-weight-tag" style="font-size:0.58rem;">${pesoTexto}</span>
-            ${item.nota && hPx >= 46 ? `<span class="cad-note-tag" style="font-size:0.54rem;">${item.nota}</span>` : ''}
+            ${item.nota && hPx >= 46 ? `<span class="cad-note-tag" style="font-size:0.54rem;">${escapeHtml(item.nota)}</span>` : ''}
           </div>
         `;
       }).join('');
 
       return `
         <div class="vtop-wrapper">
-          <div class="vtop-header-bar">FONDO DEL CONTENEDOR ${tituloContenedor ? '· ' + tituloContenedor : ''} ${proyecto ? '(' + proyecto + ')' : ''}</div>
+          <div class="vtop-header-bar">FONDO DEL CONTENEDOR ${tituloContenedor ? '· ' + escapeHtml(tituloContenedor) : ''} ${proyecto ? '(' + escapeHtml(proyecto) + ')' : ''}</div>
           <div class="vtop-scroll">
             <div style="width:${boxW}px;">
               <div class="cad-top-cota">
@@ -2821,8 +2844,8 @@
       `;
     }
 
-    function generarHtmlBalancePeso(tarimas, pesoExtraTon, limiteTon) {
-      const layout = calcularLayoutCroquis(tarimas, 12.03, 2.35);
+    function generarHtmlBalancePeso(tarimas, pesoExtraTon, limiteTon, contLargo = 12.03, contAncho = 2.35) {
+      const layout = calcularLayoutCroquis(tarimas, contLargo, contAncho);
       const extra = Math.max(0, Number(pesoExtraTon) || 0);
       const totalTon = layout.pesoIzqTon + layout.pesoDerTon + extra;
       const diffTon = Math.abs(layout.pesoIzqTon - layout.pesoDerTon);
@@ -2869,7 +2892,7 @@
             <span>Peso total: <strong>${totalTon.toFixed(2)} t</strong>${extra > 0 ? ` (incl. +${extra.toFixed(2)} t extra)` : ''}</span>
             <span>Límite: <strong>${limiteTon.toFixed(1)} t</strong></span>
           </div>
-          <div class="balance-tip-text">${tipTxt}</div>
+          <div class="balance-tip-text">${escapeHtml(tipTxt)}</div>
         </div>
       `;
     }
@@ -2904,7 +2927,7 @@
       const list = tarimasBorrador[prefijo] || [];
       const largoInput = document.getElementById(prefijo === 'form' ? 'contLargo' : 'cargaContLargo');
       const anchoInput = document.getElementById(prefijo === 'form' ? 'contAncho' : 'cargaContAncho');
-      const proySelect = document.getElementById(prefijo === 'form' ? 'proyecto' : null);
+      const proySelect = prefijo === 'form' ? document.getElementById('proyecto') : null;
       const extraInput = document.getElementById(prefijo === 'form' ? 'formPesoExtraTon' : 'cargaPesoExtraTon');
 
       const contLargo = Number(largoInput && largoInput.value) || 12.03;
@@ -2951,7 +2974,7 @@
 
       const alertaBox = document.getElementById(prefijo === 'form' ? 'formPesoAlertaBox' : 'cargaPesoAlertaBox');
       if (alertaBox) {
-        alertaBox.innerHTML = `<div class="peso-alert-banner ${sem.nivel}">${sem.etiqueta} — ${sem.mensaje}</div>`;
+        alertaBox.innerHTML = `<div class="peso-alert-banner ${sem.nivel}">${escapeHtml(sem.etiqueta)} — ${escapeHtml(sem.mensaje)}</div>`;
       }
 
       renderizarListaTarimasBorrador(prefijo);
@@ -2974,8 +2997,8 @@
         return `
           <div class="tarima-draft-item">
             <div>
-              <div><strong>${norm.numero}</strong> ${ladoBadge} · <strong>${pesoTxt}</strong></div>
-              <div style="color:#475569;font-size:0.69rem;">${norm.largo.toFixed(2)} × ${norm.ancho.toFixed(2)} m${norm.alto ? ' × ' + norm.alto.toFixed(2) + ' m' : ''}${norm.nota ? ' · ' + norm.nota : ''}</div>
+              <div><strong>${escapeHtml(norm.numero)}</strong> ${ladoBadge} · <strong>${pesoTxt}</strong></div>
+              <div style="color:#475569;font-size:0.69rem;">${norm.largo.toFixed(2)} × ${norm.ancho.toFixed(2)} m${norm.alto ? ' × ' + norm.alto.toFixed(2) + ' m' : ''}${norm.nota ? ' · ' + escapeHtml(norm.nota) : ''}</div>
             </div>
             <div class="tarima-item-actions">
               <button type="button" class="btn-edit-tarima" onclick="abrirModalEditarTarima('${prefijo}', ${idx})" title="Editar tarima">✏️</button>
@@ -3044,6 +3067,8 @@
       editandoTarimaIdx[prefijo] = -1;
       const btnCancel = document.getElementById(prefijo === 'form' ? 'formBtnCancelarEditTarima' : 'cargaBtnCancelarEditTarima');
       if (btnCancel) btnCancel.style.display = 'none';
+      const btnSave = document.getElementById(prefijo === 'form' ? 'formBtnGuardarTarima' : 'cargaBtnGuardarTarima');
+      if (btnSave) btnSave.innerText = '+ Agregar Tarima';
     }
 
     function abrirModalEditarTarima(origen, idx) {
@@ -3112,7 +3137,7 @@
     function poblarSelectDisciplinas(selectId) {
       const sel = document.getElementById(selectId);
       if (!sel) return;
-      sel.innerHTML = DISCIPLINAS_BASE.map(d => `<option value="${d}">${d}</option>`).join('');
+      sel.innerHTML = DISCIPLINAS_BASE.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
     }
 
     function manejarSeleccionFotos(prefijo, inputEl) {
@@ -3197,8 +3222,8 @@
       listEl.innerHTML = list.map((o, idx) => `
         <div class="ot-draft-item">
           <div>
-            <div><strong>${o.codigo}</strong> · <span class="ot-disciplina-pill">${o.disciplina}</span> · <span class="ot-pallets-badge">${o.pallets} pallet(s)</span>${o.fotos && o.fotos.length ? ` · <span class="ot-photos-badge">📷 ${o.fotos.length}</span>` : ''}</div>
-            ${o.material ? `<div style="color:#475569;font-size:0.7rem;margin-top:2px;">${o.material}</div>` : ''}
+            <div><strong>${escapeHtml(o.codigo)}</strong> · <span class="ot-disciplina-pill">${escapeHtml(o.disciplina)}</span> · <span class="ot-pallets-badge">${Number(o.pallets) || 0} pallet(s)</span>${o.fotos && o.fotos.length ? ` · <span class="ot-photos-badge">📷 ${o.fotos.length}</span>` : ''}</div>
+            ${o.material ? `<div style="color:#475569;font-size:0.7rem;margin-top:2px;">${escapeHtml(o.material)}</div>` : ''}
           </div>
           <button type="button" class="btn-remove-ot" onclick="eliminarOtBorrador('${prefijo}', ${idx})">✕</button>
         </div>
@@ -3211,6 +3236,8 @@
       const tarimas = Array.isArray(c.tarimas) ? c.tarimas : [];
       const totalTon = calcularPesoTotalTon(tarimas, c.pesoExtraTon || 0);
       const limiteTon = obtenerLimitePesoTon(c.proyecto);
+      const contLargo = c.contLargo || 12.03;
+      const contAncho = c.contAncho || 2.35;
 
       document.getElementById('croquisModalTitle').innerText = `📐 Croquis Técnico · ${c.clave}`;
       ultimoCroquisExportable = {
@@ -3219,21 +3246,21 @@
         patio: c.patio,
         zona: c.zona,
         tarimas,
-        contLargo: c.contLargo || 12.03,
-        contAncho: c.contAncho || 2.35,
+        contLargo,
+        contAncho,
         totalTon,
         limiteTon
       };
 
       const html = `
         <div class="croquis-summary-strip">
-          <span>🏗️ <strong>${c.proyecto}</strong> (${obtenerTipoProyecto(c.proyecto)})</span>
-          <span>📍 ${c.patio} · ${c.zona}</span>
+          <span>🏗️ <strong>${escapeHtml(c.proyecto)}</strong> (${escapeHtml(obtenerTipoProyecto(c.proyecto))})</span>
+          <span>📍 ${escapeHtml(c.patio)} · ${escapeHtml(c.zona)}</span>
           <span>⚖️ <strong>${totalTon.toFixed(2)} / ${limiteTon.toFixed(1)} t</strong></span>
         </div>
-        ${generarHtmlCroquisPlano(tarimas, c.contLargo || 12.03, c.contAncho || 2.35, c.clave, c.proyecto)}
-        ${generarHtmlEspacioRestante(tarimas, c.contLargo || 12.03, c.contAncho || 2.35)}
-        ${generarHtmlBalancePeso(tarimas, c.pesoExtraTon || 0, limiteTon)}
+        ${generarHtmlCroquisPlano(tarimas, contLargo, contAncho, c.clave, c.proyecto)}
+        ${generarHtmlEspacioRestante(tarimas, contLargo, contAncho)}
+        ${generarHtmlBalancePeso(tarimas, c.pesoExtraTon || 0, limiteTon, contLargo, contAncho)}
         <div class="croquis-pdf-bar">
           <button type="button" class="btn-descargar-pdf" onclick="imprimirCroquisComoPdf()">🖨️ Imprimir / Guardar Croquis en PDF</button>
         </div>
@@ -3258,15 +3285,15 @@
       }
       const filasTarimas = (d.tarimas || []).map((t, i) => {
         const norm = normalizarTarima(t, i);
-        return `<tr><td>${norm.numero}</td><td>${norm.lado}</td><td>${norm.largo.toFixed(2)}×${norm.ancho.toFixed(2)} m</td><td>${norm.pesoTon.toFixed(2)} t</td><td>${norm.nota || '-'}</td></tr>`;
+        return `<tr><td>${escapeHtml(norm.numero)}</td><td>${escapeHtml(norm.lado)}</td><td>${norm.largo.toFixed(2)}×${norm.ancho.toFixed(2)} m</td><td>${norm.pesoTon.toFixed(2)} t</td><td>${escapeHtml(norm.nota || '-')}</td></tr>`;
       }).join('');
 
       win.document.write(`
-        <!DOCTYPE html><html><head><title>Croquis ${d.clave}</title>
+        <!DOCTYPE html><html><head><title>Croquis ${escapeHtml(d.clave)}</title>
         <style>body{font-family:Arial,sans-serif;padding:20px;color:#0f1c2e;}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;}th{background:#0f1c2e;color:#fff;}</style>
         </head><body>
-        <h2>Croquis de Estiba · ${d.clave}</h2>
-        <p><strong>Proyecto:</strong> ${d.proyecto} | <strong>Ubicación:</strong> ${d.patio} - ${d.zona} | <strong>Peso total:</strong> ${d.totalTon.toFixed(2)} / ${d.limiteTon.toFixed(1)} t</p>
+        <h2>Croquis de Estiba · ${escapeHtml(d.clave)}</h2>
+        <p><strong>Proyecto:</strong> ${escapeHtml(d.proyecto)} | <strong>Ubicación:</strong> ${escapeHtml(d.patio)} - ${escapeHtml(d.zona)} | <strong>Peso total:</strong> ${d.totalTon.toFixed(2)} / ${d.limiteTon.toFixed(1)} t</p>
         ${generarHtmlCroquisPlano(d.tarimas, d.contLargo, d.contAncho, d.clave, d.proyecto)}
         <table><thead><tr><th>Tarima</th><th>Lado</th><th>Dimensiones</th><th>Peso</th><th>OT / Material</th></tr></thead><tbody>${filasTarimas || '<tr><td colspan="5">Sin tarimas registradas</td></tr>'}</tbody></table>
         <script>window.onload=function(){window.print();};<\/script>
@@ -3287,12 +3314,12 @@
         return `
           <div class="ot-item-card" onclick="abrirDetalleOt(${idx}, ${otIdx})">
             <div class="ot-item-top">
-              <span class="ot-code">${ot.codigo}</span>
-              <span class="ot-disciplina-pill">${ot.disciplina || 'General'}</span>
-              <span class="ot-pallets-badge">${ot.pallets || 0} pallet(s)</span>
+              <span class="ot-code">${escapeHtml(ot.codigo)}</span>
+              <span class="ot-disciplina-pill">${escapeHtml(ot.disciplina || 'General')}</span>
+              <span class="ot-pallets-badge">${Number(ot.pallets) || 0} pallet(s)</span>
               ${nFotos ? `<span class="ot-photos-badge">📷 ${nFotos} foto(s)</span>` : ''}
             </div>
-            <div class="ot-item-desc">${ot.material || 'Sin descripción adicional de material.'}</div>
+            <div class="ot-item-desc">${escapeHtml(ot.material || 'Sin descripción adicional de material.')}</div>
             <div class="ot-item-hint">Toca para ver detalle y evidencias →</div>
           </div>
         `;
@@ -3320,7 +3347,7 @@
         const titulo = typeof f === 'object' && f && f.nombre ? f.nombre : `${ot.codigo} - Foto ${fIdx + 1}`;
         return `
           <div class="ot-gallery-thumb-wrap">
-            <img src="${src}" alt="${titulo}" class="ot-gallery-photo" onclick="abrirZoomFoto('${titulo.replace(/'/g, "\\'")}', '${src.replace(/'/g, "\\'")}')">
+            <img src="${escapeHtml(src)}" alt="${escapeHtml(titulo)}" class="ot-gallery-photo" onclick="abrirZoomFoto('${escapeJsSingle(titulo)}', '${escapeJsSingle(src)}')">
             <button type="button" class="ot-photo-del-btn" onclick="event.stopPropagation(); eliminarFotoDeOt(${contIdx}, ${otIdx}, ${fIdx})" title="Eliminar foto">✕</button>
           </div>
         `;
@@ -3329,14 +3356,14 @@
       document.getElementById('detalleOtContenido').innerHTML = `
         <div class="ot-detail-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-            <strong>${ot.codigo}</strong>
-            <span class="ot-disciplina-pill">${ot.disciplina || 'General'}</span>
+            <strong>${escapeHtml(ot.codigo)}</strong>
+            <span class="ot-disciplina-pill">${escapeHtml(ot.disciplina || 'General')}</span>
           </div>
           <div class="ot-detail-grid">
-            <div class="ot-detail-box"><span class="ot-detail-label">Proyecto</span><span class="ot-detail-val">${c.proyecto}</span></div>
-            <div class="ot-detail-box"><span class="ot-detail-label">Pallets / Tarimas</span><span class="ot-detail-val">${ot.pallets || 0}</span></div>
+            <div class="ot-detail-box"><span class="ot-detail-label">Proyecto</span><span class="ot-detail-val">${escapeHtml(c.proyecto)}</span></div>
+            <div class="ot-detail-box"><span class="ot-detail-label">Pallets / Tarimas</span><span class="ot-detail-val">${Number(ot.pallets) || 0}</span></div>
           </div>
-          <div style="margin-top:8px;font-size:0.78rem;color:#334155;"><strong>Material / Tarima:</strong> ${ot.material || 'Sin especificar'}</div>
+          <div style="margin-top:8px;font-size:0.78rem;color:#334155;"><strong>Material / Tarima:</strong> ${escapeHtml(ot.material || 'Sin especificar')}</div>
         </div>
         <div class="ot-detail-photos-box">
           <div class="ot-detail-photos-header">
@@ -3393,9 +3420,9 @@
       const supEl = document.getElementById('supervisor');
       const lidEl = document.getElementById('liderProyecto');
 
-      proyEl.innerHTML = proyectos.map(p => `<option value="${p.nombre}">${p.nombre} (${p.tipo} · ${obtenerLimitePesoTon(p.nombre).toFixed(1)}t)</option>`).join('');
-      supEl.innerHTML = supervisores.map(s => `<option value="${s}">${s}</option>`).join('');
-      lidEl.innerHTML = lideres.map(l => `<option value="${l}">${l}</option>`).join('');
+      proyEl.innerHTML = proyectos.map(p => `<option value="${escapeHtml(p.nombre)}">${escapeHtml(p.nombre)} (${escapeHtml(p.tipo)} · ${obtenerLimitePesoTon(p.nombre).toFixed(1)}t)</option>`).join('');
+      supEl.innerHTML = supervisores.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      lidEl.innerHTML = lideres.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
 
       const normProy = normalizarNombreProyectoUnificado(proyectoSel);
       if (normProy && proyectos.some(p => p.nombre === normProy)) {
@@ -3409,6 +3436,7 @@
 
     function abrirModalNuevo() {
       if (!verificarPermisoMovimiento()) return;
+      cancelarEdicionTarima('form');
       document.getElementById('modalTitle').innerText = 'Nuevo Contenedor';
       document.getElementById('editIndex').value = '';
       document.getElementById('clave').value = '';
@@ -3436,6 +3464,7 @@
       if (!verificarPermisoMovimiento()) return;
       const c = contenedores[idx];
       if (!c) return;
+      cancelarEdicionTarima('form');
       document.getElementById('modalTitle').innerText = `Editar Contenedor · ${c.clave}`;
       document.getElementById('editIndex').value = idx;
       document.getElementById('clave').value = c.clave;
@@ -3481,7 +3510,7 @@
       const pesoExtraTon = parseFloat(document.getElementById('formPesoExtraTon').value) || 0;
 
       const existente = idxRaw !== '' ? contenedores[Number(idxRaw)] : null;
-      const registro = {
+      const nuevoObj = {
         clave,
         capacidad,
         contLargo,
@@ -3494,20 +3523,20 @@
         zona,
         llenado,
         material,
-        ots: otsBorrador.form.slice(),
-        tarimas: tarimasBorrador.form.slice(),
+        tarimas: tarimasBorrador.form.map((t, i) => normalizarTarima(t, i)),
+        ots: JSON.parse(JSON.stringify(otsBorrador.form)),
         pesoExtraTon,
         enviadoObra: existente ? Boolean(existente.enviadoObra) : false,
-        fechaEnvioObra: existente ? (existente.fechaEnvioObra || null) : null,
-        usuarioEnvioObra: existente ? (existente.usuarioEnvioObra || null) : null
+        fechaEnvioObra: existente ? existente.fechaEnvioObra : null,
+        usuarioEnvioObra: existente ? existente.usuarioEnvioObra : null
       };
 
       if (idxRaw !== '') {
-        contenedores[Number(idxRaw)] = registro;
+        contenedores[Number(idxRaw)] = nuevoObj;
         registrarCambioYGuardar(`Editado ${clave}`);
       } else {
-        contenedores.push(registro);
-        registrarCambioYGuardar(`Nuevo contenedor ${clave}`);
+        contenedores.push(nuevoObj);
+        registrarCambioYGuardar(`Creado ${clave}`);
       }
 
       cerrarModal('modalForm');
@@ -3518,6 +3547,7 @@
       if (!verificarPermisoMovimiento()) return;
       const c = contenedores[idx];
       if (!c) return;
+      cancelarEdicionTarima('carga');
       document.getElementById('cargaIndex').value = idx;
       document.getElementById('cargaClaveTag').innerText = `· ${c.clave}`;
       document.getElementById('cargaContLargo').value = c.contLargo || 12.03;
@@ -3546,8 +3576,8 @@
       c.contLargo = parseFloat(document.getElementById('cargaContLargo').value) || c.contLargo || 12.03;
       c.contAncho = parseFloat(document.getElementById('cargaContAncho').value) || c.contAncho || 2.35;
       c.pesoExtraTon = parseFloat(document.getElementById('cargaPesoExtraTon').value) || 0;
-      c.tarimas = tarimasBorrador.carga.slice();
-      c.ots = otsBorrador.carga.slice();
+      c.tarimas = tarimasBorrador.carga.map((t, i) => normalizarTarima(t, i));
+      c.ots = JSON.parse(JSON.stringify(otsBorrador.carga));
       c.llenado = Math.max(0, Math.min(100, Math.round(Number(document.getElementById('cargaLlenadoNum').value) || 0)));
       c.material = document.getElementById('cargaMaterial').value.trim();
 
@@ -3561,47 +3591,10 @@
       const c = contenedores[idx];
       if (!c) return;
       const actual = Number(c.llenado) || 0;
-      if (actual <= 0) c.llenado = 50;
+      if (actual === 0) c.llenado = 50;
       else if (actual < 100) c.llenado = 100;
       else c.llenado = 0;
-
-      registrarCambioYGuardar(`Estatus cambiado en ${c.clave} a ${c.llenado}%`);
-      renderizarTodo();
-    }
-
-    function enviarContenedorAProyectoObra(idx) {
-      if (!verificarPermisoMovimiento()) return;
-      const c = contenedores[idx];
-      if (!c) return;
-      c.enviadoObra = true;
-      c.fechaEnvioObra = new Date().toLocaleString('es-MX');
-      c.usuarioEnvioObra = usuarioAutenticado ? usuarioAutenticado.usuario : 'Operador';
-      registrarCambioYGuardar(`Enviado a obra ${c.clave} (${c.proyecto})`);
-      renderizarTodo();
-      mostrarAvisoApp(`Contenedor ${c.clave} enviado a la carpeta del proyecto ${c.proyecto}.`);
-    }
-
-    function regresarContenedorAPatio(idx) {
-      if (!verificarPermisoMovimiento()) return;
-      const c = contenedores[idx];
-      if (!c) return;
-      c.enviadoObra = false;
-      c.fechaEnvioObra = null;
-      c.usuarioEnvioObra = null;
-      if (!c.patio || (c.patio !== 'Patio 1' && c.patio !== 'Patio 2')) c.patio = 'Patio 2';
-      c.zona = normalizarZonaEstiba(c.zona);
-      registrarCambioYGuardar(`Regresado a patio ${c.clave}`);
-      renderizarTodo();
-      mostrarAvisoApp(`Contenedor ${c.clave} regresado a ${c.patio} · ${c.zona}.`);
-    }
-
-    function eliminarContenedor(idx) {
-      if (!verificarPermisoMovimiento()) return;
-      const c = contenedores[idx];
-      if (!c) return;
-      if (!confirm(`¿Eliminar el contenedor ${c.clave}?`)) return;
-      contenedores.splice(idx, 1);
-      registrarCambioYGuardar(`Eliminado ${c.clave}`);
+      registrarCambioYGuardar(`Estatus de ${c.clave} -> ${c.llenado}%`);
       renderizarTodo();
     }
 
@@ -3625,141 +3618,72 @@
       c.patio = document.getElementById('nuevoPatio').value;
       c.zona = normalizarZonaEstiba(document.getElementById('nuevaZona').value);
       c.enviadoObra = false;
-      registrarCambioYGuardar(`Movido ${c.clave} a ${c.patio} · ${c.zona}`);
+      registrarCambioYGuardar(`Movido ${c.clave} a ${c.patio} / ${c.zona}`);
       cerrarModal('modalMover');
       renderizarTodo();
     }
 
-    function seleccionarPatio(patio) {
-      filtroPatio = patio;
-      document.querySelectorAll('.patio-pill').forEach(btn => btn.classList.remove('active'));
-      const idMap = { 'Todos': 'tab-todos', 'Patio 1': 'tab-patio1', 'Patio 2': 'tab-patio2' };
-      const el = document.getElementById(idMap[patio]);
-      if (el) el.classList.add('active');
-      const selTop = document.getElementById('topFiltroPatio');
-      if (selTop && selTop.value !== patio) selTop.value = patio;
+    function enviarContenedorAProyectoObra(idx) {
+      if (!verificarPermisoMovimiento()) return;
+      const c = contenedores[idx];
+      if (!c) return;
+      c.enviadoObra = true;
+      c.fechaEnvioObra = new Date().toLocaleString('es-MX');
+      c.usuarioEnvioObra = usuarioAutenticado ? usuarioAutenticado.usuario : 'Supervisor';
+      registrarCambioYGuardar(`Enviado a obra ${c.clave} (${c.proyecto})`);
+      renderizarTodo();
+      mostrarAvisoApp(`Contenedor ${c.clave} enviado a la carpeta del proyecto "${c.proyecto}".`);
+    }
+
+    function regresarContenedorAPatio(idx) {
+      if (!verificarPermisoMovimiento()) return;
+      const c = contenedores[idx];
+      if (!c) return;
+      c.enviadoObra = false;
+      if (!c.patio || (c.patio !== 'Patio 1' && c.patio !== 'Patio 2')) c.patio = 'Patio 2';
+      c.zona = normalizarZonaEstiba(c.zona);
+      registrarCambioYGuardar(`Regresado a patio ${c.clave}`);
+      renderizarTodo();
+      mostrarAvisoApp(`Contenedor ${c.clave} regresado a ${c.patio} (${c.zona}).`);
+    }
+
+    function eliminarContenedor(idx) {
+      if (!verificarPermisoMovimiento()) return;
+      const c = contenedores[idx];
+      if (!c) return;
+      if (!confirm(`¿Eliminar el contenedor ${c.clave}?`)) return;
+      contenedores.splice(idx, 1);
+      registrarCambioYGuardar(`Eliminado ${c.clave}`);
       renderizarTodo();
     }
 
-    function seleccionarZona(zona) {
-      filtroZona = zona;
-      document.querySelectorAll('.zona-chip').forEach(btn => btn.classList.remove('active'));
-      const el = document.getElementById(`zona-${zona}`);
-      if (el) el.classList.add('active');
-      const selTop = document.getElementById('topFiltroZona');
-      if (selTop && selTop.value !== zona) selTop.value = zona;
-      renderizarTodo();
-    }
-
-    function seleccionarNivel(nivel) {
-      filtroNivel = nivel;
-      document.querySelectorAll('.nivel-chip').forEach(btn => btn.classList.remove('active'));
-      const el = document.getElementById(`nivel-${nivel}`);
-      if (el) el.classList.add('active');
-      const selTop = document.getElementById('topFiltroEstado');
-      if (selTop && (nivel === 'Arriba' || nivel === 'Abajo')) selTop.value = nivel;
-      renderizarTodo();
-    }
-
-    function seleccionarProyecto(proy) {
-      filtroProyecto = proy;
-      const selTop = document.getElementById('topFiltroProyecto');
-      if (selTop && selTop.value !== proy) selTop.value = proy;
-      renderizarTodo();
-    }
-
-    function aplicarFiltroDesdeBarraSuperior(tipo, valor) {
-      if (tipo === 'patio') {
-        if (valor === 'Enviados') {
-          alternarSeccionEnviados(true);
-          return;
-        }
-        seleccionarPatio(valor);
-      } else if (tipo === 'proyecto') {
-        seleccionarProyecto(valor);
-      } else if (tipo === 'zona') {
-        seleccionarZona(valor);
-      } else if (tipo === 'estado') {
-        if (valor === 'Arriba' || valor === 'Abajo') {
-          seleccionarNivel(valor);
-        } else {
-          filtroNivel = 'Todos';
-          document.querySelectorAll('.nivel-chip').forEach(btn => btn.classList.remove('active'));
-          document.getElementById('nivel-Todos')?.classList.add('active');
-          renderizarTodo();
-        }
-      }
-    }
-
-    function limpiarFiltrosBarraSuperior() {
-      filtroPatio = 'Todos';
-      filtroZona = 'Todas';
-      filtroNivel = 'Todos';
-      filtroProyecto = 'Todos';
-      textoBusqueda = '';
-      const searchInp = document.getElementById('searchInput');
-      if (searchInp) searchInp.value = '';
-      if (document.getElementById('topFiltroPatio')) document.getElementById('topFiltroPatio').value = 'Todos';
-      if (document.getElementById('topFiltroProyecto')) document.getElementById('topFiltroProyecto').value = 'Todos';
-      if (document.getElementById('topFiltroZona')) document.getElementById('topFiltroZona').value = 'Todas';
-      if (document.getElementById('topFiltroEstado')) document.getElementById('topFiltroEstado').value = 'Todos';
-      document.querySelectorAll('.patio-pill').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-todos')?.classList.add('active');
-      document.querySelectorAll('.zona-chip').forEach(b => b.classList.remove('active'));
-      document.getElementById('zona-Todas')?.classList.add('active');
-      document.querySelectorAll('.nivel-chip').forEach(b => b.classList.remove('active'));
-      document.getElementById('nivel-Todos')?.classList.add('active');
-      renderizarTodo();
-    }
-
-    function manejarBusqueda() {
-      const inp = document.getElementById('searchInput');
-      textoBusqueda = (inp ? inp.value : '').trim();
-      const bar = document.getElementById('searchSuggestionBar');
-      const chip = document.getElementById('suggestionChipBtn');
-      if (textoBusqueda.length >= 2 && bar && chip) {
-        bar.classList.add('visible');
-        chip.innerText = `Buscar "${textoBusqueda}"`;
-      } else if (bar) {
-        bar.classList.remove('visible');
-      }
-      renderizarTodo();
-    }
-
-    function aplicarSugerenciaBusqueda() {
-      renderizarTodo();
-    }
-
-    function alternarSeccionEnviados(forzarEstado = null) {
+    function alternarSeccionEnviados(forzarEstado) {
       if (typeof forzarEstado === 'boolean') mostrarSeccionEnviados = forzarEstado;
       else mostrarSeccionEnviados = !mostrarSeccionEnviados;
 
       const sec = document.getElementById('seccionProyectosEnviados');
       const card = document.getElementById('cardProyectosEnviados');
       const hint = document.getElementById('btnToggleEnviadosHint');
-
       if (sec) sec.classList.toggle('visible', mostrarSeccionEnviados);
       if (card) card.classList.toggle('active-view', mostrarSeccionEnviados);
       if (hint) hint.innerText = mostrarSeccionEnviados ? 'Ocultar ↑' : 'Ver carpetas →';
-
-      if (mostrarSeccionEnviados) {
-        renderizarCarpetasEnviados();
-        sec?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+      renderizarCarpetasEnviados();
     }
 
-    function alternarCarpetaProyecto(nombreProy) {
-      carpetasColapsadas[nombreProy] = !carpetasColapsadas[nombreProy];
+    function alternarCarpetaProyecto(nombreProyecto) {
+      carpetasColapsadas[nombreProyecto] = !carpetasColapsadas[nombreProyecto];
       renderizarCarpetasEnviados();
     }
 
     function renderizarCarpetasEnviados() {
-      const cont = document.getElementById('carpetasEnviadosContainer');
-      if (!cont) return;
+      const container = document.getElementById('carpetasEnviadosContainer');
+      if (!container) return;
+      const enviados = contenedores
+        .map((c, idx) => ({ c, idx }))
+        .filter(({ c }) => Boolean(c.enviadoObra));
 
-      const enviados = contenedores.map((c, idx) => ({ c, idx })).filter(x => Boolean(x.c.enviadoObra));
       if (!enviados.length) {
-        cont.innerHTML = `<div class="ot-empty-msg">Aún no hay contenedores enviados a proyectos de obra. Cuando un contenedor llegue al 100%, usa el botón <strong>🚚 Enviar a obra</strong>.</div>`;
+        container.innerHTML = `<div class="ot-empty-msg">Aún no hay contenedores enviados a obra. Los contenedores al 100% muestran el botón <strong>🚚 Enviar a obra</strong>.</div>`;
         return;
       }
 
@@ -3770,255 +3694,20 @@
         grupos[proy].push({ c, idx });
       });
 
-      cont.innerHTML = Object.keys(grupos).sort().map(proy => {
-        const lista = grupos[proy];
+      container.innerHTML = Object.keys(grupos).sort().map(proy => {
+        const items = grupos[proy];
         const colapsada = Boolean(carpetasColapsadas[proy]);
+        const tarjetasHtml = items.map(({ c, idx }) => renderizarTarjetaContenedor(c, idx, true)).join('');
         return `
           <div class="carpeta-proyecto-box">
-            <div class="carpeta-proyecto-header" onclick="alternarCarpetaProyecto('${proy.replace(/'/g, "\\'")}')">
-              <div class="carpeta-proyecto-title">
-                <span>${colapsada ? '📁' : '📂'}</span>
-                <span>Proyecto: ${proy}</span>
-              </div>
-              <span class="carpeta-proyecto-meta">${lista.length} contenedor(es)</span>
+            <div class="carpeta-proyecto-header" onclick="alternarCarpetaProyecto('${escapeJsSingle(proy)}')">
+              <div class="carpeta-proyecto-title">📂 ${escapeHtml(proy)}</div>
+              <div class="carpeta-proyecto-meta">${items.length} contenedor(es) · ${colapsada ? 'Mostrar' : 'Ocultar'}</div>
             </div>
-            <div class="carpeta-proyecto-body" style="display:${colapsada ? 'none' : 'block'};">
-              ${lista.map(({ c, idx }) => construirTarjetaContenedorHtml(c, idx, true)).join('')}
-            </div>
+            <div class="carpeta-proyecto-body" style="display:${colapsada ? 'none' : 'block'};">${tarjetasHtml}</div>
           </div>
         `;
       }).join('');
-    }
-
-    function construirTarjetaContenedorHtml(c, idx, esEnviado = false) {
-      const pct = Math.max(0, Math.min(100, Math.round(Number(c.llenado) || 0)));
-      const est = obtenerEstadoPorLlenado(pct);
-      const { zonaBase, nivel } = separarZonaYNivel(c.zona);
-      const colorHex = c.color || '#2563EB';
-      const nombreColor = obtenerNombreColor(colorHex);
-      const bgBox = hexToRgba(colorHex, 0.14);
-      const borderBox = hexToRgba(colorHex, 0.55);
-      const oscuro = esColorOscuro(colorHex);
-      const textMainColor = oscuro ? '#0f1c2e' : '#0f1c2e';
-
-      const tarimas = Array.isArray(c.tarimas) ? c.tarimas : [];
-      const totalTon = calcularPesoTotalTon(tarimas, c.pesoExtraTon || 0);
-      const limiteTon = obtenerLimitePesoTon(c.proyecto);
-      const sem = obtenerSemaforoPeso(totalTon, limiteTon);
-      const ots = Array.isArray(c.ots) ? c.ots : [];
-      const totalPallets = ots.reduce((s, o) => s + (Number(o.pallets) || 0), 0);
-      const totalFotos = ots.reduce((s, o) => s + (Array.isArray(o.fotos) ? o.fotos.length : 0), 0);
-
-      const nivelBadge = nivel === 'Arriba'
-        ? `<span class="tag-nivel-arriba">⬆️ ${nivel}</span>`
-        : `<span class="tag-nivel-abajo">⬇️ ${nivel}</span>`;
-
-      const tipoProy = obtenerTipoProyecto(c.proyecto);
-      const tipoBadge = tipoProy === 'Internacional'
-        ? `<span class="tag-tipo-intl">🌐 Intl (${limiteTon.toFixed(0)}t)</span>`
-        : `<span class="tag-tipo-nac">🇲🇽 Nac (${limiteTon.toFixed(0)}t)</span>`;
-
-      const botonEnviarObraHtml = (!esEnviado && pct === 100)
-        ? `<button type="button" class="btn-enviar-obra" onclick="enviarContenedorAProyectoObra(${idx})">🚚 Enviar a obra</button>`
-        : '';
-
-      const botonRegresarPatioHtml = esEnviado
-        ? `<button type="button" class="btn-regresar-patio" onclick="regresarContenedorAPatio(${idx})">↩️ Regresar a patio</button>`
-        : '';
-
-      return `
-        <article class="cont-card" style="background:${bgBox};border-color:${borderBox};color:${textMainColor};">
-          <div class="cont-header">
-            <div class="cont-clave">${c.clave}</div>
-            <div class="status-area">
-              <button type="button" class="btn-status-pulse ${est.pulse}" onclick="ciclarEstadoRapido(${idx})" title="Cambiar estatus rápido">${est.icono}</button>
-              <span class="badge-status ${est.clase}">${est.texto}</span>
-            </div>
-          </div>
-
-          <div class="tags-row">
-            <span class="tag-patio">${c.patio || 'Patio 2'}</span>
-            <span class="tag-zona">${zonaBase}</span>
-            ${nivelBadge}
-            <span class="tag-capacidad">${c.capacidad || '40 pies'}</span>
-            ${tipoBadge}
-            ${totalPallets > 0 ? `<span class="tag-pallets">📦 ${totalPallets} pallet(s)</span>` : ''}
-            ${esEnviado ? `<span class="tag-enviado-obra">🚚 Enviado a obra${c.fechaEnvioObra ? ' · ' + c.fechaEnvioObra : ''}</span>` : ''}
-          </div>
-
-          <div class="project-info-box" style="background:${hexToRgba(colorHex, 0.22)};border-color:${borderBox};">
-            <div class="project-info-top">
-              <div class="project-info-main">
-                <span>🏗️</span>
-                <strong>${c.proyecto}</strong>
-              </div>
-              <span class="color-swatch-pill">
-                <span class="color-dot" style="background:${colorHex};"></span>
-                ${nombreColor}
-              </span>
-            </div>
-            <div class="project-roles-grid">
-              <div class="project-role-item">
-                <span class="project-role-label">Supervisor</span>
-                <span class="project-role-value">${c.supervisor || SUPERVISORES_BASE[0]}</span>
-              </div>
-              <div class="project-role-item">
-                <span class="project-role-label">Líder de Proyecto</span>
-                <span class="project-role-value">${c.liderProyecto || LIDERES_BASE[0]}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="peso-monitor-box semaforo-${sem.nivel}">
-            <div class="peso-monitor-top">
-              <span>⚖️ Peso: <strong>${totalTon.toFixed(2)} t</strong> / ${limiteTon.toFixed(1)} t</span>
-              <span class="semaforo-pill">${sem.etiqueta}</span>
-            </div>
-            <div class="peso-alert-banner ${sem.nivel}">${sem.mensaje}</div>
-          </div>
-
-          <button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquisContenedor(${idx})">
-            <div class="croquis-trigger-main">
-              <span class="croquis-trigger-title">📐 Croquis Plano a Escala (${tarimas.length} tarima${tarimas.length === 1 ? '' : 's'})</span>
-              <span class="croquis-trigger-sub">${c.contLargo || 12.03} m × ${c.contAncho || 2.35} m · Balance Izq/Der y espacio libre</span>
-            </div>
-            <span class="croquis-trigger-action">Ver plano →</span>
-          </button>
-
-          <button type="button" class="ot-trigger-btn" onclick="abrirModalOtsContenedor(${idx})">
-            <div class="ot-trigger-main">
-              <span class="ot-trigger-title">📋 Órdenes de Trabajo (${ots.length}) · 📷 ${totalFotos} foto(s)</span>
-              <span class="ot-trigger-sub">${ots.length ? ots.map(o => o.codigo).join(', ') : 'Sin OTs registradas · Toca para agregar'}</span>
-            </div>
-            <span class="ot-trigger-action">Ver OTs →</span>
-          </button>
-
-          <div class="material-box">
-            <div class="material-comment ${c.material ? '' : 'sin-material'}">
-              ${c.material ? `📝 ${c.material}` : '✓ Sin observaciones adicionales de material'}
-            </div>
-            <div class="fill-header">
-              <span>Nivel de llenado</span>
-              <span>${pct}%</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill ${est.fill}" style="width:${pct}%;"></div>
-            </div>
-          </div>
-
-          <div class="cont-actions-inline">
-            ${botonEnviarObraHtml}
-            ${botonRegresarPatioHtml}
-            ${!esEnviado ? `<button type="button" class="btn-mover-wide" onclick="abrirModalMover(${idx})">↔️ Mover</button>` : ''}
-            <button type="button" class="btn-carga-rapida" onclick="abrirModalCarga(${idx})">📦 Carga / Tarimas</button>
-            <button type="button" class="btn-icon-action" onclick="abrirModalEditar(${idx})" title="Editar contenedor">✏️</button>
-            <button type="button" class="btn-icon-action" onclick="eliminarContenedor(${idx})" title="Eliminar contenedor">🗑️</button>
-          </div>
-        </article>
-      `;
-    }
-
-    function actualizarEstadisticasYProyectos() {
-      const activos = contenedores.filter(c => !c.enviadoObra);
-      const enviados = contenedores.filter(c => Boolean(c.enviadoObra));
-      const p1 = activos.filter(c => c.patio === 'Patio 1').length;
-      const p2 = activos.filter(c => c.patio === 'Patio 2').length;
-      const proyActivosSet = new Set(activos.map(c => normalizarNombreProyectoUnificado(c.proyecto)).filter(Boolean));
-      const proyEnviadosSet = new Set(enviados.map(c => normalizarNombreProyectoUnificado(c.proyecto)).filter(Boolean));
-
-      document.getElementById('totalCount').innerText = activos.length;
-      document.getElementById('totalSubhint').innerText = `En patios activos (${enviados.length} enviados)`;
-      document.getElementById('patio1Count').innerText = p1;
-      document.getElementById('patio2Count').innerText = p2;
-      document.getElementById('proyectosCount').innerText = proyActivosSet.size;
-      document.getElementById('proyectosEnviadosCount').innerText = enviados.length;
-      document.getElementById('proyectosEnviadosResumen').innerText = enviados.length
-        ? `${proyEnviadosSet.size} carpeta(s) de proyecto con despachos`
-        : 'Sin despachos a obra registrados aún';
-
-      const chipsDiv = document.getElementById('filtroProyectosChips');
-      const selTopProy = document.getElementById('topFiltroProyecto');
-      const nombresProy = proyectos.map(p => p.nombre);
-
-      if (chipsDiv) {
-        chipsDiv.innerHTML = `<span class="zona-label">PROYECTO</span>` +
-          ['Todos', ...nombresProy].map(nombre => {
-            const active = filtroProyecto === nombre ? 'active' : '';
-            return `<button type="button" class="proyecto-chip ${active}" onclick="seleccionarProyecto('${nombre.replace(/'/g, "\\'")}')">${nombre}</button>`;
-          }).join('');
-      }
-
-      if (selTopProy) {
-        const prev = filtroProyecto;
-        selTopProy.innerHTML = `<option value="Todos">Proyecto: Todos</option>` +
-          nombresProy.map(nombre => `<option value="${nombre}">${nombre}</option>`).join('');
-        selTopProy.value = nombresProy.includes(prev) ? prev : 'Todos';
-      }
-    }
-
-    function renderizarTodo() {
-      normalizarColeccionProyectos();
-      actualizarEstadisticasYProyectos();
-      actualizarBarraSesion();
-      actualizarIndicadoresRed();
-
-      const zonasContainer = document.getElementById('zonasContainer');
-      if (!zonasContainer) return;
-
-      const q = limpiarTextoClave(textoBusqueda);
-      const selEstadoTop = document.getElementById('topFiltroEstado')?.value || 'Todos';
-
-      const filtrados = contenedores
-        .map((c, idx) => ({ c, idx }))
-        .filter(({ c }) => {
-          if (c.enviadoObra) return false;
-          if (filtroPatio !== 'Todos' && c.patio !== filtroPatio) return false;
-
-          const { zonaBase, nivel } = separarZonaYNivel(c.zona);
-          if (filtroZona !== 'Todas' && zonaBase !== filtroZona) return false;
-          if (filtroNivel !== 'Todos' && nivel !== filtroNivel) return false;
-          if (selEstadoTop === 'Solo100' && (Number(c.llenado) || 0) < 100) return false;
-
-          const proyNorm = normalizarNombreProyectoUnificado(c.proyecto);
-          if (filtroProyecto !== 'Todos' && proyNorm !== filtroProyecto) return false;
-
-          if (q) {
-            const otsTexto = (Array.isArray(c.ots) ? c.ots : []).map(o => `${o.codigo || ''} ${o.disciplina || ''} ${o.material || ''}`).join(' ');
-            const blob = limpiarTextoClave(`${c.clave} ${c.patio} ${c.zona} ${proyNorm} ${c.supervisor || ''} ${c.liderProyecto || ''} ${c.material || ''} ${otsTexto}`);
-            if (!blob.includes(q)) return false;
-          }
-          return true;
-        });
-
-      const zonasAMostrar = filtroZona === 'Todas' ? ZONAS_BASE : [filtroZona];
-      let htmlFinal = '';
-
-      zonasAMostrar.forEach(zBase => {
-        const itemsZona = filtrados.filter(({ c }) => separarZonaYNivel(c.zona).zonaBase === zBase);
-        if (!itemsZona.length && (q || filtroProyecto !== 'Todos' || filtroNivel !== 'Todos' || selEstadoTop === 'Solo100')) {
-          return;
-        }
-        htmlFinal += `
-          <div class="zona-block">
-            <div class="zona-block-header">
-              <div class="zona-block-left">
-                <span class="zona-block-title">${zBase}</span>
-              </div>
-              <span class="zona-block-count">${itemsZona.length} contenedor(es)</span>
-            </div>
-            ${itemsZona.length
-              ? itemsZona.map(({ c, idx }) => construirTarjetaContenedorHtml(c, idx, false)).join('')
-              : `<div class="ot-empty-msg" style="padding:0.25rem 0.4rem;">Sin contenedores en ${zBase} con el filtro actual.</div>`
-            }
-          </div>
-        `;
-      });
-
-      zonasContainer.innerHTML = htmlFinal || `<div class="ot-empty-msg">No se encontraron contenedores con los filtros seleccionados.</div>`;
-
-      if (mostrarSeccionEnviados) {
-        renderizarCarpetasEnviados();
-      }
     }
 
     function abrirModalProyectos() {
@@ -4028,17 +3717,14 @@
     }
 
     function renderizarListaProyectosModal() {
-      const div = document.getElementById('listaProyectosModal');
-      if (!div) return;
-      div.innerHTML = proyectos.map((p, idx) => {
-        const esBase = PROYECTOS_BASE.some(b => b.nombre === p.nombre);
+      const list = document.getElementById('listaProyectosModal');
+      if (!list) return;
+      list.innerHTML = proyectos.map((p, i) => {
+        const lim = obtenerLimitePesoTon(p.nombre);
         return `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:0.78rem;">
-            <div>
-              <strong>${p.nombre}</strong>
-              <span class="tag-capacidad" style="margin-left:6px;">${p.tipo} · ${obtenerLimitePesoTon(p.nombre).toFixed(1)} t</span>
-            </div>
-            ${!esBase ? `<button type="button" class="btn-remove-ot" onclick="eliminarProyecto(${idx})">✕</button>` : ''}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:0.8rem;">
+            <div><strong>${escapeHtml(p.nombre)}</strong> <span style="color:#0369a1;font-weight:700;">(${escapeHtml(p.tipo)} · ${lim.toFixed(1)} t)</span></div>
+            <button type="button" class="btn-remove-ot" onclick="eliminarProyectoModal(${i})">✕</button>
           </div>
         `;
       }).join('');
@@ -4047,54 +3733,51 @@
     function agregarProyectoDesdeModal(e) {
       e.preventDefault();
       if (!verificarPermisoMovimiento()) return;
-      const inp = document.getElementById('nuevoProyectoInput');
-      const tipoSel = document.getElementById('nuevoProyectoTipo');
-      const nombre = normalizarNombreProyectoUnificado(inp.value);
-      const tipo = tipoSel.value === 'Internacional' ? 'Internacional' : 'Nacional';
+      const input = document.getElementById('nuevoProyectoInput');
+      const tipo = document.getElementById('nuevoProyectoTipo').value;
+      const nombre = normalizarNombreProyectoUnificado(input.value);
       if (!nombre) return;
-
-      const existe = proyectos.find(p => p.nombre.toLowerCase() === nombre.toLowerCase());
-      if (existe) existe.tipo = tipo;
+      const existente = proyectos.find(p => p.nombre.toLowerCase() === nombre.toLowerCase());
+      if (existente) existente.tipo = tipo;
       else proyectos.push({ nombre, tipo });
-
-      inp.value = '';
       guardarJSON(STORAGE_KEY_PROYECTOS, proyectos);
+      input.value = '';
       renderizarListaProyectosModal();
-      renderizarTodo();
+      actualizarEstadisticasYProyectos();
     }
 
     function agregarProyectoRapido() {
       if (!verificarPermisoMovimiento()) return;
       const nombreRaw = prompt('Nombre del nuevo proyecto:');
-      if (!nombreRaw || !nombreRaw.trim()) return;
+      if (!nombreRaw) return;
+      const tipoRaw = prompt('Tipo de límite de peso: escribe Nacional (22t) o Internacional (19t)', 'Nacional');
+      const tipo = /inter/i.test(tipoRaw || '') ? 'Internacional' : 'Nacional';
       const nombre = normalizarNombreProyectoUnificado(nombreRaw);
-      const esIntl = confirm('¿Es proyecto Internacional (límite 19 t)? Aceptar = Internacional · Cancelar = Nacional (22 t).');
-      const tipo = esIntl ? 'Internacional' : 'Nacional';
-      if (!proyectos.some(p => p.nombre.toLowerCase() === nombre.toLowerCase())) {
-        proyectos.push({ nombre, tipo });
-        guardarJSON(STORAGE_KEY_PROYECTOS, proyectos);
-      }
-      poblarSelectoresFormulario(nombre);
+      if (!proyectos.some(p => p.nombre === nombre)) proyectos.push({ nombre, tipo });
+      guardarJSON(STORAGE_KEY_PROYECTOS, proyectos);
+      poblarSelectoresFormulario(nombre, document.getElementById('supervisor').value, document.getElementById('liderProyecto').value);
       recalcularPorcentajeTarimas('form');
-      renderizarTodo();
     }
 
-    function eliminarProyecto(idx) {
+    function eliminarProyectoModal(idx) {
       if (!verificarPermisoMovimiento()) return;
       const p = proyectos[idx];
       if (!p) return;
-      if (PROYECTOS_BASE.some(b => b.nombre === p.nombre)) {
+      if (PROYECTOS_BASE.some(base => base.nombre === p.nombre)) {
         mostrarAvisoApp('Los proyectos base de FKOP no se pueden eliminar.');
         return;
       }
       proyectos.splice(idx, 1);
       guardarJSON(STORAGE_KEY_PROYECTOS, proyectos);
       renderizarListaProyectosModal();
-      renderizarTodo();
+      actualizarEstadisticasYProyectos();
     }
 
     function abrirModalEquipo() {
-      cambiarTabEquipo(tabEquipoActual);
+      tabEquipoActual = 'supervisores';
+      document.getElementById('tab-sup').classList.add('active');
+      document.getElementById('tab-lid').classList.remove('active');
+      renderizarEquipoModal();
       document.getElementById('modalEquipo').classList.add('active');
     }
 
@@ -4102,24 +3785,22 @@
       tabEquipoActual = tab;
       document.getElementById('tab-sup').classList.toggle('active', tab === 'supervisores');
       document.getElementById('tab-lid').classList.toggle('active', tab === 'lideres');
-      document.getElementById('nuevoEquipoInput').placeholder = tab === 'supervisores' ? 'Nombre del supervisor...' : 'Nombre del líder de proyecto...';
+      renderizarEquipoModal();
+    }
 
+    function renderizarEquipoModal() {
       const aviso = document.getElementById('equipoPermisoAviso');
-      if (!esAdminEquipo()) {
-        aviso.innerHTML = `<div class="perm-restricted-banner">🔒 Solo ${ADMIN_EQUIPO_NOMBRE} puede agregar o eliminar integrantes.</div>`;
-      } else {
-        aviso.innerHTML = '';
+      const list = document.getElementById('listaEquipoModal');
+      if (aviso) {
+        aviso.innerHTML = esAdminEquipo()
+          ? ''
+          : `<div class="perm-restricted-banner">🔒 Solo ${escapeHtml(ADMIN_EQUIPO_NOMBRE)} puede agregar o quitar integrantes del equipo.</div>`;
       }
-
-      const lista = tab === 'supervisores' ? supervisores : lideres;
-      const div = document.getElementById('listaEquipoModal');
-      div.innerHTML = lista.map((persona, i) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:0.78rem;">
-          <span><strong>${persona}</strong></span>
-          ${esAdminEquipo() && persona !== ADMIN_EQUIPO_NOMBRE
-            ? `<button type="button" class="btn-remove-ot" onclick="eliminarPersonaEquipo(${i})">✕</button>`
-            : ''
-          }
+      const arr = tabEquipoActual === 'supervisores' ? supervisores : lideres;
+      list.innerHTML = arr.map((persona, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:0.8rem;">
+          <strong>${escapeHtml(persona)}</strong>
+          ${esAdminEquipo() ? `<button type="button" class="btn-remove-ot" onclick="eliminarPersonaEquipo(${i})">✕</button>` : ''}
         </div>
       `).join('');
     }
@@ -4127,10 +3808,9 @@
     function agregarPersonaEquipo(e) {
       e.preventDefault();
       if (!verificarPermisoGestionEquipo()) return;
-      const inp = document.getElementById('nuevoEquipoInput');
-      const nombre = inp.value.trim();
+      const input = document.getElementById('nuevoEquipoInput');
+      const nombre = input.value.trim();
       if (!nombre) return;
-
       if (tabEquipoActual === 'supervisores') {
         if (!supervisores.includes(nombre)) supervisores.push(nombre);
         guardarJSON(STORAGE_KEY_SUPERVISORES, supervisores);
@@ -4138,38 +3818,358 @@
         if (!lideres.includes(nombre)) lideres.push(nombre);
         guardarJSON(STORAGE_KEY_LIDERES, lideres);
       }
-      inp.value = '';
-      cambiarTabEquipo(tabEquipoActual);
-      poblarSelectoresFormulario();
-      poblarSelectUsuariosLogin();
+      input.value = '';
+      renderizarEquipoModal();
     }
 
     function eliminarPersonaEquipo(idx) {
       if (!verificarPermisoGestionEquipo()) return;
       if (tabEquipoActual === 'supervisores') {
-        if (supervisores[idx] === ADMIN_EQUIPO_NOMBRE) return;
+        const persona = supervisores[idx];
+        if (persona === ADMIN_EQUIPO_NOMBRE) {
+          mostrarAvisoApp(`No puedes eliminar al administrador ${ADMIN_EQUIPO_NOMBRE}.`);
+          return;
+        }
         supervisores.splice(idx, 1);
         guardarJSON(STORAGE_KEY_SUPERVISORES, supervisores);
       } else {
         lideres.splice(idx, 1);
         guardarJSON(STORAGE_KEY_LIDERES, lideres);
       }
-      cambiarTabEquipo(tabEquipoActual);
-      poblarSelectoresFormulario();
-      poblarSelectUsuariosLogin();
+      renderizarEquipoModal();
+    }
+
+    function seleccionarPatio(patio) {
+      filtroPatio = patio;
+      filtroSolo100 = false;
+      const topPatio = document.getElementById('topFiltroPatio');
+      if (topPatio) topPatio.value = patio === 'Todos' ? 'Todos' : patio;
+      const topEstado = document.getElementById('topFiltroEstado');
+      if (topEstado && topEstado.value === 'Solo100') topEstado.value = 'Todos';
+      document.getElementById('tab-todos').classList.toggle('active', patio === 'Todos');
+      document.getElementById('tab-patio1').classList.toggle('active', patio === 'Patio 1');
+      document.getElementById('tab-patio2').classList.toggle('active', patio === 'Patio 2');
+      renderizarTodo();
+    }
+
+    function seleccionarZona(zona) {
+      filtroZona = zona;
+      const topZona = document.getElementById('topFiltroZona');
+      if (topZona) topZona.value = zona;
+      document.querySelectorAll('.zona-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.id === `zona-${zona}`);
+      });
+      renderizarTodo();
+    }
+
+    function seleccionarNivel(nivel) {
+      filtroNivel = nivel;
+      filtroSolo100 = false;
+      const topEstado = document.getElementById('topFiltroEstado');
+      if (topEstado) topEstado.value = nivel === 'Todos' ? 'Todos' : nivel;
+      document.querySelectorAll('.nivel-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.id === `nivel-${nivel}`);
+      });
+      renderizarTodo();
+    }
+
+    function seleccionarProyecto(proy) {
+      filtroProyecto = proy;
+      const topProy = document.getElementById('topFiltroProyecto');
+      if (topProy) topProy.value = proy;
+      renderizarTodo();
+    }
+
+    function aplicarFiltroDesdeBarraSuperior(tipo, valor) {
+      if (tipo === 'patio') {
+        if (valor === 'Enviados') {
+          alternarSeccionEnviados(true);
+          return;
+        }
+        filtroPatio = valor;
+        document.getElementById('tab-todos').classList.toggle('active', valor === 'Todos');
+        document.getElementById('tab-patio1').classList.toggle('active', valor === 'Patio 1');
+        document.getElementById('tab-patio2').classList.toggle('active', valor === 'Patio 2');
+      } else if (tipo === 'proyecto') {
+        filtroProyecto = valor;
+      } else if (tipo === 'zona') {
+        filtroZona = valor;
+        document.querySelectorAll('.zona-chip').forEach(chip => {
+          chip.classList.toggle('active', chip.id === `zona-${valor}`);
+        });
+      } else if (tipo === 'estado') {
+        if (valor === 'Solo100') {
+          filtroSolo100 = true;
+          filtroNivel = 'Todos';
+        } else {
+          filtroSolo100 = false;
+          filtroNivel = valor;
+        }
+        document.querySelectorAll('.nivel-chip').forEach(chip => {
+          chip.classList.toggle('active', chip.id === `nivel-${filtroNivel}`);
+        });
+      }
+      renderizarTodo();
+    }
+
+    function limpiarFiltrosBarraSuperior() {
+      filtroPatio = 'Todos';
+      filtroZona = 'Todas';
+      filtroNivel = 'Todos';
+      filtroProyecto = 'Todos';
+      filtroSolo100 = false;
+      textoBusqueda = '';
+      const s = document.getElementById('searchInput');
+      if (s) s.value = '';
+      document.getElementById('topFiltroPatio').value = 'Todos';
+      document.getElementById('topFiltroProyecto').value = 'Todos';
+      document.getElementById('topFiltroZona').value = 'Todas';
+      document.getElementById('topFiltroEstado').value = 'Todos';
+      seleccionarPatio('Todos');
+      seleccionarZona('Todas');
+      seleccionarNivel('Todos');
+      renderizarTodo();
+    }
+
+    function manejarBusqueda() {
+      const inp = document.getElementById('searchInput');
+      textoBusqueda = (inp ? inp.value : '').trim();
+      const bar = document.getElementById('searchSuggestionBar');
+      const btn = document.getElementById('suggestionChipBtn');
+      if (!textoBusqueda) {
+        bar.classList.remove('visible');
+        renderizarTodo();
+        return;
+      }
+      const q = limpiarTextoClave(textoBusqueda);
+      const match = contenedores.find(c => limpiarTextoClave(c.clave).includes(q));
+      if (match && match.clave !== textoBusqueda.toUpperCase()) {
+        btn.innerText = match.clave;
+        bar.classList.add('visible');
+      } else {
+        bar.classList.remove('visible');
+      }
+      renderizarTodo();
+    }
+
+    function aplicarSugerenciaBusqueda() {
+      const btn = document.getElementById('suggestionChipBtn');
+      const inp = document.getElementById('searchInput');
+      if (!btn || !inp) return;
+      inp.value = btn.innerText;
+      textoBusqueda = btn.innerText;
+      document.getElementById('searchSuggestionBar').classList.remove('visible');
+      renderizarTodo();
+    }
+
+    function actualizarEstadisticasYProyectos() {
+      const activos = contenedores.filter(c => !c.enviadoObra);
+      const enviados = contenedores.filter(c => Boolean(c.enviadoObra));
+      const p1 = activos.filter(c => c.patio === 'Patio 1').length;
+      const p2 = activos.filter(c => c.patio === 'Patio 2').length;
+      const proyActivos = new Set(activos.map(c => normalizarNombreProyectoUnificado(c.proyecto))).size;
+      const carpetasEnviadas = new Set(enviados.map(c => normalizarNombreProyectoUnificado(c.proyecto))).size;
+
+      document.getElementById('totalCount').innerText = activos.length;
+      document.getElementById('patio1Count').innerText = p1;
+      document.getElementById('patio2Count').innerText = p2;
+      document.getElementById('proyectosCount').innerText = proyActivos;
+      document.getElementById('proyectosEnviadosCount').innerText = enviados.length;
+      document.getElementById('proyectosEnviadosResumen').innerText = `${carpetasEnviadas} carpeta(s) de proyecto despachadas`;
+
+      const nombresProy = Array.from(new Set(proyectos.map(p => p.nombre))).sort();
+      const topProy = document.getElementById('topFiltroProyecto');
+      if (topProy) {
+        topProy.innerHTML = `<option value="Todos">Proyecto: Todos</option>` + nombresProy.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        topProy.value = nombresProy.includes(filtroProyecto) ? filtroProyecto : 'Todos';
+      }
+
+      const chipsDiv = document.getElementById('filtroProyectosChips');
+      if (chipsDiv) {
+        chipsDiv.innerHTML = `<span class="zona-label">PROYECTO</span>` +
+          `<button type="button" class="proyecto-chip ${filtroProyecto === 'Todos' ? 'active' : ''}" onclick="seleccionarProyecto('Todos')">Todos</button>` +
+          nombresProy.map(n => `<button type="button" class="proyecto-chip ${filtroProyecto === n ? 'active' : ''}" onclick="seleccionarProyecto('${escapeJsSingle(n)}')">${escapeHtml(n)}</button>`).join('');
+      }
+    }
+
+    function renderizarTarjetaContenedor(c, idx, esEnviado = false) {
+      const pct = Math.max(0, Math.min(100, Math.round(Number(c.llenado) || 0)));
+      const est = obtenerEstadoPorLlenado(pct);
+      const { zonaBase, nivel } = separarZonaYNivel(c.zona);
+      const colorHex = (c.color || '#2563EB').toUpperCase();
+      const colorNombre = obtenerNombreColor(colorHex);
+      const tipoProy = obtenerTipoProyecto(c.proyecto);
+      const limiteTon = obtenerLimitePesoTon(c.proyecto);
+      const tarimas = Array.isArray(c.tarimas) ? c.tarimas : [];
+      const totalTon = calcularPesoTotalTon(tarimas, c.pesoExtraTon || 0);
+      const sem = obtenerSemaforoPeso(totalTon, limiteTon);
+      const ots = Array.isArray(c.ots) ? c.ots : [];
+      const totalPalletsOt = ots.reduce((s, o) => s + (Number(o.pallets) || 0), 0);
+      const totalFotosOt = ots.reduce((s, o) => s + (Array.isArray(o.fotos) ? o.fotos.length : 0), 0);
+      const bgCard = hexToRgba(colorHex, 0.08);
+      const oscuro = esColorOscuro(colorHex);
+
+      const nivelTag = nivel === 'Arriba'
+        ? `<span class="tag-nivel-arriba">⬆️ Arriba</span>`
+        : `<span class="tag-nivel-abajo">⬇️ Abajo</span>`;
+
+      const tipoTag = tipoProy === 'Internacional'
+        ? `<span class="tag-tipo-intl">🌐 Intl (${limiteTon.toFixed(0)}t)</span>`
+        : `<span class="tag-tipo-nac">🇲🇽 Nac (${limiteTon.toFixed(0)}t)</span>`;
+
+      const botonEnviarHtml = (!esEnviado && pct >= 100)
+        ? `<button type="button" class="btn-enviar-obra" onclick="enviarContenedorAProyectoObra(${idx})">🚚 Enviar a obra</button>`
+        : '';
+
+      const botonRegresarHtml = esEnviado
+        ? `<button type="button" class="btn-regresar-patio" onclick="regresarContenedorAPatio(${idx})">↩️ Regresar a patio</button>`
+        : '';
+
+      return `
+        <article class="cont-card" style="background:${bgCard};border-color:${hexToRgba(colorHex, 0.45)};">
+          <div class="cont-header">
+            <div class="cont-clave">${escapeHtml(c.clave)}</div>
+            <div class="status-area">
+              <button type="button" class="btn-status-pulse ${est.pulse}" onclick="ciclarEstadoRapido(${idx})" title="Cambiar estatus rápido">${est.icono}</button>
+              <span class="badge-status ${est.clase}">${est.texto} (${pct}%)</span>
+            </div>
+          </div>
+
+          <div class="tags-row">
+            ${esEnviado ? `<span class="tag-enviado-obra">📁 Enviado a obra</span>` : `<span class="tag-patio">${escapeHtml(c.patio)}</span>`}
+            <span class="tag-zona">${escapeHtml(zonaBase)}</span>
+            ${nivelTag}
+            <span class="tag-capacidad">${escapeHtml(c.capacidad || '40 pies')}</span>
+            ${tipoTag}
+            <span class="tag-pallets">🪵 ${tarimas.length} croquis · ${totalPalletsOt} OT</span>
+          </div>
+
+          <div class="project-info-box" style="background:${hexToRgba(colorHex, 0.14)};border-color:${hexToRgba(colorHex, 0.55)};">
+            <div class="project-info-top">
+              <div class="project-info-main">
+                <strong>🏗️ ${escapeHtml(c.proyecto)}</strong>
+              </div>
+              <span class="color-swatch-pill">
+                <span class="color-dot" style="background:${colorHex};${oscuro ? 'box-shadow:0 0 0 1px #fff;' : ''}"></span>
+                ${escapeHtml(colorNombre)}
+              </span>
+            </div>
+            <div class="project-roles-grid">
+              <div class="project-role-item"><span class="project-role-label">Supervisor</span><span class="project-role-value">${escapeHtml(c.supervisor || '-')}</span></div>
+              <div class="project-role-item"><span class="project-role-label">Líder de Proyecto</span><span class="project-role-value">${escapeHtml(c.liderProyecto || '-')}</span></div>
+            </div>
+          </div>
+
+          <div class="peso-monitor-box semaforo-${sem.nivel}">
+            <div class="peso-monitor-top">
+              <span>⚖️ Peso: ${totalTon.toFixed(2)} / ${limiteTon.toFixed(1)} t</span>
+              <span class="semaforo-pill">${escapeHtml(sem.etiqueta)}</span>
+            </div>
+            <div class="peso-alert-banner ${sem.nivel}">${escapeHtml(sem.mensaje)}</div>
+          </div>
+
+          <button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquisContenedor(${idx})">
+            <div class="croquis-trigger-main">
+              <span class="croquis-trigger-title">📐 Croquis Técnico a Escala &amp; Balance</span>
+              <span class="croquis-trigger-sub">${tarimas.length} tarima(s) · ${(c.contLargo || 12.03).toFixed(2)}×${(c.contAncho || 2.35).toFixed(2)} m</span>
+            </div>
+            <span class="croquis-trigger-action">Ver plano →</span>
+          </button>
+
+          <button type="button" class="ot-trigger-btn" onclick="abrirModalOtsContenedor(${idx})">
+            <div class="ot-trigger-main">
+              <span class="ot-trigger-title">📋 Órdenes de Trabajo (${ots.length})</span>
+              <span class="ot-trigger-sub">${totalPalletsOt} pallet(s) · ${totalFotosOt} foto(s)</span>
+            </div>
+            <span class="ot-trigger-action">Ver OTs →</span>
+          </button>
+
+          <div class="material-box">
+            <div class="material-comment ${c.material ? '' : 'sin-material'}">${escapeHtml(c.material || 'Sin comentarios adicionales de material.')}</div>
+            <div class="fill-header"><span>Nivel de llenado</span><span>${pct}%</span></div>
+            <div class="progress-track"><div class="progress-fill ${est.fill}" style="width:${pct}%;"></div></div>
+          </div>
+
+          <div class="cont-actions-inline">
+            ${!esEnviado ? `<button type="button" class="btn-mover-wide" onclick="abrirModalMover(${idx})">↔️ Mover</button>` : ''}
+            ${botonEnviarHtml}
+            ${botonRegresarHtml}
+            <button type="button" class="btn-carga-rapida" onclick="abrirModalCarga(${idx})">📦 Carga / OTs</button>
+            <button type="button" class="btn-icon-action" onclick="abrirModalEditar(${idx})" title="Editar">✏️</button>
+            <button type="button" class="btn-icon-action" onclick="eliminarContenedor(${idx})" title="Eliminar">🗑️</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderizarTodo() {
+      normalizarColeccionProyectos();
+      actualizarEstadisticasYProyectos();
+      renderizarCarpetasEnviados();
+
+      const container = document.getElementById('zonasContainer');
+      if (!container) return;
+
+      const q = limpiarTextoClave(textoBusqueda);
+      const filtrados = contenedores
+        .map((c, idx) => ({ c, idx }))
+        .filter(({ c }) => {
+          if (c.enviadoObra) return false;
+          if (filtroPatio !== 'Todos' && c.patio !== filtroPatio) return false;
+          const { zonaBase, nivel } = separarZonaYNivel(c.zona);
+          if (filtroZona !== 'Todas' && zonaBase !== filtroZona) return false;
+          if (filtroNivel !== 'Todos' && nivel !== filtroNivel) return false;
+          if (filtroProyecto !== 'Todos' && normalizarNombreProyectoUnificado(c.proyecto) !== filtroProyecto) return false;
+          if (filtroSolo100 && (Number(c.llenado) || 0) < 100) return false;
+
+          if (q) {
+            const textoOts = (c.ots || []).map(o => `${o.codigo || ''} ${o.disciplina || ''} ${o.material || ''}`).join(' ');
+            const blob = limpiarTextoClave(`${c.clave} ${c.proyecto} ${c.supervisor} ${c.liderProyecto} ${c.zona} ${c.patio} ${c.material} ${textoOts}`);
+            if (!blob.includes(q)) return false;
+          }
+          return true;
+        });
+
+      if (!filtrados.length) {
+        container.innerHTML = `<div class="cont-card" style="text-align:center;color:#64748b;">No hay contenedores que coincidan con el filtro actual.</div>`;
+        return;
+      }
+
+      const porZona = {};
+      ZONAS_BASE.forEach(z => { porZona[z] = []; });
+      filtrados.forEach(item => {
+        const { zonaBase } = separarZonaYNivel(item.c.zona);
+        if (!porZona[zonaBase]) porZona[zonaBase] = [];
+        porZona[zonaBase].push(item);
+      });
+
+      container.innerHTML = ZONAS_BASE.map(zonaBase => {
+        const items = porZona[zonaBase] || [];
+        if (!items.length) return '';
+        return `
+          <div class="zona-block">
+            <div class="zona-block-header">
+              <div class="zona-block-left">
+                <span class="zona-block-title">📌 ${escapeHtml(zonaBase)}</span>
+              </div>
+              <span class="zona-block-count">${items.length} contenedor(es)</span>
+            </div>
+            ${items.map(({ c, idx }) => renderizarTarjetaContenedor(c, idx, false)).join('')}
+          </div>
+        `;
+      }).join('');
     }
 
     function obtenerContenedoresFiltradosExportacion() {
-      normalizarColeccionProyectos();
       const proySel = document.getElementById('expProyecto')?.value || 'Todos';
-      const contTexto = limpiarTextoClave(document.getElementById('expContenedor')?.value || '');
+      const claveQ = limpiarTextoClave(document.getElementById('expContenedor')?.value || '');
       const zonaSel = document.getElementById('expZona')?.value || 'Todas';
-      const estadoCargaSel = document.getElementById('expEstadoCarga')?.value || 'Todos';
+      const estadoSel = document.getElementById('expEstadoCarga')?.value || 'Todos';
 
       return contenedores.filter(c => {
         const proyNorm = normalizarNombreProyectoUnificado(c.proyecto);
         if (proySel !== 'Todos' && proyNorm !== proySel) return false;
-        if (contTexto && !limpiarTextoClave(c.clave).includes(contTexto)) return false;
+        if (claveQ && !limpiarTextoClave(c.clave).includes(claveQ)) return false;
 
         if (zonaSel === 'ENVIADO_OBRA') {
           if (!c.enviadoObra) return false;
@@ -4179,120 +4179,144 @@
         }
 
         const pct = Math.max(0, Math.min(100, Math.round(Number(c.llenado) || 0)));
-        const totalTon = calcularPesoTotalTon(c.tarimas || [], c.pesoExtraTon || 0);
         const limiteTon = obtenerLimitePesoTon(proyNorm);
+        const totalTon = calcularPesoTotalTon(c.tarimas || [], c.pesoExtraTon || 0);
         const sem = obtenerSemaforoPeso(totalTon, limiteTon);
 
-        if (estadoCargaSel === 'estatus:vacio' && pct > 0) return false;
-        if (estadoCargaSel === 'estatus:proceso' && (pct <= 0 || pct >= 100)) return false;
-        if (estadoCargaSel === 'estatus:lleno' && pct < 100) return false;
-        if (estadoCargaSel.startsWith('peso:')) {
-          const nivelBuscado = estadoCargaSel.split(':')[1];
-          if (sem.nivel !== nivelBuscado) return false;
+        if (estadoSel === 'estatus:vacio' && pct > 0) return false;
+        if (estadoSel === 'estatus:proceso' && (pct <= 0 || pct >= 100)) return false;
+        if (estadoSel === 'estatus:lleno' && pct < 100) return false;
+        if (estadoSel.startsWith('peso:')) {
+          const nivelReq = estadoSel.split(':')[1];
+          if (sem.nivel !== nivelReq) return false;
         }
         return true;
       });
     }
 
-    function actualizarVistaPreviaExportacion() {
-      const lista = obtenerContenedoresFiltradosExportacion();
-      const badge = document.getElementById('expCoincidenciasBadge');
-      const prevList = document.getElementById('expVistaPreviaLista');
-      if (badge) badge.innerText = `${lista.length} contenedor(es) seleccionados`;
-      if (!prevList) return;
-      if (!lista.length) {
-        prevList.innerHTML = `<div class="export-sample-row">Sin coincidencias con los filtros actuales.</div>`;
-        return;
-      }
-      prevList.innerHTML = lista.slice(0, 25).map(c => {
-        const totalTon = calcularPesoTotalTon(c.tarimas || [], c.pesoExtraTon || 0);
-        return `<div class="export-sample-row"><strong>${c.clave}</strong> · ${c.proyecto} · ${c.enviadoObra ? 'Enviado a obra' : `${c.patio} (${c.zona})`} · Llenado: ${c.llenado || 0}% · Peso: ${totalTon.toFixed(2)} t</div>`;
-      }).join('');
-    }
-
-    function limpiarFiltrosExportacion() {
-      if (document.getElementById('expProyecto')) document.getElementById('expProyecto').value = 'Todos';
-      if (document.getElementById('expContenedor')) document.getElementById('expContenedor').value = '';
-      if (document.getElementById('expZona')) document.getElementById('expZona').value = 'Todas';
-      if (document.getElementById('expEstadoCarga')) document.getElementById('expEstadoCarga').value = 'Todos';
-      actualizarVistaPreviaExportacion();
-    }
-
     function abrirModalExportarExcel() {
       normalizarColeccionProyectos();
-      const selProy = document.getElementById('expProyecto');
-      if (selProy) {
-        selProy.innerHTML = `<option value="Todos">Todos los proyectos</option>` +
-          proyectos.map(p => `<option value="${p.nombre}">${p.nombre} (${p.tipo})</option>`).join('');
-      }
+      const sel = document.getElementById('expProyecto');
+      const nombres = Array.from(new Set(proyectos.map(p => p.nombre))).sort();
+      sel.innerHTML = `<option value="Todos">Todos los proyectos</option>` + nombres.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
       actualizarVistaPreviaExportacion();
       document.getElementById('modalExportarExcel').classList.add('active');
     }
 
+    function limpiarFiltrosExportacion() {
+      document.getElementById('expProyecto').value = 'Todos';
+      document.getElementById('expContenedor').value = '';
+      document.getElementById('expZona').value = 'Todas';
+      document.getElementById('expEstadoCarga').value = 'Todos';
+      actualizarVistaPreviaExportacion();
+    }
+
+    function actualizarVistaPreviaExportacion() {
+      const lista = obtenerContenedoresFiltradosExportacion();
+      const badge = document.getElementById('expCoincidenciasBadge');
+      const prev = document.getElementById('expVistaPreviaLista');
+      if (badge) badge.innerText = `${lista.length} contenedor(es) seleccionados`;
+      if (!prev) return;
+      if (!lista.length) {
+        prev.innerHTML = `<div class="export-sample-row">Sin coincidencias con los filtros actuales.</div>`;
+        return;
+      }
+      prev.innerHTML = lista.slice(0, 25).map(c => {
+        const totalTon = calcularPesoTotalTon(c.tarimas || [], c.pesoExtraTon || 0);
+        const ubic = c.enviadoObra ? `Enviado · ${c.proyecto}` : `${c.patio} · ${c.zona}`;
+        return `<div class="export-sample-row"><strong>${escapeHtml(c.clave)}</strong> · ${escapeHtml(c.proyecto)} · ${escapeHtml(ubic)} · ${Number(c.llenado) || 0}% · ${totalTon.toFixed(2)} t</div>`;
+      }).join('');
+    }
+
     function descargarExcelFiltrado() {
       if (typeof XLSX === 'undefined') {
-        mostrarAvisoApp('La librería de Excel no cargó. Verifica tu conexión a internet.');
+        mostrarAvisoApp('No se cargó la librería XLSX. Verifica tu conexión o recarga la página.');
         return;
       }
       const lista = obtenerContenedoresFiltradosExportacion();
       if (!lista.length) {
-        mostrarAvisoApp('No hay contenedores que coincidan con el filtro para exportar.');
+        mostrarAvisoApp('No hay contenedores seleccionados para exportar.');
         return;
       }
 
-      const filas = lista.map(c => {
+      const filasContenedores = lista.map(c => {
         const proyNorm = normalizarNombreProyectoUnificado(c.proyecto);
+        const limiteTon = obtenerLimitePesoTon(proyNorm);
         const tarimas = Array.isArray(c.tarimas) ? c.tarimas : [];
         const totalTon = calcularPesoTotalTon(tarimas, c.pesoExtraTon || 0);
-        const limiteTon = obtenerLimitePesoTon(proyNorm);
         const ots = Array.isArray(c.ots) ? c.ots : [];
-        const est = obtenerEstadoPorLlenado(c.llenado || 0);
         return {
-          'Contenedor': c.clave,
-          'Estado de Envio': c.enviadoObra ? 'Enviado a Obra' : 'En Patio',
-          'Patio': c.patio || 'Patio 2',
-          'Zona y Estiba': c.zona || 'Zona 1 Abajo',
-          'Capacidad': c.capacidad || '40 pies',
-          'Largo (m)': c.contLargo || 12.03,
-          'Ancho (m)': c.contAncho || 2.35,
-          'Proyecto': proyNorm,
-          'Tipo Proyecto': obtenerTipoProyecto(proyNorm),
-          'Supervisor': c.supervisor || '',
-          'Lider de Proyecto': c.liderProyecto || '',
-          'Color': obtenerNombreColor(c.color),
-          'Llenado (%)': Number(c.llenado) || 0,
-          'Estatus': est.texto,
-          'Tarimas Registradas': tarimas.length,
-          'Peso Total (t)': Number(totalTon.toFixed(2)),
-          'Limite Peso (t)': limiteTon,
-          'OTs': ots.map(o => o.codigo).join(', '),
-          'Total Pallets OT': ots.reduce((s, o) => s + (Number(o.pallets) || 0), 0),
-          'Observaciones': c.material || ''
+          Clave: c.clave,
+          Estado_Ubicacion: c.enviadoObra ? 'Enviado a Obra' : 'En Patio',
+          Patio: c.enviadoObra ? 'Obra' : c.patio,
+          Zona_Estiba: c.zona,
+          Proyecto: proyNorm,
+          Tipo_Proyecto: obtenerTipoProyecto(proyNorm),
+          Capacidad: c.capacidad || '40 pies',
+          Largo_m: c.contLargo || 12.03,
+          Ancho_m: c.contAncho || 2.35,
+          Llenado_Pct: Number(c.llenado) || 0,
+          Tarimas_Croquis: tarimas.length,
+          Peso_Total_t: Number(totalTon.toFixed(2)),
+          Limite_Peso_t: limiteTon,
+          Cantidad_OTs: ots.length,
+          Codigos_OT: ots.map(o => o.codigo).join(', '),
+          Supervisor: c.supervisor || '',
+          Lider_Proyecto: c.liderProyecto || '',
+          Comentario: c.material || ''
         };
       });
 
+      const filasDetalle = [];
+      lista.forEach(c => {
+        (c.tarimas || []).forEach((t, i) => {
+          const norm = normalizarTarima(t, i);
+          filasDetalle.push({
+            Contenedor: c.clave,
+            Proyecto: c.proyecto,
+            Tipo_Registro: 'Tarima',
+            Codigo_o_Nombre: norm.numero,
+            Lado_o_Disciplina: norm.lado,
+            Cantidad_o_Medidas: `${norm.largo.toFixed(2)}x${norm.ancho.toFixed(2)} m`,
+            Peso_t: Number(norm.pesoTon.toFixed(3)),
+            Nota_Material: norm.nota
+          });
+        });
+        (c.ots || []).forEach(o => {
+          filasDetalle.push({
+            Contenedor: c.clave,
+            Proyecto: c.proyecto,
+            Tipo_Registro: 'OT',
+            Codigo_o_Nombre: o.codigo,
+            Lado_o_Disciplina: o.disciplina || 'General',
+            Cantidad_o_Medidas: `${Number(o.pallets) || 0} pallet(s)`,
+            Peso_t: '',
+            Nota_Material: o.material || ''
+          });
+        });
+      });
+
       const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.json_to_sheet(filas);
-      XLSX.utils.book_append_sheet(wb, ws, 'Contenedores_FKOP');
-      const fechaStr = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(wb, `Contenedores_FKOP_${fechaStr}.xlsx`);
-      cerrarModal('modalExportarExcel');
+      const ws1 = XLSX.utils.json_to_sheet(filasContenedores);
+      XLSX.utils.book_append_sheet(wb, ws1, 'Contenedores_FKOP');
+      if (filasDetalle.length) {
+        const ws2 = XLSX.utils.json_to_sheet(filasDetalle);
+        XLSX.utils.book_append_sheet(wb, ws2, 'Detalle_Tarimas_y_OTs');
+      }
+      const fecha = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Contenedores_FKOP_${fecha}.xlsx`);
     }
 
-    function inicializarApp() {
+    (function iniciarApp() {
       normalizarColeccionProyectos();
-      if (!contenedores.length) {
-        contenedores = construirContenedoresPatio2Ajuste();
-        guardarJSON(STORAGE_KEY_CONTENEDORES, contenedores);
-      }
       actualizarRelojHeader();
-      poblarSelectoresFormulario();
+      actualizarBarraSesion();
+      actualizarIndicadoresRed();
+      actualizarEtiquetaColor();
       poblarSelectDisciplinas('formOtDisciplinaSelect');
       poblarSelectDisciplinas('cargaOtDisciplinaSelect');
       renderizarTodo();
-    }
-
-    document.addEventListener('DOMContentLoaded', inicializarApp);
+    })();
   </script>
 </body>
 </html>
