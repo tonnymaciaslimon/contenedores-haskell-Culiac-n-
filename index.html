@@ -607,37 +607,15 @@
     }
     function registrarCambioYGuardar(desc='Actualización'){
       normalizarColeccionProyectos(); guardarJSON(K.c,contenedores);
-      if(!estaEnLinea()){
-        colaOffline.push({accion:desc,fecha:new Date().toISOString(),usuario:usuarioAutenticado?.usuario||'Invitado'});
-        guardarJSON(K.q,colaOffline);
-        actualizarIndicadoresRed();
-        return;
-      }
+      if(!estaEnLinea()){ colaOffline.push({accion:desc,fecha:new Date().toISOString(),usuario:usuarioAutenticado?.usuario||'Invitado'}); guardarJSON(K.q,colaOffline); }
+      else if(colaOffline.length){ colaOffline=[]; guardarJSON(K.q,colaOffline); respaldoNube={ultimaSincronizacion:new Date().toLocaleString('es-MX'),totalRegistros:contenedores.length}; guardarJSON(K.nube,respaldoNube); }
       actualizarIndicadoresRed();
-      if(window.fkopCloud && contenedores.length){
-        window.fkopCloud.guardarTodo(true).catch(()=>{});
-      }else if(colaOffline.length){
-        colaOffline=[]; guardarJSON(K.q,colaOffline);
-        respaldoNube={ultimaSincronizacion:new Date().toLocaleString('es-MX'),totalRegistros:contenedores.length};
-        guardarJSON(K.nube,respaldoNube);
-        actualizarIndicadoresRed();
-      }
+      if(window.fkopCloud && estaEnLinea() && contenedores.length) window.fkopCloud.guardarTodo().catch(()=>{});
     }
-    window.addEventListener('online',()=>{
-      actualizarIndicadoresRed();
-      if(window.fkopCloud?.activo && typeof window.fkopCloud.sincronizarPendientes==='function'){
-        window.fkopCloud.sincronizarPendientes().catch(()=>{});
-      }else if(colaOffline.length){
-        colaOffline=[]; guardarJSON(K.q,colaOffline);
-        respaldoNube={ultimaSincronizacion:new Date().toLocaleString('es-MX'),totalRegistros:contenedores.length};
-        guardarJSON(K.nube,respaldoNube);
-        actualizarIndicadoresRed();
-      }
-      renderizarTodo();
-    });
+    window.addEventListener('online',()=>{if(colaOffline.length){colaOffline=[];guardarJSON(K.q,colaOffline);respaldoNube={ultimaSincronizacion:new Date().toLocaleString('es-MX'),totalRegistros:contenedores.length};guardarJSON(K.nube,respaldoNube);}actualizarIndicadoresRed();renderizarTodo();});
     window.addEventListener('offline',()=>{actualizarIndicadoresRed();renderizarTodo();});
-    function alternarSimularOffline(){ simularOffline=!simularOffline; guardarJSON(K.sim,simularOffline); actualizarIndicadoresRed(); if(estaEnLinea()&&window.fkopCloud?.activo&&typeof window.fkopCloud.sincronizarPendientes==='function'){window.fkopCloud.sincronizarPendientes().catch(()=>{});} if(document.getElementById('modalRedRespaldo').classList.contains('active')) abrirModalRedYRespaldo(); }
-    function respaldarDatosOfflineAHora(){ guardarJSON(K.c,contenedores); guardarJSON(K.p,proyectos); guardarJSON(K.cred,credencialesUsuarios); if(window.fkopCloud?.activo&&estaEnLinea()&&contenedores.length){window.fkopCloud.guardarTodo(true).then(()=>mostrarAvisoApp(`Respaldado en nube y local (${contenedores.length} contenedores).`)).catch(()=>mostrarAvisoApp('Respaldo local listo; reintentará en nube.'));}else{colaOffline=[];guardarJSON(K.q,colaOffline);respaldoNube={ultimaSincronizacion:new Date().toLocaleString('es-MX'),totalRegistros:contenedores.length};guardarJSON(K.nube,respaldoNube);actualizarIndicadoresRed();mostrarAvisoApp(`Respaldo local actualizado (${contenedores.length} contenedores).`);} }
+    function alternarSimularOffline(){ simularOffline=!simularOffline; guardarJSON(K.sim,simularOffline); actualizarIndicadoresRed(); if(document.getElementById('modalRedRespaldo').classList.contains('active')) abrirModalRedYRespaldo(); }
+    function respaldarDatosOfflineAHora(){ guardarJSON(K.c,contenedores); guardarJSON(K.p,proyectos); colaOffline=[]; guardarJSON(K.q,colaOffline); respaldoNube={ultimaSincronizacion:new Date().toLocaleString('es-MX'),totalRegistros:contenedores.length}; guardarJSON(K.nube,respaldoNube); actualizarIndicadoresRed(); if(window.fkopCloud&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo().catch(()=>{}); mostrarAvisoApp(`Respaldo actualizado (${contenedores.length} contenedores).`); }
     function abrirModalRedYRespaldo(){ document.getElementById('contenidoModalRedRespaldo').innerHTML=`<div class="auth-card-box"><div><strong>Estado:</strong> ${estaEnLinea()?'🟢 Online':'🔴 Offline'}</div><div><strong>Pendientes:</strong> ${colaOffline.length}</div><div><strong>Último respaldo:</strong> ${esc(respaldoNube.ultimaSincronizacion||'Sin registro')}</div><div><strong>Total:</strong> ${contenedores.length}</div></div>`; abrirModal('modalRedRespaldo'); }
 
     const verificarPermisoMovimiento = () => { if(!usuarioAutenticado?.usuario){mostrarAvisoApp('Para generar algún movimiento tienes que acceder.',{abrirAcceso:true});return false;} return true; };
@@ -699,16 +677,15 @@
       }
       guardarJSON(K.cred,credencialesUsuarios);
       usuarioAutenticado={usuario:nombre,rol}; guardarJSON(K.ses,usuarioAutenticado);
-      if(window.fkopCloud?.activo && estaEnLinea() && contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{});
       actualizarBarraSesion(); cerrarModal('modalAcceso'); renderizarTodo();
     }
-    function actualizarPasswordUsuario(e){ e.preventDefault(); const np=document.getElementById('nuevaPasswordInput').value.trim(); if(np.length<4) return mostrarAvisoApp('Mínimo 4 caracteres.'); credencialesUsuarios[`${usuarioAutenticado.rol}|${usuarioAutenticado.usuario}`]={password:np,resetPendiente:false}; guardarJSON(K.cred,credencialesUsuarios); if(window.fkopCloud?.activo && estaEnLinea() && contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); document.getElementById('nuevaPasswordInput').value=''; mostrarAvisoApp('Contraseña actualizada.'); }
+    function actualizarPasswordUsuario(e){ e.preventDefault(); const np=document.getElementById('nuevaPasswordInput').value.trim(); if(np.length<4) return mostrarAvisoApp('Mínimo 4 caracteres.'); credencialesUsuarios[`${usuarioAutenticado.rol}|${usuarioAutenticado.usuario}`]={password:np,resetPendiente:false}; guardarJSON(K.cred,credencialesUsuarios); document.getElementById('nuevaPasswordInput').value=''; mostrarAvisoApp('Contraseña actualizada.'); }
     function poblarPanelReseteoUsuarios(){
       const items=[...supervisores.filter(s=>s!==ADMIN_EQUIPO_NOMBRE).map(s=>({k:`Supervisor|${s}`,l:`👷 ${s}`})),...lideres.map(l=>({k:`Líder de Proyecto|${l}`,l:`🎯 ${l}`}))];
       document.getElementById('usuarioAResetearSelect').innerHTML=items.map(i=>`<option value="${esc(i.k)}">${esc(i.l)}</option>`).join('');
       document.getElementById('estadoUsuariosResetList').innerHTML=items.map(i=>{const c=credencialesUsuarios[i.k];return `<div style="font-size:0.69rem;background:#fff;border:1px solid #dbeafe;border-radius:6px;padding:4px 7px;display:flex;justify-content:space-between;"><span>${esc(i.l)}</span><strong>${c?.resetPendiente?'🔄 Reset':(c?.password?'✅ Lista':'⚪ Sin clave')}</strong></div>`;}).join('');
     }
-    function resetearClavePorTonnyMacias(){ if(!esAdminEquipo())return; const k=document.getElementById('usuarioAResetearSelect').value; credencialesUsuarios[k]={password:'',resetPendiente:true}; guardarJSON(K.cred,credencialesUsuarios); if(window.fkopCloud?.activo && estaEnLinea() && contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); poblarPanelReseteoUsuarios(); mostrarAvisoApp('Clave reseteada.'); }
+    function resetearClavePorTonnyMacias(){ if(!esAdminEquipo())return; const k=document.getElementById('usuarioAResetearSelect').value; credencialesUsuarios[k]={password:'',resetPendiente:true}; guardarJSON(K.cred,credencialesUsuarios); poblarPanelReseteoUsuarios(); mostrarAvisoApp('Clave reseteada.'); }
     function cerrarSesionUsuario(){ usuarioAutenticado=null; guardarJSON(K.ses,null); actualizarBarraSesion(); cerrarModal('modalAcceso'); renderizarTodo(); }
 
     const obtenerEstadoPorLlenado = p => p<=0?{texto:'Vacío',clase:'status-vacio',pulse:'pulse-vacio',fill:'fill-vacio',icono:'○'}:(p<100?{texto:'En proceso',clase:'status-proceso',pulse:'pulse-proceso',fill:'fill-proceso',icono:'◔'}:{texto:'100% Lleno',clase:'status-lleno',pulse:'pulse-lleno',fill:'fill-lleno',icono:'●'});
@@ -897,7 +874,7 @@
       if(!verificarPermisoMovimiento())return; cancelarEdicionTarima('form');
       document.getElementById('modalTitle').innerText='Nuevo Contenedor'; document.getElementById('editIndex').value=''; document.getElementById('clave').value='';
       document.getElementById('capacidad').value='40 pies'; document.getElementById('contLargo').value='12.03'; document.getElementById('contAncho').value='2.35';
-      poblarSelectoresFormulario('Patio 2 Almacén',SUPERVISORES_BASE[0],LIDERES_BASE[0]); seleccionarColorRapido('#2563EB');
+      poblarSelectoresFormulario('Patio 2 Almacén',SUPERVORES_BASE[0],LIDERES_BASE[0]); seleccionarColorRapido('#2563EB');
       document.getElementById('patio').value=filtroPatio==='Patio 1'?'Patio 1':'Patio 2'; document.getElementById('zona').value=filtroZona!=='Todas'?normalizarZonaEstiba(filtroZona):'Zona 1 Abajo';
       tarimasBorrador.form=[]; otsBorrador.form=[]; document.getElementById('formPesoExtraTon').value='';
       document.getElementById('llenado').value=0; document.getElementById('llenadoNum').value=0; document.getElementById('material').value='';
@@ -953,9 +930,9 @@
 
     function abrirModalProyectos(){ normalizarColeccionProyectos(); renderizarListaProyectosModal(); abrirModal('modalProyectos'); }
     function renderizarListaProyectosModal(){ document.getElementById('listaProyectosModal').innerHTML=proyectos.map((p,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:0.8rem;"><div><strong>${esc(p.nombre)}</strong> (${p.tipo} · ${obtenerLimitePesoTon(p.nombre).toFixed(1)}t)</div><button type="button" class="btn-remove-ot" onclick="eliminarProyectoModal(${i})">✕</button></div>`).join(''); }
-    function agregarProyectoDesdeModal(e){ e.preventDefault(); if(!verificarPermisoMovimiento())return; const n=normalizarProyecto(document.getElementById('nuevoProyectoInput').value), t=document.getElementById('nuevoProyectoTipo').value; if(!n)return; const ex=proyectos.find(p=>p.nombre===n); if(ex)ex.tipo=t; else proyectos.push({nombre:n,tipo:t}); guardarJSON(K.p,proyectos); if(window.fkopCloud?.activo&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); document.getElementById('nuevoProyectoInput').value=''; renderizarListaProyectosModal(); actualizarEstadisticasYProyectos(); }
-    function agregarProyectoRapido(){ if(!verificarPermisoMovimiento())return; const r=prompt('Nombre del proyecto:'); if(!r)return; const n=normalizarProyecto(r), t=/inter/i.test(prompt('Nacional o Internacional','Nacional')||'')?'Internacional':'Nacional'; if(!proyectos.some(p=>p.nombre===n))proyectos.push({nombre:n,tipo:t}); guardarJSON(K.p,proyectos); if(window.fkopCloud?.activo&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); poblarSelectoresFormulario(n,document.getElementById('supervisor').value,document.getElementById('liderProyecto').value); recalcularPorcentajeTarimas('form'); }
-    function eliminarProyectoModal(i){ if(!verificarPermisoMovimiento())return; if(PROYECTOS_BASE.some(b=>b.nombre===proyectos[i].nombre))return mostrarAvisoApp('Proyecto base protegido.'); proyectos.splice(i,1); guardarJSON(K.p,proyectos); if(window.fkopCloud?.activo&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); renderizarListaProyectosModal(); actualizarEstadisticasYProyectos(); }
+    function agregarProyectoDesdeModal(e){ e.preventDefault(); if(!verificarPermisoMovimiento())return; const n=normalizarProyecto(document.getElementById('nuevoProyectoInput').value), t=document.getElementById('nuevoProyectoTipo').value; if(!n)return; const ex=proyectos.find(p=>p.nombre===n); if(ex)ex.tipo=t; else proyectos.push({nombre:n,tipo:t}); guardarJSON(K.p,proyectos); document.getElementById('nuevoProyectoInput').value=''; renderizarListaProyectosModal(); actualizarEstadisticasYProyectos(); }
+    function agregarProyectoRapido(){ if(!verificarPermisoMovimiento())return; const r=prompt('Nombre del proyecto:'); if(!r)return; const n=normalizarProyecto(r), t=/inter/i.test(prompt('Nacional o Internacional','Nacional')||'')?'Internacional':'Nacional'; if(!proyectos.some(p=>p.nombre===n))proyectos.push({nombre:n,tipo:t}); guardarJSON(K.p,proyectos); poblarSelectoresFormulario(n,document.getElementById('supervisor').value,document.getElementById('liderProyecto').value); recalcularPorcentajeTarimas('form'); }
+    function eliminarProyectoModal(i){ if(!verificarPermisoMovimiento())return; if(PROYECTOS_BASE.some(b=>b.nombre===proyectos[i].nombre))return mostrarAvisoApp('Proyecto base protegido.'); proyectos.splice(i,1); guardarJSON(K.p,proyectos); renderizarListaProyectosModal(); actualizarEstadisticasYProyectos(); }
 
     function abrirModalEquipo(){ tabEquipoActual='supervisores'; document.getElementById('tab-sup').classList.add('active'); document.getElementById('tab-lid').classList.remove('active'); renderizarEquipoModal(); abrirModal('modalEquipo'); }
     function cambiarTabEquipo(t){ tabEquipoActual=t; document.getElementById('tab-sup').classList.toggle('active',t==='supervisores'); document.getElementById('tab-lid').classList.toggle('active',t==='lideres'); renderizarEquipoModal(); }
@@ -964,8 +941,8 @@
       const arr=tabEquipoActual==='supervisores'?supervisores:lideres;
       document.getElementById('listaEquipoModal').innerHTML=arr.map((p,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:0.8rem;"><strong>${esc(p)}</strong>${esAdminEquipo()?`<button type="button" class="btn-remove-ot" onclick="eliminarPersonaEquipo(${i})">✕</button>`:''}</div>`).join('');
     }
-    function agregarPersonaEquipo(e){ e.preventDefault(); if(!verificarPermisoGestionEquipo())return; const n=document.getElementById('nuevoEquipoInput').value.trim(); if(!n)return; const a=tabEquipoActual==='supervisores'?supervisores:lideres; if(!a.includes(n))a.push(n); guardarJSON(tabEquipoActual==='supervisores'?K.s:K.l,a); if(window.fkopCloud?.activo&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); document.getElementById('nuevoEquipoInput').value=''; renderizarEquipoModal(); }
-    function eliminarPersonaEquipo(i){ if(!verificarPermisoGestionEquipo())return; const a=tabEquipoActual==='supervisores'?supervisores:lideres; if(tabEquipoActual==='supervisores'&&a[i]===ADMIN_EQUIPO_NOMBRE)return mostrarAvisoApp('No se puede eliminar al admin.'); a.splice(i,1); guardarJSON(tabEquipoActual==='supervisores'?K.s:K.l,a); if(window.fkopCloud?.activo&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); renderizarEquipoModal(); }
+    function agregarPersonaEquipo(e){ e.preventDefault(); if(!verificarPermisoGestionEquipo())return; const n=document.getElementById('nuevoEquipoInput').value.trim(); if(!n)return; const a=tabEquipoActual==='supervisores'?supervisores:lideres; if(!a.includes(n))a.push(n); guardarJSON(tabEquipoActual==='supervisores'?K.s:K.l,a); document.getElementById('nuevoEquipoInput').value=''; renderizarEquipoModal(); }
+    function eliminarPersonaEquipo(i){ if(!verificarPermisoGestionEquipo())return; const a=tabEquipoActual==='supervisores'?supervisores:lideres; if(tabEquipoActual==='supervisores'&&a[i]===ADMIN_EQUIPO_NOMBRE)return mostrarAvisoApp('No se puede eliminar al admin.'); a.splice(i,1); guardarJSON(tabEquipoActual==='supervisores'?K.s:K.l,a); renderizarEquipoModal(); }
 
     function seleccionarPatio(p){ filtroPatio=p; filtroSolo100=false; document.getElementById('topFiltroPatio').value=p; ['todos','patio1','patio2'].forEach(id=>document.getElementById(`tab-${id}`).classList.toggle('active',(p==='Todos'&&id==='todos')||(p==='Patio 1'&&id==='patio1')||(p==='Patio 2'&&id==='patio2'))); renderizarTodo(); }
     function seleccionarZona(z){ filtroZona=z; document.getElementById('topFiltroZona').value=z; document.querySelectorAll('.zona-chip').forEach(c=>c.classList.toggle('active',c.id===`zona-${z}`)); renderizarTodo(); }
@@ -1033,9 +1010,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      initializeFirestore, persistentLocalCache, doc, getDoc, setDoc, onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "TU_API_KEY",
@@ -1045,84 +1020,46 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const db = initializeFirestore(app, { localCache: persistentLocalCache() });
-    const estadoRef = doc(db, "fkop_patio", "estado_v49");
-    let aplicandoNube = false, unsubEstado = null;
+    const db = getFirestore(app);
+    enableIndexedDbPersistence(db).catch(() => {});
 
-    const tieneDatosReales = () => Array.isArray(contenedores) && contenedores.length > 0;
+    const estadoRef = doc(db, "fkop_patio", "estado_v49");
+    let aplicandoNube = false;
 
     window.fkopCloud = {
-      activo: firebaseConfig.apiKey !== "TU_API_KEY",
-      async guardarTodo(forzar = false) {
-        if (!this.activo || aplicandoNube) return;
-        if (!forzar && !tieneDatosReales()) return;
-        const payload = {
+      async guardarTodo() {
+        if (aplicandoNube || typeof contenedores === "undefined" || !contenedores.length) return;
+        await setDoc(estadoRef, {
           actualizadoEn: new Date().toISOString(),
-          actualizadoPor: usuarioAutenticado?.usuario || "Sin sesión",
-          contenedores: contenedores || [],
+          contenedores,
           proyectos: proyectos || [],
           supervisores: supervisores || [],
-          lideres: lideres || [],
-          credencialesUsuarios: credencialesUsuarios || {}
-        };
-        await setDoc(estadoRef, payload, { merge: true });
-        colaOffline = [];
-        guardarJSON(K.q, colaOffline);
-        respaldoNube = { ultimaSincronizacion: new Date().toLocaleString("es-MX"), totalRegistros: (contenedores || []).length };
-        guardarJSON(K.nube, respaldoNube);
-        if (typeof actualizarIndicadoresRed === "function") actualizarIndicadoresRed();
-      },
-      async sincronizarPendientes() {
-        if (!this.activo || !estaEnLinea()) return;
-        const snap = await getDoc(estadoRef);
-        const nubeTiene = snap.exists() && Array.isArray(snap.data().contenedores) && snap.data().contenedores.length > 0;
-        if (colaOffline.length > 0 && tieneDatosReales()) {
-          await this.guardarTodo(true);
-        } else if (nubeTiene) {
-          this.aplicarSnapshot(snap.data());
-        }
-      },
-      aplicarSnapshot(data) {
-        if (!data) return;
-        aplicandoNube = true;
-        if (Array.isArray(data.contenedores) && data.contenedores.length) contenedores = data.contenedores;
-        if (Array.isArray(data.proyectos) && data.proyectos.length) proyectos = data.proyectos;
-        if (Array.isArray(data.supervisores) && data.supervisores.length) supervisores = data.supervisores;
-        if (Array.isArray(data.lideres) && data.lideres.length) lideres = data.lideres;
-        if (data.credencialesUsuarios && typeof data.credencialesUsuarios === "object") {
-          credencialesUsuarios = { ...credencialesUsuarios, ...data.credencialesUsuarios };
-          guardarJSON(K.cred, credencialesUsuarios);
-        }
-        guardarJSON(K.c, contenedores);
-        guardarJSON(K.p, proyectos);
-        guardarJSON(K.s, supervisores);
-        guardarJSON(K.l, lideres);
-        if (typeof actualizarIndicadoresRed === "function") actualizarIndicadoresRed();
-        if (typeof renderizarTodo === "function") renderizarTodo();
-        aplicandoNube = false;
+          lideres: lideres || []
+        }, { merge: true });
       },
       escuchar() {
-        if (!this.activo || unsubEstado) return;
-        unsubEstado = onSnapshot(estadoRef, (snap) => {
+        return onSnapshot(estadoRef, (snap) => {
           if (!snap.exists()) return;
           const data = snap.data();
-          const nubeTiene = Array.isArray(data.contenedores) && data.contenedores.length > 0;
-          if (colaOffline.length > 0 && estaEnLinea() && tieneDatosReales()) {
-            this.guardarTodo(true).catch(() => {});
-            return;
+          if (Array.isArray(data.contenedores) && data.contenedores.length) {
+            aplicandoNube = true;
+            contenedores = data.contenedores;
+            if (Array.isArray(data.proyectos) && data.proyectos.length) proyectos = data.proyectos;
+            if (Array.isArray(data.supervisores) && data.supervisores.length) supervisores = data.supervisores;
+            if (Array.isArray(data.lideres) && data.lideres.length) lideres = data.lideres;
+            guardarJSON(K.c, contenedores);
+            guardarJSON(K.p, proyectos);
+            guardarJSON(K.s, supervisores);
+            guardarJSON(K.l, lideres);
+            renderizarTodo();
+            aplicandoNube = false;
           }
-          if (nubeTiene) this.aplicarSnapshot(data);
         });
       }
     };
 
-    window.addEventListener("online", () => {
-      if (window.fkopCloud.activo) window.fkopCloud.sincronizarPendientes().catch(() => {});
-    });
-
-    if (window.fkopCloud.activo) {
+    if (firebaseConfig.apiKey !== "TU_API_KEY") {
       window.fkopCloud.escuchar();
-      if (navigator.onLine) window.fkopCloud.sincronizarPendientes().catch(() => {});
     }
   </script>
 </body>
