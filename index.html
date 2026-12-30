@@ -8,31 +8,34 @@
   <style>
     :root {
       --azul-metalico: #0f1c2e; --azul-metalico-card: #18283b; --azul-capri: #00b4d8;
-      --bg-color: #f3f6f9; --card-bg: #ffffff; --text-dark: #1e293b; --text-muted: #64748b;
-      --border-color: #e2e8f0; --verde-vacio: #16a34a; --verde-claro: #dcfce7; --verde-excel: #15803d;
+      --azul-capri-hover: #0096c7; --bg-color: #f3f6f9; --card-bg: #ffffff;
+      --text-dark: #1e293b; --text-muted: #64748b; --border-color: #e2e8f0;
+      --verde-vacio: #16a34a; --verde-claro: #dcfce7; --verde-excel: #15803d; --verde-excel-hover: #166534;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     body { background-color: var(--bg-color); color: var(--text-dark); padding-bottom: 84px; }
-    .main-header { background: linear-gradient(180deg, #122238 0%, var(--azul-metalico) 100%); color: #fff; padding: 0.78rem 0.95rem; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.16); flex-wrap: wrap; }
+    .main-header { background: linear-gradient(180deg, #122238 0%, var(--azul-metalico) 100%); color: #fff; padding: 0.78rem 0.95rem; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.16); flex-wrap: wrap; overflow: hidden; }
+    .main-header > * { position: relative; z-index: 1; }
     .header-left-cluster { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; flex: 1 1 auto; }
-    .brand { display: flex; align-items: center; gap: 8px; width: 100%; }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; }
     .brand-logo-wrap { width: 48px; height: 34px; border-radius: 8px; overflow: hidden; background: #05080f; border: 1px solid rgba(0,180,216,0.5); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .brand-logo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .brand-fallback-icon { display: none; align-items: center; justify-content: center; }
     .brand-text { min-width: 0; flex: 1; }
     .brand h1 { font-size: 0.96rem; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .subtitle { font-size: 0.65rem; color: var(--azul-capri); font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .subtitle { font-size: 0.65rem; color: var(--azul-capri); font-weight: 600; line-height: 1.2; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-right-cluster { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; margin-left: auto; }
-    .header-datetime-box { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+    .header-datetime-box { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; line-height: 1.15; text-align: right; }
     .header-time { font-size: 0.72rem; font-weight: 700; color: #e2e8f0; font-variant-numeric: tabular-nums; }
     .header-date { font-size: 0.58rem; font-weight: 500; color: #94a3b8; text-transform: capitalize; }
-    .header-actions-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 5px 7px; border-radius: 12px; background: rgba(8,16,28,0.55); border: 1px solid rgba(0,180,216,0.32); }
+    .header-actions-bar { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; align-items: center; padding: 5px 7px; border-radius: 12px; background: rgba(8,16,28,0.55); border: 1px solid rgba(0,180,216,0.32); }
     .header-quick-filter-bar { width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 5px 7px; border-radius: 11px; background: rgba(15,28,46,0.72); border: 1px solid rgba(125,211,252,0.35); }
     .header-filter-tag { font-size: 0.65rem; font-weight: 800; color: #7dd3fc; white-space: nowrap; }
     .header-filter-select { background: #0f1c2e; color: #fff; border: 1px solid rgba(125,211,252,0.45); border-radius: 8px; padding: 4px 7px; font-size: 0.69rem; font-weight: 700; outline: none; cursor: pointer; max-width: 165px; }
     .btn-header-filter-clear { background: rgba(255,255,255,0.12); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.24); border-radius: 8px; padding: 4px 8px; font-size: 0.67rem; font-weight: 800; cursor: pointer; }
     .btn-acceso-resaltado { background: linear-gradient(135deg,#0284c7 0%,#0369a1 100%); color: #fff; border: 1.5px solid #7dd3fc; padding: 6px 11px; border-radius: 9px; font-size: 0.71rem; font-weight: 800; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
     .btn-acceso-resaltado.logged { background: linear-gradient(135deg,#16a34a 0%,#15803d 100%); border-color: #86efac; }
+    .btn-nube-resaltado { background: linear-gradient(135deg,#0f766e 0%,#0369a1 100%); color: #fff; border: 1.5px solid #67e8f9; padding: 6px 11px; border-radius: 9px; font-size: 0.71rem; font-weight: 800; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
     .btn-excel-resaltado { background: linear-gradient(135deg,#16a34a 0%,#15803d 100%); color: #fff; border: 1.5px solid #86efac; padding: 6px 11px; border-radius: 9px; font-size: 0.71rem; font-weight: 800; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
     .excel-mini-icon { width: 14px; height: 14px; border-radius: 3px; background: #fff; color: var(--verde-excel); font-size: 0.64rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
     .btn-add-header { background: var(--azul-capri); color: #fff; border: 1.5px solid #bae6fd; width: 28px; height: 28px; border-radius: 50%; font-size: 1.15rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
@@ -51,8 +54,8 @@
     .net-floating-btn.net-offline { background: #dc2626; animation: parpadeoBotonOffline 1.2s infinite; }
     .net-floating-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; }
     .net-floating-label { font-size: 0.68rem; font-weight: 800; text-transform: lowercase; }
-    @keyframes parpadeoBotonOnline { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.96); } }
-    @keyframes parpadeoBotonOffline { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.96); } }
+    @keyframes parpadeoBotonOnline { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.96); } }
+    @keyframes parpadeoBotonOffline { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.96); } }
     .container { max-width: 580px; margin: 0 auto; padding: 0.85rem; }
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 1rem; }
     .stat-card { background: var(--card-bg); border-radius: 14px; padding: 0.85rem; border-bottom: 3px solid var(--azul-capri); box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
@@ -141,6 +144,7 @@
     .espacio-carril-item { background: rgba(255,255,255,0.92); border: 1px solid #bae6fd; border-radius: 7px; padding: 5px 7px; color: #0f1c2e; }
     .project-info-box { border-radius: 10px; padding: 0.68rem 0.78rem; margin-bottom: 8px; font-size: 0.82rem; border: 1.5px solid; }
     .project-info-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .project-info-main { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .project-roles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; padding-top: 7px; border-top: 1px dashed rgba(15,28,46,0.22); font-size: 0.74rem; }
     .project-role-item { background: rgba(255,255,255,0.88); border: 1px solid rgba(15,28,46,0.16); border-radius: 7px; padding: 4px 7px; }
     .project-role-label { display: block; font-size: 0.62rem; font-weight: 800; text-transform: uppercase; color: #334155; }
@@ -176,6 +180,7 @@
     @media (max-width: 440px) { .balance-sides-grid { grid-template-columns: 1fr; } }
     .balance-side-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; font-size: 0.68rem; }
     .balance-side-card.heavier-side { border-color: #f97316; background: #fff7ed; }
+    .balance-side-card.lighter-side { border-color: #0284c7; background: #f0f9ff; }
     .balance-side-label { display: flex; justify-content: space-between; font-weight: 800; color: #334155; font-size: 0.65rem; }
     .balance-side-val { font-weight: 900; font-size: 0.74rem; color: var(--azul-metalico); }
     .balance-split-bar { width: 100%; height: 12px; border-radius: 999px; overflow: hidden; display: flex; background: #e2e8f0; margin-bottom: 6px; }
@@ -205,8 +210,8 @@
     .cad-pallet-item { position: absolute; border: 1.5px solid #0f1c2e; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 3px; cursor: pointer; overflow: hidden; text-align: center; gap: 1px; z-index: 3; }
     .cad-pallet-item:hover { background: #e0f2fe !important; border-color: #0284c7 !important; z-index: 10 !important; }
     .cad-pallet-item.borrador { border-style: dashed !important; border-color: #0284c7 !important; background: rgba(0,180,216,0.18) !important; z-index: 6 !important; pointer-events: none; }
-    .cad-num-tag, .cad-dim-tag, .cad-weight-tag { font-weight: 800; line-height: 1.1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cad-num-tag { color: #0f1c2e; } .cad-dim-tag { color: #0f172a; } .cad-weight-tag { color: #0369a1; }
+    .cad-num-tag, .cad-dim-tag, .cad-weight-tag, .cad-note-tag { font-weight: 800; line-height: 1.1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cad-num-tag { color: #0f1c2e; } .cad-dim-tag { color: #0f172a; } .cad-weight-tag { color: #0369a1; } .cad-note-tag { color: #475569; }
     .cad-side-cota { position: absolute; left: -18px; top: 0; bottom: 0; width: 14px; border-left: 1.5px solid #10253d; display: flex; align-items: center; justify-content: center; }
     .cad-side-cota::before, .cad-side-cota::after { content: ''; position: absolute; left: -3px; width: 7px; height: 1.5px; background: #10253d; }
     .cad-side-cota::before { top: 0; } .cad-side-cota::after { bottom: 0; }
@@ -222,23 +227,29 @@
     .btn-edit-tarima { background: #e0f2fe; color: #0369a1; border: none; border-radius: 6px; padding: 3px 7px; font-size: 0.68rem; font-weight: 800; cursor: pointer; }
     .lado-badge-impar { background: #e0f2fe; color: #0369a1; font-size: 0.63rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
     .lado-badge-par { background: #fef3c7; color: #92400e; font-size: 0.63rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
-    .auto-calc-note { font-size: 0.68rem; color: #0369a1; font-weight: 700; margin-top: 4px; }
+    .auto-calc-note, .photo-count-hint { font-size: 0.68rem; color: #0369a1; font-weight: 700; margin-top: 4px; }
     .ot-list { display: flex; flex-direction: column; gap: 6px; }
     .ot-item-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid var(--azul-capri); border-radius: 8px; padding: 8px 10px; font-size: 0.76rem; cursor: pointer; }
     .ot-item-top { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
     .ot-code { font-weight: 800; color: var(--azul-metalico); }
     .ot-disciplina-pill { background: #0f1c2e; color: #00e5ff; font-size: 0.64rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
     .ot-pallets-badge { background: #fef3c7; color: #92400e; font-size: 0.64rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .ot-photos-badge { background: #dcfce7; color: #15803d; font-size: 0.64rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
     .ot-item-desc { color: #475569; font-size: 0.72rem; }
     .ot-item-hint { color: #0284c7; font-size: 0.67rem; font-weight: 700; margin-top: 4px; }
     .ot-empty-msg { font-size: 0.74rem; color: #64748b; font-style: italic; }
     .ot-draft-item { display: flex; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; font-size: 0.74rem; }
     .btn-remove-ot { background: #fee2e2; color: #dc2626; border: none; border-radius: 6px; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; cursor: pointer; }
-    .ot-detail-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.85rem; margin-bottom: 0.85rem; }
+    .ot-detail-card, .ot-detail-photos-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.85rem; margin-bottom: 0.85rem; }
     .ot-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; font-size: 0.78rem; }
     .ot-detail-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px; }
     .ot-detail-label { display: block; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
     .ot-detail-val { font-weight: 700; color: var(--azul-metalico); }
+    .ot-detail-photos-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .ot-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(96px,1fr)); gap: 8px; margin-top: 8px; }
+    .ot-gallery-thumb-wrap { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid #cbd5e1; background: #fff; }
+    .ot-gallery-photo { width: 100%; height: 88px; object-fit: cover; cursor: pointer; display: block; }
+    .ot-photo-del-btn { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; border: none; background: rgba(220,38,38,0.9); color: #fff; font-size: 0.68rem; font-weight: 800; cursor: pointer; }
     .material-box { background: rgba(255,255,255,0.88); border: 1px solid rgba(15,28,46,0.14); border-radius: 10px; padding: 0.65rem 0.75rem; margin-top: 6px; }
     .material-comment { font-size: 0.78rem; margin-bottom: 7px; }
     .material-comment.sin-material { color: #15803d; font-weight: 600; }
@@ -251,7 +262,7 @@
     .btn-carga-rapida { background: rgba(255,255,255,0.9); color: #0369a1; border: 1px solid #7dd3fc; padding: 8px 10px; border-radius: 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
     .btn-icon-action { background: rgba(255,255,255,0.9); border: 1px solid rgba(15,28,46,0.16); padding: 6px 9px; border-radius: 999px; cursor: pointer; font-size: 0.78rem; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(15,28,46,0.65); align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
-    #modalDetalleOt { z-index: 1100; } #modalEditarTarima { z-index: 1300; }
+    #modalDetalleOt { z-index: 1100; } #modalFotoZoom { z-index: 1200; background: rgba(5,10,18,0.88); } #modalEditarTarima { z-index: 1300; }
     #modalAvisoApp { z-index: 1400; background: rgba(15,28,46,0.42); backdrop-filter: blur(8px); }
     .modal.active { display: flex; }
     .modal-content { position: relative; background: #fff; width: 100%; max-width: 520px; border-radius: 16px; padding: 0 1.2rem 1.2rem; max-height: 90vh; overflow-y: auto; }
@@ -271,6 +282,7 @@
     .password-input-wrap { position: relative; display: flex; align-items: center; }
     .password-input-wrap input { padding-right: 42px; }
     .btn-toggle-pass { position: absolute; right: 6px; width: 32px; height: 32px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-toggle-pass svg { width: 18px; height: 18px; }
     .form-row { display: flex; gap: 8px; }
     .form-row .form-group { flex: 1; }
     .range-row { display: flex; align-items: center; gap: 10px; }
@@ -291,6 +303,9 @@
     .export-sample-row { background: #fff; border: 1px solid #e2e8f0; border-radius: 7px; padding: 5px 8px; font-size: 0.71rem; }
     .reset-notice-box { background: #fef3c7; border: 1.5px solid #f59e0b; color: #78350f; border-radius: 10px; padding: 0.7rem 0.8rem; margin-bottom: 0.85rem; font-size: 0.75rem; }
     .perm-restricted-banner { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; border-radius: 8px; padding: 7px 10px; font-size: 0.73rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .nube-status-box { background: #f0f9ff; border: 1.5px solid #7dd3fc; border-radius: 12px; padding: 0.75rem 0.85rem; margin-bottom: 0.85rem; font-size: 0.76rem; color: #0f1c2e; }
+    .nube-grid-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 0.85rem; }
+    @media (max-width: 460px) { .nube-grid-actions { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -310,8 +325,8 @@
         <button type="button" class="btn-acceso-resaltado" onclick="abrirModalProyectos()">🏗️ Proyectos</button>
         <button type="button" class="btn-acceso-resaltado" onclick="abrirModalEquipo()">👷🏻 Equipo</button>
         <button type="button" class="btn-excel-resaltado" onclick="abrirModalExportarExcel()"><span class="excel-mini-icon">⊞</span><span>Excel</span></button>
+        <button type="button" class="btn-nube-resaltado" onclick="abrirModalRespaldoNube()">☁️ Respaldo</button>
         <button type="button" id="btnAuthHeader" class="btn-acceso-resaltado" onclick="abrirModalAcceso()">🔒 Acceso</button>
-        <button type="button" class="btn-acceso-resaltado" onclick="abrirModalRedYRespaldo()">☁️ Respaldo</button>
         <button type="button" class="btn-add-header" onclick="abrirModalNuevo()" title="Nuevo Contenedor">+</button>
       </div>
       <div class="header-quick-filter-bar">
@@ -325,7 +340,7 @@
     </div>
   </header>
 
-  <div class="session-strip"><div class="session-strip-inner"><div id="sessionStatusText">🔒 Para generar algún movimiento tienes que acceder.</div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span id="sessionRolePill" class="session-badge-lock">🔒 Acceso requerido</span><span id="syncPill" class="session-badge-auth" onclick="abrirModalRedYRespaldo()" style="cursor:pointer;">🟢 Online · 0 pend.</span></div></div></div>
+  <div class="session-strip"><div class="session-strip-inner"><div id="sessionStatusText">🔒 Para generar algún movimiento tienes que acceder.</div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span id="sessionRolePill" class="session-badge-lock">🔒 Acceso requerido</span><span id="syncPill" class="session-badge-auth" onclick="abrirModalRespaldoNube()" style="cursor:pointer;">🟢 Online · 0 pend.</span></div></div></div>
 
   <main class="container">
     <section class="stats-grid">
@@ -337,7 +352,7 @@
     </section>
 
     <section class="enviados-section" id="seccionProyectosEnviados">
-      <div class="enviados-section-header"><div><div class="enviados-section-title">📁 Contenedores Enviados por Carpeta de Proyecto</div><div class="enviados-section-sub">Conservan tarimas, peso y OTs</div></div><button type="button" class="btn-cerrar-enviados" onclick="alternarSeccionEnviados(false)">Ocultar ✕</button></div>
+      <div class="enviados-section-header"><div><div class="enviados-section-title">📁 Contenedores Enviados por Carpeta de Proyecto</div><div class="enviados-section-sub">Conservan tarimas, peso, OTs y evidencias</div></div><button type="button" class="btn-cerrar-enviados" onclick="alternarSeccionEnviados(false)">Ocultar ✕</button></div>
       <div id="carpetasEnviadosContainer"></div>
     </section>
 
@@ -356,8 +371,45 @@
     <section id="zonasContainer"></section>
   </main>
 
-  <button type="button" id="netFloatingBtn" class="net-floating-btn net-online" onclick="abrirModalRedYRespaldo()"><span class="net-floating-dot"></span><span id="netFloatingLabel" class="net-floating-label">online</span></button>
+  <button type="button" id="netFloatingBtn" class="net-floating-btn net-online" onclick="abrirModalRespaldoNube()"><span class="net-floating-dot"></span><span id="netFloatingLabel" class="net-floating-label">online</span></button>
 
+  <!-- Modal Respaldo en la Nube + JSON Local (sin fotos) -->
+  <div class="modal" id="modalRespaldoNube">
+    <div class="modal-content">
+      <div class="modal-header"><h3>☁️ Respaldo en la Nube y Local</h3><span class="close-btn" onclick="cerrarModal('modalRespaldoNube')">&times;</span></div>
+      <div class="nube-status-box" id="nubeEstadoBox"></div>
+
+      <div class="auth-card-box">
+        <div style="font-weight:800;margin-bottom:6px;">🔐 Sesión Firebase (para subir/restaurar en nube)</div>
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom:0.5rem;"><label>Correo</label><input type="email" id="nubeAuthEmail" placeholder="supervisor@fkop.com"></div>
+          <div class="form-group" style="margin-bottom:0.5rem;"><label>Contraseña</label><input type="password" id="nubeAuthPass" placeholder="••••••••"></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-capri" onclick="nubeIniciarSesion()">Entrar a Firebase</button>
+          <button type="button" class="btn btn-secondary" onclick="nubeCerrarSesion()">Salir</button>
+        </div>
+      </div>
+
+      <div class="nube-grid-actions">
+        <button type="button" class="btn btn-excel" onclick="nubeSubirRespaldo()">⬆️ Subir a Firestore</button>
+        <button type="button" class="btn btn-capri" onclick="nubeRestaurarRespaldo()">⬇️ Restaurar Firestore</button>
+        <button type="button" class="btn btn-secondary" onclick="descargarRespaldoJsonLocal()">💾 Descargar JSON</button>
+        <label class="btn btn-secondary" style="text-align:center;cursor:pointer;">📂 Importar JSON<input type="file" id="inputImportarJson" accept=".json,application/json" style="display:none;" onchange="importarRespaldoJsonLocal(this)"></label>
+      </div>
+
+      <div class="reset-notice-box" style="margin-bottom:0;">
+        <strong>Sin fotos en respaldo:</strong> para evitar límites de tamaño en Firestore y <code>localStorage</code>, los respaldos conservan contenedores, zonas, patios, proyectos, tarimas y OTs sin <code>dataUrl</code> de fotos.
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="alternarSimularOffline()">⚡ Online/Offline</button>
+        <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalRespaldoNube')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resto de modales intactos -->
   <div class="modal" id="modalEditarTarima">
     <div class="modal-content" style="max-width:440px;">
       <div class="modal-header"><h3 id="editarTarimaModalTitle">✏️ Modificar Tarima</h3><span class="close-btn" onclick="cerrarModalEditarTarima()">&times;</span></div>
@@ -399,15 +451,15 @@
         <form onsubmit="iniciarSesionUsuario(event)">
           <div class="form-group"><label>Usuario</label><select id="loginUsuarioSelect" required onchange="alCambiarUsuarioLogin()"></select></div>
           <div id="avisoClaveReseteadaBox" class="reset-notice-box" style="display:none;"></div>
-          <div class="form-group" id="grupoPasswordActualLogin"><label for="loginPasswordInput">Contraseña</label><div class="password-input-wrap"><input type="password" id="loginPasswordInput" autocomplete="current-password"><button type="button" class="btn-toggle-pass" onclick="alternarVisibilidadPassword('loginPasswordInput')">👁️</button></div></div>
-          <div class="form-group" id="grupoNuevaClaveResetLogin" style="display:none;"><label for="resetNuevaPasswordInput">Nueva contraseña (mín. 4)</label><div class="password-input-wrap"><input type="password" id="resetNuevaPasswordInput" minlength="4" autocomplete="new-password"><button type="button" class="btn-toggle-pass" onclick="alternarVisibilidadPassword('resetNuevaPasswordInput')">👁️</button></div></div>
+          <div class="form-group" id="grupoPasswordActualLogin"><label for="loginPasswordInput">Contraseña</label><div class="password-input-wrap"><input type="password" id="loginPasswordInput" autocomplete="current-password"><button type="button" id="btnToggleLoginPass" class="btn-toggle-pass" onclick="alternarVisibilidadPassword('loginPasswordInput','btnToggleLoginPass')">👁️</button></div></div>
+          <div class="form-group" id="grupoNuevaClaveResetLogin" style="display:none;"><label for="resetNuevaPasswordInput">Nueva contraseña (mín. 4)</label><div class="password-input-wrap"><input type="password" id="resetNuevaPasswordInput" minlength="4" autocomplete="new-password"><button type="button" id="btnToggleResetPass" class="btn-toggle-pass" onclick="alternarVisibilidadPassword('resetNuevaPasswordInput','btnToggleResetPass')">👁️</button></div></div>
           <div class="modal-actions" style="justify-content:space-between;"><button type="button" class="btn btn-secondary" onclick="alternarSimularOffline()">⚡ Modo red</button><div style="display:flex;gap:8px;"><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalAcceso')">Cerrar</button><button type="submit" id="btnSubmitLogin" class="btn btn-capri">Ingresar</button></div></div>
         </form>
       </div>
       <div id="seccionSesionActiva" style="display:none;">
         <div class="auth-card-box" id="infoUsuarioActivoBox"></div>
         <form onsubmit="actualizarPasswordUsuario(event)" style="margin-bottom:0.85rem;">
-          <div class="form-group"><label for="nuevaPasswordInput">Cambiar mi contraseña</label><div class="password-input-wrap"><input type="password" id="nuevaPasswordInput" required minlength="4" autocomplete="new-password"><button type="button" class="btn-toggle-pass" onclick="alternarVisibilidadPassword('nuevaPasswordInput')">👁️</button></div></div>
+          <div class="form-group"><label for="nuevaPasswordInput">Cambiar mi contraseña</label><div class="password-input-wrap"><input type="password" id="nuevaPasswordInput" required minlength="4" autocomplete="new-password"><button type="button" id="btnToggleNuevaPass" class="btn-toggle-pass" onclick="alternarVisibilidadPassword('nuevaPasswordInput','btnToggleNuevaPass')">👁️</button></div></div>
           <button type="submit" class="btn btn-capri">Actualizar contraseña</button>
         </form>
         <div id="panelReseteoTonnyMacias" class="auth-card-box" style="display:none;background:#eff6ff;border-color:#93c5fd;">
@@ -416,33 +468,6 @@
           <div id="estadoUsuariosResetList" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;"></div>
         </div>
         <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="cerrarSesionUsuario()">Cerrar sesión</button><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalAcceso')">Listo</button></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal" id="modalRedRespaldo">
-    <div class="modal-content">
-      <div class="modal-header"><h3>📡 Red y Respaldo Admin (Firebase)</h3><span class="close-btn" onclick="cerrarModal('modalRedRespaldo')">&times;</span></div>
-      <div id="contenidoModalRedRespaldo"></div>
-      <div class="auth-card-box" style="background:#f0f9ff;border-color:#7dd3fc;">
-        <div style="font-weight:800;margin-bottom:6px;">🔐 Autenticación Firebase Admin (UID restringido)</div>
-        <div id="fbAdminAuthStatus" style="font-size:0.72rem;margin-bottom:6px;color:#0369a1;font-weight:700;">No conectado a Firebase Auth.</div>
-        <div class="form-row">
-          <div class="form-group" style="margin-bottom:6px;"><input type="email" id="fbAdminEmail" placeholder="Correo admin Firebase Auth"></div>
-          <div class="form-group" style="margin-bottom:6px;"><input type="password" id="fbAdminPass" placeholder="Contraseña Firebase Auth"></div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-capri" onclick="conectarFirebaseAdmin()">Conectar Firebase</button>
-          <button type="button" class="btn btn-secondary" onclick="cerrarFirebaseAdmin()">Desconectar</button>
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" onclick="alternarSimularOffline()">⚡ Online/Offline</button>
-        <button type="button" class="btn btn-excel" id="btnSubirRespaldoFbModal" onclick="subirRespaldoCloudAdmin()">☁️ Subir respaldo</button>
-        <button type="button" class="btn btn-capri" id="btnRestaurarRespaldoFbModal" onclick="restaurarRespaldoCloudAdmin()">📥 Restaurar nube</button>
-        <button type="button" class="btn btn-secondary" onclick="exportarRespaldoJsonAdmin()">⬇️ JSON</button>
-        <label class="btn btn-secondary" style="cursor:pointer;">⬆️ JSON<input type="file" id="inputImportarJsonAdmin" accept="application/json" style="display:none;" onchange="importarRespaldoJsonAdmin(event)"></label>
-        <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalRedRespaldo')">Cerrar</button>
       </div>
     </div>
   </div>
@@ -496,10 +521,11 @@
         </div>
 
         <div class="ot-builder-box">
-          <div class="ot-builder-title"><span>📋 Órdenes de Trabajo (solo texto)</span><span id="formTotalPalletsBadge" style="color:#0369a1;">0 OT</span></div>
-          <div class="form-row"><div class="form-group" style="flex:1.2;"><label>OT</label><input type="text" id="formOtCodigo" placeholder="Ej. OT-1" style="text-transform:uppercase;"></div><div class="form-group" style="flex:0.8;"><label>Pallets</label><input type="number" id="formOtPallets" min="0"></div></div>
-          <div class="form-row"><div class="form-group"><label>Especialidad</label><select id="formOtDisciplinaSelect"></select></div><div class="form-group"><label>Otra especialidad</label><input type="text" id="formOtDisciplinaCustom" placeholder="Ej. HVAC, Plomería"></div></div>
-          <div class="form-group"><label>Descripción / Material</label><input type="text" id="formOtMaterial"></div>
+          <div class="ot-builder-title"><span>📋 Órdenes de Trabajo</span><span id="formTotalPalletsBadge" style="color:#0369a1;">0 OT</span></div>
+          <div class="form-row"><div class="form-group" style="flex:1.2;"><label>OT</label><input type="text" id="formOtCodigo" style="text-transform:uppercase;"></div><div class="form-group" style="flex:0.8;"><label>Pallets</label><input type="number" id="formOtPallets" min="1"></div></div>
+          <div class="form-row"><div class="form-group"><label>Disciplina</label><select id="formOtDisciplinaSelect"></select></div><div class="form-group"><label>Otra</label><input type="text" id="formOtDisciplinaCustom"></div></div>
+          <div class="form-group"><label>Material</label><input type="text" id="formOtMaterial"></div>
+          <div class="form-group"><label>📷 Fotos (desactivadas en respaldo)</label><input type="file" id="formOtFotosInput" accept="image/*" multiple onchange="manejarSeleccionFotos('form',this)"><div class="photo-count-hint" id="formOtFotosHint">Sin fotos</div></div>
           <button type="button" class="btn btn-capri" style="width:100%;" onclick="agregarOtDesde('form')">+ Agregar OT</button>
           <div class="ot-draft-list" id="formOtLista"></div>
         </div>
@@ -532,10 +558,11 @@
           <div id="cargaPesoAlertaBox"></div>
         </div>
         <div class="ot-builder-box">
-          <div class="ot-builder-title"><span>📋 OTs (solo texto)</span><span id="cargaTotalPalletsBadge" style="color:#0369a1;">0 OT</span></div>
-          <div class="form-row"><div class="form-group" style="flex:1.2;"><label>OT</label><input type="text" id="cargaOtCodigo" placeholder="Ej. OT-1" style="text-transform:uppercase;"></div><div class="form-group" style="flex:0.8;"><label>Pallets</label><input type="number" id="cargaOtPallets" min="0"></div></div>
-          <div class="form-row"><div class="form-group"><label>Especialidad</label><select id="cargaOtDisciplinaSelect"></select></div><div class="form-group"><label>Otra especialidad</label><input type="text" id="cargaOtDisciplinaCustom" placeholder="Ej. HVAC, Plomería"></div></div>
-          <div class="form-group"><label>Descripción / Material</label><input type="text" id="cargaOtMaterial"></div>
+          <div class="ot-builder-title"><span>📋 OTs</span><span id="cargaTotalPalletsBadge" style="color:#0369a1;">0 OT</span></div>
+          <div class="form-row"><div class="form-group" style="flex:1.2;"><label>OT</label><input type="text" id="cargaOtCodigo" style="text-transform:uppercase;"></div><div class="form-group" style="flex:0.8;"><label>Pallets</label><input type="number" id="cargaOtPallets" min="1"></div></div>
+          <div class="form-row"><div class="form-group"><label>Disciplina</label><select id="cargaOtDisciplinaSelect"></select></div><div class="form-group"><label>Otra</label><input type="text" id="cargaOtDisciplinaCustom"></div></div>
+          <div class="form-group"><label>Material</label><input type="text" id="cargaOtMaterial"></div>
+          <div class="form-group"><label>📷 Fotos (desactivadas en respaldo)</label><input type="file" id="cargaOtFotosInput" accept="image/*" multiple onchange="manejarSeleccionFotos('carga',this)"><div class="photo-count-hint" id="cargaOtFotosHint">Sin fotos</div></div>
           <button type="button" class="btn btn-capri" style="width:100%;" onclick="agregarOtDesde('carga')">+ Agregar OT</button>
           <div class="ot-draft-list" id="cargaOtLista"></div>
         </div>
@@ -547,12 +574,23 @@
   </div>
 
   <div class="modal" id="modalDetalleOt"><div class="modal-content"><div class="modal-header"><h3 id="detalleOtTitulo">Detalle OT</h3><span class="close-btn" onclick="cerrarModal('modalDetalleOt')">&times;</span></div><div id="detalleOtContenido"></div><div class="modal-actions"><button type="button" class="btn btn-capri" onclick="cerrarModal('modalDetalleOt')">Cerrar</button></div></div></div>
+  <div class="modal" id="modalFotoZoom" onclick="cerrarModal('modalFotoZoom')"><div class="modal-content" style="background:#0f1c2e;color:#fff;max-width:540px;" onclick="event.stopPropagation()"><div class="modal-header" style="background:#0f1c2e;border-bottom-color:rgba(255,255,255,0.12);"><h3 id="zoomFotoTitulo" style="color:#fff;">Evidencia</h3><span class="close-btn" style="color:#fff;" onclick="cerrarModal('modalFotoZoom')">&times;</span></div><img id="zoomFotoImg" alt="Evidencia" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:#05080f;"></div></div>
   <div class="modal" id="modalProyectos"><div class="modal-content"><div class="modal-header"><h3>Proyectos</h3><span class="close-btn" onclick="cerrarModal('modalProyectos')">&times;</span></div><form onsubmit="agregarProyectoDesdeModal(event)" style="display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap;"><input type="text" id="nuevoProyectoInput" required placeholder="Nombre..." style="flex:1.4;min-width:150px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;"><select id="nuevoProyectoTipo" style="flex:1;padding:8px;border:1px solid #e2e8f0;border-radius:8px;font-weight:700;"><option value="Nacional">Nacional (22t)</option><option value="Internacional">Internacional (19t)</option></select><button type="submit" class="btn btn-capri">+ Agregar</button></form><div id="listaProyectosModal" style="display:flex;flex-direction:column;gap:6px;"></div><div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalProyectos')">Cerrar</button></div></div></div>
   <div class="modal" id="modalEquipo"><div class="modal-content"><div class="modal-header"><h3>Supervisores y Líderes</h3><span class="close-btn" onclick="cerrarModal('modalEquipo')">&times;</span></div><div id="equipoPermisoAviso"></div><div class="equipo-tabs"><button type="button" class="equipo-tab active" id="tab-sup" onclick="cambiarTabEquipo('supervisores')">👷 Supervisores</button><button type="button" class="equipo-tab" id="tab-lid" onclick="cambiarTabEquipo('lideres')">🎯 Líderes</button></div><form onsubmit="agregarPersonaEquipo(event)" style="display:flex;gap:6px;margin-bottom:1rem;"><input type="text" id="nuevoEquipoInput" required placeholder="Nombre..." style="flex:1;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;"><button type="submit" class="btn btn-capri">+ Agregar</button></form><div id="listaEquipoModal" style="display:flex;flex-direction:column;gap:6px;"></div><div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalEquipo')">Cerrar</button></div></div></div>
   <div class="modal" id="modalMover"><div class="modal-content"><div class="modal-header"><h3>Mover <span id="moverClaveTag"></span></h3><span class="close-btn" onclick="cerrarModal('modalMover')">&times;</span></div><form onsubmit="confirmarMovimiento(event)"><input type="hidden" id="moverIndex"><div class="form-row"><div class="form-group"><label>Patio</label><select id="nuevoPatio" required><option value="Patio 1">Patio 1</option><option value="Patio 2" selected>Patio 2</option></select></div><div class="form-group"><label>Zona</label><select id="nuevaZona" required><option value="Zona 1 Arriba">Zona 1 Arriba</option><option value="Zona 1 Abajo">Zona 1 Abajo</option><option value="Zona 2 Arriba">Zona 2 Arriba</option><option value="Zona 2 Abajo">Zona 2 Abajo</option><option value="Zona 3 Arriba">Zona 3 Arriba</option><option value="Zona 3 Abajo">Zona 3 Abajo</option><option value="Zona 4 Arriba">Zona 4 Arriba</option><option value="Zona 4 Abajo">Zona 4 Abajo</option><option value="Zona 5 Arriba">Zona 5 Arriba</option><option value="Zona 5 Abajo">Zona 5 Abajo</option></select></div></div><div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalMover')">Cancelar</button><button type="submit" class="btn btn-capri">Confirmar</button></div></form></div></div>
 
   <script>
-    const ADMIN_EQUIPO_NOMBRE = 'Tonny Macías', CLAVE_MAESTRA_ACCESO = 'admin2026', ADMIN_UID_PERMITIDO = 'KgwPKEsjFcZNG19b3jInlxEMMMZ2';
+    const ADMIN_EQUIPO_NOMBRE = 'Tonny Macías', CLAVE_MAESTRA_ACCESO = 'admin2026';
+    const ADMIN_FIREBASE_UID = 'KgwPKEsjFcZNG19b3jInlxEMMMZ2';
+    // Completa aquí tus credenciales reales de Firebase si aún no están inyectadas:
+    const FIREBASE_CONFIG_FKOP = {
+      apiKey: '',
+      authDomain: '',
+      projectId: 'contenedores-fkop-culiacan',
+      storageBucket: '',
+      messagingSenderId: '',
+      appId: ''
+    };
     const ZONAS_BASE = ['Zona 1','Zona 2','Zona 3','Zona 4','Zona 5'], NIVELES_ESTIBA = ['Arriba','Abajo'];
     const ZONAS_COMPLETAS = ZONAS_BASE.flatMap(z => NIVELES_ESTIBA.map(n => `${z} ${n}`));
     const PROYECTOS_BASE = [
@@ -560,11 +598,11 @@
       {nombre:'Chihuahua',tipo:'Nacional'},{nombre:'Cuernavaca',tipo:'Nacional'},{nombre:'Toluca',tipo:'Nacional'},
       {nombre:'Culiacán',tipo:'Nacional'},{nombre:'Patio 2 Almacén',tipo:'Nacional'},{nombre:'Báscula Fkop',tipo:'Nacional'},{nombre:'Resguardo Fkop',tipo:'Nacional'}
     ];
-    const MAPA_PROY = {antananarivo:'Antananarivo',brazzaville:'Brazzaville',chihuahua:'Chihuahua',cuernavaca:'Cuernavaca',toluca:'Toluca',culiacan:'Culiacán','culiacán':'Culiacán','patio 2 almacen':'Patio 2 Almacén','patio 2 almacén':'Patio 2 Almacén',almacen:'Patio 2 Almacén','almacén':'Patio 2 Almacén','almacen fkop':'Patio 2 Almacén','almacen mfg':'Patio 2 Almacén',bodega:'Patio 2 Almacén','bodega fkop':'Patio 2 Almacén',bascula fkop:'Báscula Fkop','báscula fkop':'Báscula Fkop','resguardo fkop':'Resguardo Fkop','resguardo de materiales':'Resguardo Fkop'};
+    const MAPA_PROY = {antananarivo:'Antananarivo',brazzaville:'Brazzaville',chihuahua:'Chihuahua',cuernavaca:'Cuernavaca',toluca:'Toluca',culiacan:'Culiacán','culiacán':'Culiacán','patio 2 almacen':'Patio 2 Almacén','patio 2 almacén':'Patio 2 Almacén',almacen:'Patio 2 Almacén','almacén':'Patio 2 Almacén','almacen fkop':'Patio 2 Almacén','almacen mfg':'Patio 2 Almacén',bodega:'Patio 2 Almacén','bodega fkop':'Patio 2 Almacén','bascula fkop':'Báscula Fkop','báscula fkop':'Báscula Fkop','resguardo fkop':'Resguardo Fkop','resguardo de materiales':'Resguardo Fkop'};
     const LIMITES_PESO_TONELADAS = {Nacional:22,Internacional:19};
     const SUPERVISORES_BASE = ['Tonny Macías','Fernando Valdez','Angel Rubio'];
     const LIDERES_BASE = ['Arq. Rodolfo López','Ing. Omar Gastelum','Arq. Eduardo García','Arq. Homer Lima','Arq. Nohelia García','Arq. Julián Cortes'];
-    const DISCIPLINAS_BASE = ['Plomería','Eléctrico','HVAC','Estructura','Mecánica / Piping','Instrumentación / Control','Civil / Arquitectura','General'];
+    const DISCIPLINAS_BASE = ['Estructura','Mecánica / Piping','Eléctrica','Instrumentación / Control','Civil / Arquitectura','Acabados / Carpintería','General'];
     const COLORES_PRINCIPALES = {'#EAB308':'Amarillo','#DC2626':'Rojo','#16A34A':'Verde','#2563EB':'Azul','#64748B':'Gris','#7F1D1D':'Tinto','#475569':'Sin marca'};
     const HEX_POR_NOMBRE_COLOR = {amarillo:'#EAB308',rojo:'#DC2626',verde:'#16A34A',azul:'#2563EB',gris:'#64748B',tinto:'#7F1D1D','sin marca':'#475569'};
     const MEDIDAS_POR_CAPACIDAD = {'20 pies':{largo:5.90,ancho:2.35},'40 pies':{largo:12.03,ancho:2.35}};
@@ -579,7 +617,8 @@
 
     let accionAlCerrarAviso=null, ultimoCroquisExportable=null, mostrarSeccionEnviados=false, filtroSolo100=false, carpetasColapsadas={};
     let filtroPatio='Todos', filtroZona='Todas', filtroNivel='Todos', filtroProyecto='Todos', textoBusqueda='', tabEquipoActual='supervisores';
-    let tarimasBorrador={form:[],carga:[]}, editandoTarimaIdx={form:-1,carga:-1}, otsBorrador={form:[],carga:[]};
+    let tarimasBorrador={form:[],carga:[]}, editandoTarimaIdx={form:-1,carga:-1}, otsBorrador={form:[],carga:[]}, fotosPendientesOt={form:[],carga:[]}, contextoModalOts={idx:-1,otIdx:-1};
+    let firebaseCloudBridge = { ready: false, user: null, login: null, logout: null, upload: null, restore: null };
 
     const esc = v => String(v??'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const escJs = v => String(v??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'\\r').replace(/\n/g,'\\n');
@@ -589,29 +628,22 @@
     const normalizarZonaEstiba = v => { const t=String(v||'').trim(); if(ZONAS_COMPLETAS.includes(t)) return t; const b=ZONAS_BASE.find(z=>t.toLowerCase().startsWith(z.toLowerCase()))||'Zona 1'; return `${b} ${/\barriba\b/i.test(t)?'Arriba':'Abajo'}`; };
     const separarZonaYNivel = v => { const n=normalizarZonaEstiba(v), p=n.split(' '); return {nivel:p.pop()||'Abajo',zonaBase:p.join(' ')||'Zona 1',completa:n}; };
     const cargarJSON = (k,d) => { try{const r=localStorage.getItem(k);return r?JSON.parse(r):d;}catch{return d;} };
-    const guardarJSON = (k,v) => { try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;} };
+    const guardarJSON = (k,v) => { try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{mostrarAvisoApp('Almacenamiento local lleno.',{titulo:'Espacio Local Lleno'});return false;} };
 
     function construirIniciales(){
       return CONTENEDORES_PATIO_2_AJUSTE.map(([num,col,proy,zona,nota])=>{
         const p=normalizarProyecto(proy), cap=p==='Báscula Fkop'?'20 pies':'40 pies', m=MEDIDAS_POR_CAPACIDAD[cap];
-        return {clave:String(num).toUpperCase(),capacidad:cap,contLargo:m.largo,contAncho:m.ancho,proyecto:p,supervisor:SUPERVISORES_BASE[0],liderProyecto:LIDERES_BASE[0],color:HEX_POR_NOMBRE_COLOR[String(col||'').toLowerCase()]||'#DC2626',patio:'Patio 2',zona:normalizarZonaEstiba(`${zona} ${/\barriba\b/i.test(nota)?'Arriba':'Abajo'}`),llenado:0,material:nota&&!/\barriba\b/i.test(nota)?nota:'',ots:[],tarimas:[],pesoExtraTon:0,enviadoObra:false,fechaEnvioObra:null,usuarioEnvioObra:null};
+        return {clave:num.toUpperCase(),capacidad:cap,contLargo:m.largo,contAncho:m.ancho,proyecto:p,supervisor:SUPERVORES_BASE[0],liderProyecto:LIDERES_BASE[0],color:HEX_POR_NOMBRE_COLOR[col.toLowerCase()]||'#DC2626',patio:'Patio 2',zona:normalizarZonaEstiba(`${zona} ${/\barriba\b/i.test(nota)?'Arriba':'Abajo'}`),llenado:0,material:nota&&!/\barriba\b/i.test(nota)?nota:'',ots:[],tarimas:[],pesoExtraTon:0,enviadoObra:false,fechaEnvioObra:null,usuarioEnvioObra:null};
       });
     }
 
-    let proyectos = cargarJSON(K.p, PROYECTOS_BASE.slice());
-    let supervisores = cargarJSON(K.s, SUPERVISORES_BASE.slice());
-    let lideres = cargarJSON(K.l, LIDERES_BASE.slice());
-    let contenedores = cargarJSON(K.c, construirIniciales());
-    if (!Array.isArray(contenedores) || !contenedores.length) contenedores = construirIniciales();
-    let credencialesUsuarios = cargarJSON(K.cred, {});
-    let usuarioAutenticado = cargarJSON(K.ses, null);
-    let colaOffline = cargarJSON(K.q, []);
-    let respaldoNube = cargarJSON(K.nube, {ultimaSincronizacion:null,totalRegistros:contenedores.length});
-    let simularOffline = cargarJSON(K.sim, false);
+    let proyectos=cargarJSON(K.p,PROYECTOS_BASE.slice()), supervisores=cargarJSON(K.s,SUPERVORES_BASE.slice()), lideres=cargarJSON(K.l,LIDERES_BASE.slice());
+    let contenedores=cargarJSON(K.c,construirIniciales()), credencialesUsuarios=cargarJSON(K.cred,{}), usuarioAutenticado=cargarJSON(K.ses,null);
+    let colaOffline=cargarJSON(K.q,[]), respaldoNube=cargarJSON(K.nube,{ultimaSincronizacion:null,totalRegistros:0,origen:'Local'}), simularOffline=cargarJSON(K.sim,false);
 
     function normalizarColeccionProyectos(){
       const mapa=new Map(PROYECTOS_BASE.map(p=>[p.nombre,{...p}]));
-      (Array.isArray(proyectos)?proyectos:[]).forEach(p=>{const n=normalizarProyecto(p?.nombre||p); mapa.set(n,{nombre:n,tipo:(p?.tipo==='Internacional'||n==='Antananarivo'||n==='Brazzaville')?'Internacional':'Nacional'});});
+      (proyectos||[]).forEach(p=>{const n=normalizarProyecto(p?.nombre||p); mapa.set(n,{nombre:n,tipo:(p?.tipo==='Internacional'||n==='Antananarivo'||n==='Brazzaville')?'Internacional':'Nacional'});});
       contenedores.forEach(c=>{c.proyecto=normalizarProyecto(c.proyecto); if(!mapa.has(c.proyecto)) mapa.set(c.proyecto,{nombre:c.proyecto,tipo:(c.proyecto==='Antananarivo'||c.proyecto==='Brazzaville')?'Internacional':'Nacional'});});
       proyectos=Array.from(mapa.values()); guardarJSON(K.p,proyectos);
     }
@@ -622,19 +654,164 @@
     const hexToRgba = (hex,a) => { const c=(hex||'#2563EB').replace('#',''), f=c.length===3?c.split('').map(x=>x+x).join(''):c, n=parseInt(f,16); return isNaN(n)?`rgba(37,99,235,${a})`:`rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; };
     const obtenerNombreColor = h => COLORES_PRINCIPALES[(h||'#2563EB').toUpperCase()] || 'Personalizado';
 
+    function construirPayloadSinFotos(){
+      const contLimpias = contenedores.map(c => ({
+        ...c,
+        ots: (c.ots || []).map(o => ({ ...o, fotos: [] }))
+      }));
+      return {
+        version: 'fkop_v49_no_photos',
+        fechaRespaldo: new Date().toISOString(),
+        usuario: usuarioAutenticado?.usuario || 'Invitado',
+        contenedores: contLimpias,
+        proyectos,
+        supervisores,
+        lideres
+      };
+    }
+
+    function aplicarPayloadRespaldo(data, origen='Respaldo'){
+      if(!data || !Array.isArray(data.contenedores)) return false;
+      contenedores = data.contenedores.map(c => ({
+        ...c,
+        proyecto: normalizarProyecto(c.proyecto),
+        zona: normalizarZonaEstiba(c.zona),
+        ots: (c.ots || []).map(o => ({ ...o, fotos: [] }))
+      }));
+      if(Array.isArray(data.proyectos) && data.proyectos.length) proyectos = data.proyectos;
+      if(Array.isArray(data.supervisores) && data.supervisores.length) supervisores = data.supervisores;
+      if(Array.isArray(data.lideres) && data.lideres.length) lideres = data.lideres;
+      normalizarColeccionProyectos();
+      guardarJSON(K.c, contenedores);
+      guardarJSON(K.p, proyectos);
+      guardarJSON(K.s, supervisores);
+      guardarJSON(K.l, lideres);
+      colaOffline = [];
+      guardarJSON(K.q, colaOffline);
+      respaldoNube = { ultimaSincronizacion: new Date().toLocaleString('es-MX'), totalRegistros: contenedores.length, origen };
+      guardarJSON(K.nube, respaldoNube);
+      actualizarIndicadoresRed();
+      renderizarTodo();
+      return true;
+    }
+
+    function renderizarEstadoModalNube(){
+      const box = document.getElementById('nubeEstadoBox');
+      if(!box) return;
+      const cfgOk = Boolean(FIREBASE_CONFIG_FKOP.apiKey && FIREBASE_CONFIG_FKOP.projectId);
+      const u = firebaseCloudBridge.user;
+      const esUidAdmin = Boolean(u && u.uid === ADMIN_FIREBASE_UID);
+      box.innerHTML = `
+        <div><strong>Config Firebase:</strong> ${cfgOk ? '✅ Lista' : '⚠️ Falta apiKey/projectId'}</div>
+        <div><strong>Usuario Auth:</strong> ${u ? `${esc(u.email || u.uid)} ${esUidAdmin ? '(✅ Admin UID)' : '(⚠️ UID distinto)'}` : '🔒 Sin sesión Firebase'}</div>
+        <div><strong>Último respaldo:</strong> ${esc(respaldoNube.ultimaSincronizacion || 'Sin registro')} (${esc(respaldoNube.origen || '-')})</div>
+        <div><strong>Contenedores actuales:</strong> ${contenedores.length} · <strong>Pendientes:</strong> ${colaOffline.length}</div>
+      `;
+    }
+
+    function abrirModalRespaldoNube(){
+      renderizarEstadoModalNube();
+      abrirModal('modalRespaldoNube');
+    }
+
+    async function nubeIniciarSesion(){
+      const email = (document.getElementById('nubeAuthEmail')?.value || '').trim();
+      const pass = (document.getElementById('nubeAuthPass')?.value || '').trim();
+      if(!email || !pass) return mostrarAvisoApp('Ingresa correo y contraseña de Firebase.');
+      if(!firebaseCloudBridge.ready || !firebaseCloudBridge.login) return mostrarAvisoApp('Configura apiKey y projectId en FIREBASE_CONFIG_FKOP para usar Firebase.');
+      try{
+        await firebaseCloudBridge.login(email, pass);
+        renderizarEstadoModalNube();
+        mostrarAvisoApp('Sesión iniciada en Firebase.');
+      }catch(err){
+        mostrarAvisoApp(`Error al iniciar sesión: ${err?.message || err}`);
+      }
+    }
+
+    async function nubeCerrarSesion(){
+      if(firebaseCloudBridge.logout){
+        try{ await firebaseCloudBridge.logout(); }catch{}
+      }
+      renderizarEstadoModalNube();
+    }
+
+    async function nubeSubirRespaldo(){
+      if(!estaEnLinea()) return mostrarAvisoApp('Sin conexión. Usa Descargar JSON o activa Online.');
+      if(!firebaseCloudBridge.ready || !firebaseCloudBridge.upload) return mostrarAvisoApp('Configura FIREBASE_CONFIG_FKOP para subir a Firestore.');
+      const u = firebaseCloudBridge.user;
+      if(!u) return mostrarAvisoApp('Inicia sesión en Firebase antes de subir.');
+      if(u.uid !== ADMIN_FIREBASE_UID) return mostrarAvisoApp('Tu cuenta no tiene el UID administrador autorizado.');
+      try{
+        const payload = construirPayloadSinFotos();
+        await firebaseCloudBridge.upload(payload);
+        respaldoNube = { ultimaSincronizacion: new Date().toLocaleString('es-MX'), totalRegistros: contenedores.length, origen: 'Firestore' };
+        guardarJSON(K.nube, respaldoNube);
+        colaOffline = [];
+        guardarJSON(K.q, colaOffline);
+        actualizarIndicadoresRed();
+        renderizarEstadoModalNube();
+        mostrarAvisoApp(`Respaldo subido a Firestore (${contenedores.length} contenedores, sin fotos).`);
+      }catch(err){
+        mostrarAvisoApp(`Error al subir respaldo: ${err?.message || err}`);
+      }
+    }
+
+    async function nubeRestaurarRespaldo(){
+      if(!estaEnLinea()) return mostrarAvisoApp('Sin conexión. Usa Importar JSON o activa Online.');
+      if(!firebaseCloudBridge.ready || !firebaseCloudBridge.restore) return mostrarAvisoApp('Configura FIREBASE_CONFIG_FKOP para restaurar desde Firestore.');
+      const u = firebaseCloudBridge.user;
+      if(!u) return mostrarAvisoApp('Inicia sesión en Firebase antes de restaurar.');
+      if(u.uid !== ADMIN_FIREBASE_UID) return mostrarAvisoApp('Tu cuenta no tiene el UID administrador autorizado.');
+      try{
+        const data = await firebaseCloudBridge.restore();
+        if(!aplicarPayloadRespaldo(data, 'Firestore')) return mostrarAvisoApp('El respaldo de Firestore no contiene contenedores válidos.');
+        renderizarEstadoModalNube();
+        mostrarAvisoApp(`Respaldo restaurado (${contenedores.length} contenedores).`);
+      }catch(err){
+        mostrarAvisoApp(`Error al restaurar: ${err?.message || err}`);
+      }
+    }
+
+    function descargarRespaldoJsonLocal(){
+      const payload = construirPayloadSinFotos();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FKOP_Respaldo_${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function importarRespaldoJsonLocal(inp){
+      const f = inp.files?.[0];
+      if(!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        try{
+          const parsed = JSON.parse(String(rd.result || '{}'));
+          if(!aplicarPayloadRespaldo(parsed, 'JSON Local')) return mostrarAvisoApp('Archivo JSON sin estructura válida de contenedores.');
+          renderizarEstadoModalNube();
+          mostrarAvisoApp(`JSON importado (${contenedores.length} contenedores).`);
+        }catch{
+          mostrarAvisoApp('No se pudo leer el archivo JSON.');
+        }finally{
+          inp.value = '';
+        }
+      };
+      rd.readAsText(f);
+    }
+
     function forzarRepintadoModales(){ document.querySelectorAll('.modal.active .modal-content').forEach(b=>{b.style.display='none';void b.offsetHeight;b.style.display='';}); }
-    function abrirModal(id){ const el=document.getElementById(id); if(el) el.classList.add('active'); }
-    function cerrarModal(id){ const el=document.getElementById(id); if(el) el.classList.remove('active'); forzarRepintadoModales(); }
+    function abrirModal(id){ document.getElementById(id).classList.add('active'); }
+    function cerrarModal(id){ document.getElementById(id).classList.remove('active'); forzarRepintadoModales(); }
     function mostrarAvisoApp(msg,opt={}){ document.getElementById('avisoAppTitulo').innerText=opt.titulo||'FKOP Contenedores Patio'; document.getElementById('avisoAppMensaje').innerText=msg; accionAlCerrarAviso=opt.abrirAcceso?()=>abrirModalAcceso():null; abrirModal('modalAvisoApp'); }
     function cerrarAvisoApp(run=true){ document.getElementById('modalAvisoApp').classList.remove('active'); const fn=accionAlCerrarAviso; accionAlCerrarAviso=null; if(run&&fn)fn(); forzarRepintadoModales(); }
-    function alternarVisibilidadPassword(inpId){ const i=document.getElementById(inpId); if(i) i.type=i.type==='password'?'text':'password'; }
+    function alternarVisibilidadPassword(inpId,btnId){ const i=document.getElementById(inpId); if(i) i.type=i.type==='password'?'text':'password'; }
 
-    function actualizarRelojHeader(){
-      const a=new Date();
-      const t=document.getElementById('headerLiveTime'), d=document.getElementById('headerLiveDate');
-      if(t) t.innerText=a.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
-      if(d) d.innerText=a.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-    }
+    function actualizarRelojHeader(){ const a=new Date(); document.getElementById('headerLiveTime').innerText=a.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}); document.getElementById('headerLiveDate').innerText=a.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
     setInterval(actualizarRelojHeader,1000);
 
     function actualizarIndicadoresRed(){
@@ -645,70 +822,13 @@
     }
     function registrarCambioYGuardar(desc='Actualización'){
       normalizarColeccionProyectos(); guardarJSON(K.c,contenedores);
-      if(!estaEnLinea()){
-        colaOffline.push({accion:desc,fecha:new Date().toISOString(),usuario:usuarioAutenticado?.usuario||'Invitado'});
-        guardarJSON(K.q,colaOffline);
-        actualizarIndicadoresRed();
-        return;
-      }
+      if(!estaEnLinea()){ colaOffline.push({accion:desc,fecha:new Date().toISOString(),usuario:usuarioAutenticado?.usuario||'Invitado'}); guardarJSON(K.q,colaOffline); }
+      else if(colaOffline.length){ colaOffline=[]; guardarJSON(K.q,colaOffline); respaldoNube={ultimaSincronizacion:new Date().toLocaleString('es-MX'),totalRegistros:contenedores.length,origen:'Local'}; guardarJSON(K.nube,respaldoNube); }
       actualizarIndicadoresRed();
-      if(window.fkopCloud?.activo && window.fkopCloud.esAdminAutorizado?.() && contenedores.length){
-        window.fkopCloud.guardarTodo(true).catch(()=>{});
-      }
     }
-    window.addEventListener('online',()=>{
-      actualizarIndicadoresRed();
-      if(window.fkopCloud?.activo && window.fkopCloud.esAdminAutorizado?.() && typeof window.fkopCloud.sincronizarPendientes==='function'){
-        window.fkopCloud.sincronizarPendientes().catch(()=>{});
-      }
-      renderizarTodo();
-    });
+    window.addEventListener('online',()=>{if(colaOffline.length){colaOffline=[];guardarJSON(K.q,colaOffline);respaldoNube={ultimaSincronizacion:new Date().toLocaleString('es-MX'),totalRegistros:contenedores.length,origen:'Local'};guardarJSON(K.nube,respaldoNube);}actualizarIndicadoresRed();renderizarTodo();});
     window.addEventListener('offline',()=>{actualizarIndicadoresRed();renderizarTodo();});
-    function alternarSimularOffline(){ simularOffline=!simularOffline; guardarJSON(K.sim,simularOffline); actualizarIndicadoresRed(); if(estaEnLinea()&&window.fkopCloud?.activo&&window.fkopCloud.esAdminAutorizado?.()&&typeof window.fkopCloud.sincronizarPendientes==='function'){window.fkopCloud.sincronizarPendientes().catch(()=>{});} if(document.getElementById('modalRedRespaldo').classList.contains('active')) abrirModalRedYRespaldo(); }
-    function abrirModalRedYRespaldo(){
-      const authOk = Boolean(window.fkopCloud?.esAdminAutorizado?.());
-      document.getElementById('contenidoModalRedRespaldo').innerHTML=`<div class="auth-card-box"><div><strong>Estado:</strong> ${estaEnLinea()?'🟢 Online':'🔴 Offline'}</div><div><strong>Pendientes:</strong> ${colaOffline.length}</div><div><strong>Último respaldo:</strong> ${esc(respaldoNube.ultimaSincronizacion||'Sin registro')}</div><div><strong>Total:</strong> ${contenedores.length}</div></div>`;
-      document.getElementById('fbAdminAuthStatus').innerText = authOk ? `✅ Admin conectado (${window.fkopCloud.usuarioActualEmail()})` : '🔒 Sin sesión Firebase Admin (solo el UID autorizado puede respaldar/restaurar).';
-      document.getElementById('btnSubirRespaldoFbModal').disabled = !authOk;
-      document.getElementById('btnRestaurarRespaldoFbModal').disabled = !authOk;
-      abrirModal('modalRedRespaldo');
-    }
-    async function conectarFirebaseAdmin(){
-      const email=document.getElementById('fbAdminEmail').value.trim(), pass=document.getElementById('fbAdminPass').value;
-      if(!email||!pass) return mostrarAvisoApp('Ingresa correo y contraseña de Firebase Auth.');
-      try{ await window.fkopCloud.loginAdmin(email,pass); abrirModalRedYRespaldo(); mostrarAvisoApp('Sesión Firebase Admin conectada.'); }
-      catch(err){ mostrarAvisoApp('Error al conectar Firebase: '+(err?.message||err)); }
-    }
-    async function cerrarFirebaseAdmin(){ try{ await window.fkopCloud.logoutAdmin(); }catch(_){} abrirModalRedYRespaldo(); }
-    async function subirRespaldoCloudAdmin(){
-      if(!window.fkopCloud?.esAdminAutorizado?.()) return mostrarAvisoApp('Primero conecta Firebase Admin con tu UID autorizado.');
-      try{ await window.fkopCloud.subirRespaldoAdmin(); abrirModalRedYRespaldo(); mostrarAvisoApp('Respaldo subido a Firestore (respaldos_fkop/ultimo).'); }
-      catch(err){ mostrarAvisoApp('Error al subir respaldo: '+(err?.message||err)); }
-    }
-    async function restaurarRespaldoCloudAdmin(){
-      if(!window.fkopCloud?.esAdminAutorizado?.()) return mostrarAvisoApp('Primero conecta Firebase Admin con tu UID autorizado.');
-      if(!confirm('¿Restaurar datos desde Firestore (respaldos_fkop/ultimo)?')) return;
-      try{ const ok=await window.fkopCloud.restaurarRespaldoAdmin(); if(!ok) return mostrarAvisoApp('No existe respaldo en Firestore.'); renderizarTodo(); abrirModalRedYRespaldo(); mostrarAvisoApp('Datos restaurados desde Firebase.'); }
-      catch(err){ mostrarAvisoApp('Error al restaurar respaldo: '+(err?.message||err)); }
-    }
-    function armarPaqueteRespaldo(){ return { app:'FKOP_CONTENEDORES', version:'v49', exportadoEn:new Date().toISOString(), datos:{ contenedores,proyectos,supervisores,lideres,credencialesUsuarios } }; }
-    function exportarRespaldoJsonAdmin(){
-      const blob=new Blob([JSON.stringify(armarPaqueteRespaldo(),null,2)],{type:'application/json'});
-      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`respaldo-fkop-${new Date().toISOString().slice(0,10)}.json`; a.click();
-    }
-    async function importarRespaldoJsonAdmin(e){
-      const file=e.target.files?.[0]; if(!file) return;
-      try{
-        const data=JSON.parse(await file.text());
-        if(data?.app!=='FKOP_CONTENEDORES'||!data?.datos) return mostrarAvisoApp('Archivo JSON inválido.');
-        if(Array.isArray(data.datos.contenedores)){contenedores=data.datos.contenedores;guardarJSON(K.c,contenedores);}
-        if(Array.isArray(data.datos.proyectos)){proyectos=data.datos.proyectos;guardarJSON(K.p,proyectos);}
-        if(Array.isArray(data.datos.supervisores)){supervisores=data.datos.supervisores;guardarJSON(K.s,supervisores);}
-        if(Array.isArray(data.datos.lideres)){lideres=data.datos.lideres;guardarJSON(K.l,lideres);}
-        if(data.datos.credencialesUsuarios){credencialesUsuarios=data.datos.credencialesUsuarios;guardarJSON(K.cred,credencialesUsuarios);}
-        renderizarTodo(); mostrarAvisoApp('Respaldo JSON restaurado.');
-      }catch(_){ mostrarAvisoApp('No se pudo leer el JSON.'); }finally{ e.target.value=''; }
-    }
+    function alternarSimularOffline(){ simularOffline=!simularOffline; guardarJSON(K.sim,simularOffline); actualizarIndicadoresRed(); if(document.getElementById('modalRespaldoNube').classList.contains('active')) renderizarEstadoModalNube(); }
 
     const verificarPermisoMovimiento = () => { if(!usuarioAutenticado?.usuario){mostrarAvisoApp('Para generar algún movimiento tienes que acceder.',{abrirAcceso:true});return false;} return true; };
     const verificarPermisoGestionEquipo = () => { if(!verificarPermisoMovimiento()) return false; if(!esAdminEquipo()){mostrarAvisoApp(`Solo ${ADMIN_EQUIPO_NOMBRE} puede gestionar el equipo.`);return false;} return true; };
@@ -769,16 +889,15 @@
       }
       guardarJSON(K.cred,credencialesUsuarios);
       usuarioAutenticado={usuario:nombre,rol}; guardarJSON(K.ses,usuarioAutenticado);
-      if(window.fkopCloud?.activo && window.fkopCloud.esAdminAutorizado?.() && estaEnLinea() && contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{});
       actualizarBarraSesion(); cerrarModal('modalAcceso'); renderizarTodo();
     }
-    function actualizarPasswordUsuario(e){ e.preventDefault(); const np=document.getElementById('nuevaPasswordInput').value.trim(); if(np.length<4) return mostrarAvisoApp('Mínimo 4 caracteres.'); credencialesUsuarios[`${usuarioAutenticado.rol}|${usuarioAutenticado.usuario}`]={password:np,resetPendiente:false}; guardarJSON(K.cred,credencialesUsuarios); if(window.fkopCloud?.activo && window.fkopCloud.esAdminAutorizado?.() && estaEnLinea() && contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); document.getElementById('nuevaPasswordInput').value=''; mostrarAvisoApp('Contraseña actualizada.'); }
+    function actualizarPasswordUsuario(e){ e.preventDefault(); const np=document.getElementById('nuevaPasswordInput').value.trim(); if(np.length<4) return mostrarAvisoApp('Mínimo 4 caracteres.'); credencialesUsuarios[`${usuarioAutenticado.rol}|${usuarioAutenticado.usuario}`]={password:np,resetPendiente:false}; guardarJSON(K.cred,credencialesUsuarios); document.getElementById('nuevaPasswordInput').value=''; mostrarAvisoApp('Contraseña actualizada.'); }
     function poblarPanelReseteoUsuarios(){
       const items=[...supervisores.filter(s=>s!==ADMIN_EQUIPO_NOMBRE).map(s=>({k:`Supervisor|${s}`,l:`👷 ${s}`})),...lideres.map(l=>({k:`Líder de Proyecto|${l}`,l:`🎯 ${l}`}))];
       document.getElementById('usuarioAResetearSelect').innerHTML=items.map(i=>`<option value="${esc(i.k)}">${esc(i.l)}</option>`).join('');
       document.getElementById('estadoUsuariosResetList').innerHTML=items.map(i=>{const c=credencialesUsuarios[i.k];return `<div style="font-size:0.69rem;background:#fff;border:1px solid #dbeafe;border-radius:6px;padding:4px 7px;display:flex;justify-content:space-between;"><span>${esc(i.l)}</span><strong>${c?.resetPendiente?'🔄 Reset':(c?.password?'✅ Lista':'⚪ Sin clave')}</strong></div>`;}).join('');
     }
-    function resetearClavePorTonnyMacias(){ if(!esAdminEquipo())return; const k=document.getElementById('usuarioAResetearSelect').value; credencialesUsuarios[k]={password:'',resetPendiente:true}; guardarJSON(K.cred,credencialesUsuarios); if(window.fkopCloud?.activo && window.fkopCloud.esAdminAutorizado?.() && estaEnLinea() && contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); poblarPanelReseteoUsuarios(); mostrarAvisoApp('Clave reseteada.'); }
+    function resetearClavePorTonnyMacias(){ if(!esAdminEquipo())return; const k=document.getElementById('usuarioAResetearSelect').value; credencialesUsuarios[k]={password:'',resetPendiente:true}; guardarJSON(K.cred,credencialesUsuarios); poblarPanelReseteoUsuarios(); mostrarAvisoApp('Clave reseteada.'); }
     function cerrarSesionUsuario(){ usuarioAutenticado=null; guardarJSON(K.ses,null); actualizarBarraSesion(); cerrarModal('modalAcceso'); renderizarTodo(); }
 
     const obtenerEstadoPorLlenado = p => p<=0?{texto:'Vacío',clase:'status-vacio',pulse:'pulse-vacio',fill:'fill-vacio',icono:'○'}:(p<100?{texto:'En proceso',clase:'status-proceso',pulse:'pulse-proceso',fill:'fill-proceso',icono:'◔'}:{texto:'100% Lleno',clase:'status-lleno',pulse:'pulse-lleno',fill:'fill-lleno',icono:'●'});
@@ -904,11 +1023,18 @@
     const cancelarEdicionTarima = p => { editandoTarimaIdx[p]=-1; document.getElementById(`${p}BtnCancelarEditTarima`).style.display='none'; document.getElementById(`${p}BtnGuardarTarima`).innerText='+ Agregar Tarima'; };
 
     const poblarSelectDisciplinas = id => { document.getElementById(id).innerHTML=DISCIPLINAS_BASE.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join(''); };
+    function manejarSeleccionFotos(prefijo,inp){
+      // Fotos omitidas en respaldo por requerimiento actual; solo mostramos conteo visual temporal.
+      const files=[...(inp.files||[])];
+      fotosPendientesOt[prefijo]=[];
+      document.getElementById(`${prefijo}OtFotosHint`).innerText=files.length?`${files.length} foto(s) omitida(s) en respaldo`:'Sin fotos';
+    }
     function agregarOtDesde(prefijo){
       const cod=document.getElementById(`${prefijo}OtCodigo`).value.trim().toUpperCase(); if(!cod) return mostrarAvisoApp('Ingresa el código de OT.');
       const disc=document.getElementById(`${prefijo}OtDisciplinaCustom`).value.trim()||document.getElementById(`${prefijo}OtDisciplinaSelect`).value;
-      otsBorrador[prefijo].push({codigo:cod,pallets:Math.max(0,parseInt(document.getElementById(`${prefijo}OtPallets`).value,10)||0),disciplina:disc,material:document.getElementById(`${prefijo}OtMaterial`).value.trim()});
+      otsBorrador[prefijo].push({codigo:cod,pallets:Math.max(0,parseInt(document.getElementById(`${prefijo}OtPallets`).value,10)||0),disciplina:disc,material:document.getElementById(`${prefijo}OtMaterial`).value.trim(),fotos:[]});
       ['OtCodigo','OtPallets','OtDisciplinaCustom','OtMaterial'].forEach(c=>document.getElementById(`${prefijo}${c}`).value='');
+      document.getElementById(`${prefijo}OtFotosInput`).value=''; fotosPendientesOt[prefijo]=[]; document.getElementById(`${prefijo}OtFotosHint`).innerText='Sin fotos';
       renderizarListaOtsBorrador(prefijo);
     }
     function renderizarListaOtsBorrador(prefijo){
@@ -930,8 +1056,7 @@
       const d=ultimoCroquisExportable; if(!d)return;
       const w=window.open('','_blank','width=820,height=920'); if(!w) return mostrarAvisoApp('Permite ventanas emergentes.');
       const filas=(d.tarimas||[]).map((t,i)=>{const n=normalizarTarima(t,i);return `<tr><td>${esc(n.numero)}</td><td>${esc(n.lado)}</td><td>${n.largo.toFixed(2)}×${n.ancho.toFixed(2)}m</td><td>${n.pesoTon.toFixed(2)}t</td><td>${esc(n.nota||'-')}</td></tr>`;}).join('');
-      const closeTag='</'+'script>';
-      w.document.write(`<!DOCTYPE html><html><head><title>Croquis ${esc(d.clave)}</title><style>body{font-family:Arial;padding:20px;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #cbd5e1;padding:6px;}th{background:#0f1c2e;color:#fff;}</style></head><body><h2>Croquis · ${esc(d.clave)}</h2>${generarHtmlCroquisPlano(d.tarimas,d.contLargo,d.contAncho,d.clave,d.proyecto)}<table><thead><tr><th>Tarima</th><th>Lado</th><th>Medidas</th><th>Peso</th><th>Nota</th></tr></thead><tbody>${filas||'<tr><td colspan="5">Sin tarimas</td></tr>'}</tbody></table><script>window.onload=()=>window.print();${closeTag}</body></html>`);
+      w.document.write(`<!DOCTYPE html><html><head><title>Croquis ${esc(d.clave)}</title><style>body{font-family:Arial;padding:20px;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #cbd5e1;padding:6px;}th{background:#0f1c2e;color:#fff;}</style></head><body><h2>Croquis · ${esc(d.clave)}</h2>${generarHtmlCroquisPlano(d.tarimas,d.contLargo,d.contAncho,d.clave,d.proyecto)}<table><thead><tr><th>Tarima</th><th>Lado</th><th>Medidas</th><th>Peso</th><th>Nota</th></tr></thead><tbody>${filas||'<tr><td colspan="5">Sin tarimas</td></tr>'}</tbody></table><script>window.onload=()=>window.print();<\/script></body></html>`);
       w.document.close();
     }
 
@@ -945,7 +1070,7 @@
     function abrirDetalleOt(ci,oi){
       const c=contenedores[ci], ot=c?.ots?.[oi]; if(!ot)return;
       document.getElementById('detalleOtTitulo').innerText=`${ot.codigo} · ${c.clave}`;
-      document.getElementById('detalleOtContenido').innerHTML=`<div class="ot-detail-card"><strong>${esc(ot.codigo)}</strong> · <span class="ot-disciplina-pill">${esc(ot.disciplina||'General')}</span><div class="ot-detail-grid"><div class="ot-detail-box"><span class="ot-detail-label">Proyecto</span><span class="ot-detail-val">${esc(c.proyecto)}</span></div><div class="ot-detail-box"><span class="ot-detail-label">Pallets</span><span class="ot-detail-val">${+ot.pallets||0}</span></div></div><div style="margin-top:8px;font-size:0.78rem;"><strong>Descripción / Material:</strong> ${esc(ot.material||'-')}</div></div>`;
+      document.getElementById('detalleOtContenido').innerHTML=`<div class="ot-detail-card"><strong>${esc(ot.codigo)}</strong> · <span class="ot-disciplina-pill">${esc(ot.disciplina||'General')}</span><div class="ot-detail-grid"><div class="ot-detail-box"><span class="ot-detail-label">Proyecto</span><span class="ot-detail-val">${esc(c.proyecto)}</span></div><div class="ot-detail-box"><span class="ot-detail-label">Pallets</span><span class="ot-detail-val">${+ot.pallets||0}</span></div></div><div style="margin-top:8px;font-size:0.78rem;"><strong>Material:</strong> ${esc(ot.material||'-')}</div></div><div class="ot-detail-photos-box"><div class="ot-empty-msg">Fotos desactivadas en esta versión de respaldo.</div></div>`;
       abrirModal('modalDetalleOt');
     }
 
@@ -968,9 +1093,9 @@
       if(!verificarPermisoMovimiento())return; cancelarEdicionTarima('form');
       document.getElementById('modalTitle').innerText='Nuevo Contenedor'; document.getElementById('editIndex').value=''; document.getElementById('clave').value='';
       document.getElementById('capacidad').value='40 pies'; document.getElementById('contLargo').value='12.03'; document.getElementById('contAncho').value='2.35';
-      poblarSelectoresFormulario('Patio 2 Almacén',SUPERVISORES_BASE[0],LIDERES_BASE[0]); seleccionarColorRapido('#2563EB');
+      poblarSelectoresFormulario('Patio 2 Almacén',SUPERVORES_BASE[0],LIDERES_BASE[0]); seleccionarColorRapido('#2563EB');
       document.getElementById('patio').value=filtroPatio==='Patio 1'?'Patio 1':'Patio 2'; document.getElementById('zona').value=filtroZona!=='Todas'?normalizarZonaEstiba(filtroZona):'Zona 1 Abajo';
-      tarimasBorrador.form=[]; otsBorrador.form=[]; document.getElementById('formPesoExtraTon').value='';
+      tarimasBorrador.form=[]; otsBorrador.form=[]; fotosPendientesOt.form=[]; document.getElementById('formPesoExtraTon').value='';
       document.getElementById('llenado').value=0; document.getElementById('llenadoNum').value=0; document.getElementById('material').value='';
       poblarSelectDisciplinas('formOtDisciplinaSelect'); renderizarListaOtsBorrador('form'); recalcularPorcentajeTarimas('form'); abrirModal('modalForm');
     }
@@ -980,7 +1105,7 @@
       document.getElementById('capacidad').value=c.capacidad||'40 pies'; document.getElementById('contLargo').value=c.contLargo||12.03; document.getElementById('contAncho').value=c.contAncho||2.35;
       poblarSelectoresFormulario(c.proyecto,c.supervisor,c.liderProyecto); seleccionarColorRapido(c.color||'#2563EB');
       document.getElementById('patio').value=c.patio||'Patio 2'; document.getElementById('zona').value=normalizarZonaEstiba(c.zona);
-      tarimasBorrador.form=(c.tarimas||[]).map((t,idx)=>normalizarTarima(t,idx)); otsBorrador.form=JSON.parse(JSON.stringify(c.ots||[]));
+      tarimasBorrador.form=(c.tarimas||[]).map((t,idx)=>normalizarTarima(t,idx)); otsBorrador.form=(c.ots||[]).map(o=>({...o,fotos:[]})); fotosPendientesOt.form=[];
       document.getElementById('formPesoExtraTon').value=c.pesoExtraTon||''; const pct=Math.max(0,Math.min(100,Math.round(+c.llenado||0)));
       document.getElementById('llenado').value=pct; document.getElementById('llenadoNum').value=pct; document.getElementById('material').value=c.material||'';
       poblarSelectDisciplinas('formOtDisciplinaSelect'); renderizarListaOtsBorrador('form'); recalcularPorcentajeTarimas('form'); abrirModal('modalForm');
@@ -988,7 +1113,7 @@
     function guardarContenedor(e){
       e.preventDefault(); if(!verificarPermisoMovimiento())return; const ir=document.getElementById('editIndex').value, clave=document.getElementById('clave').value.trim().toUpperCase(); if(!clave)return;
       const ex=ir!==''?contenedores[+ir]:null;
-      const obj={clave,capacidad:document.getElementById('capacidad').value,contLargo:+document.getElementById('contLargo').value||12.03,contAncho:+document.getElementById('contAncho').value||2.35,proyecto:normalizarProyecto(document.getElementById('proyecto').value),supervisor:document.getElementById('supervisor').value,liderProyecto:document.getElementById('liderProyecto').value,color:document.getElementById('colorContenedor').value,patio:document.getElementById('patio').value,zona:normalizarZonaEstiba(document.getElementById('zona').value),llenado:Math.max(0,Math.min(100,Math.round(+document.getElementById('llenadoNum').value||0))),material:document.getElementById('material').value.trim(),tarimas:tarimasBorrador.form.map((t,i)=>normalizarTarima(t,i)),ots:JSON.parse(JSON.stringify(otsBorrador.form)),pesoExtraTon:+document.getElementById('formPesoExtraTon').value||0,enviadoObra:Boolean(ex?.enviadoObra),fechaEnvioObra:ex?.fechaEnvioObra||null,usuarioEnvioObra:ex?.usuarioEnvioObra||null};
+      const obj={clave,capacidad:document.getElementById('capacidad').value,contLargo:+document.getElementById('contLargo').value||12.03,contAncho:+document.getElementById('contAncho').value||2.35,proyecto:normalizarProyecto(document.getElementById('proyecto').value),supervisor:document.getElementById('supervisor').value,liderProyecto:document.getElementById('liderProyecto').value,color:document.getElementById('colorContenedor').value,patio:document.getElementById('patio').value,zona:normalizarZonaEstiba(document.getElementById('zona').value),llenado:Math.max(0,Math.min(100,Math.round(+document.getElementById('llenadoNum').value||0))),material:document.getElementById('material').value.trim(),tarimas:tarimasBorrador.form.map((t,i)=>normalizarTarima(t,i)),ots:otsBorrador.form.map(o=>({...o,fotos:[]})),pesoExtraTon:+document.getElementById('formPesoExtraTon').value||0,enviadoObra:Boolean(ex?.enviadoObra),fechaEnvioObra:ex?.fechaEnvioObra||null,usuarioEnvioObra:ex?.usuarioEnvioObra||null};
       if(ir!=='') contenedores[+ir]=obj; else contenedores.push(obj);
       registrarCambioYGuardar(`${ir!==''?'Editado':'Creado'} ${clave}`); cerrarModal('modalForm'); renderizarTodo();
     }
@@ -996,7 +1121,7 @@
       if(!verificarPermisoMovimiento())return; const c=contenedores[i]; if(!c)return; cancelarEdicionTarima('carga');
       document.getElementById('cargaIndex').value=i; document.getElementById('cargaClaveTag').innerText=`· ${c.clave}`;
       document.getElementById('cargaContLargo').value=c.contLargo||12.03; document.getElementById('cargaContAncho').value=c.contAncho||2.35; document.getElementById('cargaPesoExtraTon').value=c.pesoExtraTon||'';
-      tarimasBorrador.carga=(c.tarimas||[]).map((t,idx)=>normalizarTarima(t,idx)); otsBorrador.carga=JSON.parse(JSON.stringify(c.ots||[]));
+      tarimasBorrador.carga=(c.tarimas||[]).map((t,idx)=>normalizarTarima(t,idx)); otsBorrador.carga=(c.ots||[]).map(o=>({...o,fotos:[]})); fotosPendientesOt.carga=[];
       const pct=Math.max(0,Math.min(100,Math.round(+c.llenado||0))); document.getElementById('cargaLlenado').value=pct; document.getElementById('cargaLlenadoNum').value=pct; document.getElementById('cargaMaterial').value=c.material||'';
       poblarSelectDisciplinas('cargaOtDisciplinaSelect'); renderizarListaOtsBorrador('carga'); recalcularPorcentajeTarimas('carga'); abrirModal('modalCarga');
     }
@@ -1004,7 +1129,7 @@
       e.preventDefault(); if(!verificarPermisoMovimiento())return; const c=contenedores[+document.getElementById('cargaIndex').value]; if(!c)return;
       c.contLargo=+document.getElementById('cargaContLargo').value||c.contLargo||12.03; c.contAncho=+document.getElementById('cargaContAncho').value||c.contAncho||2.35;
       c.pesoExtraTon=+document.getElementById('cargaPesoExtraTon').value||0; c.tarimas=tarimasBorrador.carga.map((t,i)=>normalizarTarima(t,i));
-      c.ots=JSON.parse(JSON.stringify(otsBorrador.carga)); c.llenado=Math.max(0,Math.min(100,Math.round(+document.getElementById('cargaLlenadoNum').value||0))); c.material=document.getElementById('cargaMaterial').value.trim();
+      c.ots=otsBorrador.carga.map(o=>({...o,fotos:[]})); c.llenado=Math.max(0,Math.min(100,Math.round(+document.getElementById('cargaLlenadoNum').value||0))); c.material=document.getElementById('cargaMaterial').value.trim();
       registrarCambioYGuardar(`Carga ${c.clave}`); cerrarModal('modalCarga'); renderizarTodo();
     }
     function ciclarEstadoRapido(i){ if(!verificarPermisoMovimiento())return; const c=contenedores[i], a=+c.llenado||0; c.llenado=a===0?50:(a<100?100:0); registrarCambioYGuardar(`Estado ${c.clave}`); renderizarTodo(); }
@@ -1015,19 +1140,18 @@
     function eliminarContenedor(i){ if(!verificarPermisoMovimiento())return; if(!confirm(`¿Eliminar ${contenedores[i].clave}?`))return; contenedores.splice(i,1); registrarCambioYGuardar('Eliminado'); renderizarTodo(); }
 
     function alternarSeccionEnviados(f){ mostrarSeccionEnviados=typeof f==='boolean'?f:!mostrarSeccionEnviados; document.getElementById('seccionProyectosEnviados').classList.toggle('visible',mostrarSeccionEnviados); document.getElementById('cardProyectosEnviados').classList.toggle('active-view',mostrarSeccionEnviados); document.getElementById('btnToggleEnviadosHint').innerText=mostrarSeccionEnviados?'Ocultar ↑':'Ver carpetas →'; renderizarCarpetasEnviados(); }
-    function alternarCarpetaProyecto(proy){ carpetasColapsadas[proy]=!carpetasColapsadas[proy]; renderizarCarpetasEnviados(); }
     function renderizarCarpetasEnviados(){
       const env=contenedores.map((c,i)=>({c,i})).filter(x=>x.c.enviadoObra);
       if(!env.length){document.getElementById('carpetasEnviadosContainer').innerHTML='<div class="ot-empty-msg">Sin contenedores enviados aún.</div>';return;}
       const g={}; env.forEach(x=>{const p=normalizarProyecto(x.c.proyecto);(g[p]=g[p]||[]).push(x);});
-      document.getElementById('carpetasEnviadosContainer').innerHTML=Object.keys(g).sort().map(p=>{const col=Boolean(carpetasColapsadas[p]);return `<div class="carpeta-proyecto-box"><div class="carpeta-proyecto-header" onclick="alternarCarpetaProyecto('${escJs(p)}')"><div class="carpeta-proyecto-title">📂 ${esc(p)}</div><div class="carpeta-proyecto-meta">${g[p].length} cont.</div></div><div class="carpeta-proyecto-body" style="display:${col?'none':'block'};">${g[p].map(x=>renderizarTarjetaContenedor(x.c,x.i,true)).join('')}</div></div>`;}).join('');
+      document.getElementById('carpetasEnviadosContainer').innerHTML=Object.keys(g).sort().map(p=>{const col=Boolean(carpetasColapsadas[p]);return `<div class="carpeta-proyecto-box"><div class="carpeta-proyecto-header" onclick="carpetasColapsadas['${escJs(p)}']=!carpetasColapsadas['${escJs(p)}'];renderizarCarpetasEnviados()"><div class="carpeta-proyecto-title">📂 ${esc(p)}</div><div class="carpeta-proyecto-meta">${g[p].length} cont.</div></div><div class="carpeta-proyecto-body" style="display:${col?'none':'block'};">${g[p].map(x=>renderizarTarjetaContenedor(x.c,x.i,true)).join('')}</div></div>`;}).join('');
     }
 
     function abrirModalProyectos(){ normalizarColeccionProyectos(); renderizarListaProyectosModal(); abrirModal('modalProyectos'); }
     function renderizarListaProyectosModal(){ document.getElementById('listaProyectosModal').innerHTML=proyectos.map((p,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:0.8rem;"><div><strong>${esc(p.nombre)}</strong> (${p.tipo} · ${obtenerLimitePesoTon(p.nombre).toFixed(1)}t)</div><button type="button" class="btn-remove-ot" onclick="eliminarProyectoModal(${i})">✕</button></div>`).join(''); }
-    function agregarProyectoDesdeModal(e){ e.preventDefault(); if(!verificarPermisoMovimiento())return; const n=normalizarProyecto(document.getElementById('nuevoProyectoInput').value), t=document.getElementById('nuevoProyectoTipo').value; if(!n)return; const ex=proyectos.find(p=>p.nombre===n); if(ex)ex.tipo=t; else proyectos.push({nombre:n,tipo:t}); guardarJSON(K.p,proyectos); if(window.fkopCloud?.activo&&window.fkopCloud.esAdminAutorizado?.()&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); document.getElementById('nuevoProyectoInput').value=''; renderizarListaProyectosModal(); actualizarEstadisticasYProyectos(); }
-    function agregarProyectoRapido(){ if(!verificarPermisoMovimiento())return; const r=prompt('Nombre del proyecto:'); if(!r)return; const n=normalizarProyecto(r), t=/inter/i.test(prompt('Nacional o Internacional','Nacional')||'')?'Internacional':'Nacional'; if(!proyectos.some(p=>p.nombre===n))proyectos.push({nombre:n,tipo:t}); guardarJSON(K.p,proyectos); if(window.fkopCloud?.activo&&window.fkopCloud.esAdminAutorizado?.()&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); poblarSelectoresFormulario(n,document.getElementById('supervisor').value,document.getElementById('liderProyecto').value); recalcularPorcentajeTarimas('form'); }
-    function eliminarProyectoModal(i){ if(!verificarPermisoMovimiento())return; if(PROYECTOS_BASE.some(b=>b.nombre===proyectos[i].nombre))return mostrarAvisoApp('Proyecto base protegido.'); proyectos.splice(i,1); guardarJSON(K.p,proyectos); if(window.fkopCloud?.activo&&window.fkopCloud.esAdminAutorizado?.()&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); renderizarListaProyectosModal(); actualizarEstadisticasYProyectos(); }
+    function agregarProyectoDesdeModal(e){ e.preventDefault(); if(!verificarPermisoMovimiento())return; const n=normalizarProyecto(document.getElementById('nuevoProyectoInput').value), t=document.getElementById('nuevoProyectoTipo').value; if(!n)return; const ex=proyectos.find(p=>p.nombre===n); if(ex)ex.tipo=t; else proyectos.push({nombre:n,tipo:t}); guardarJSON(K.p,proyectos); document.getElementById('nuevoProyectoInput').value=''; renderizarListaProyectosModal(); actualizarEstadisticasYProyectos(); }
+    function agregarProyectoRapido(){ if(!verificarPermisoMovimiento())return; const r=prompt('Nombre del proyecto:'); if(!r)return; const n=normalizarProyecto(r), t=/inter/i.test(prompt('Nacional o Internacional','Nacional')||'')?'Internacional':'Nacional'; if(!proyectos.some(p=>p.nombre===n))proyectos.push({nombre:n,tipo:t}); guardarJSON(K.p,proyectos); poblarSelectoresFormulario(n,document.getElementById('supervisor').value,document.getElementById('liderProyecto').value); recalcularPorcentajeTarimas('form'); }
+    function eliminarProyectoModal(i){ if(!verificarPermisoMovimiento())return; if(PROYECTOS_BASE.some(b=>b.nombre===proyectos[i].nombre))return mostrarAvisoApp('Proyecto base protegido.'); proyectos.splice(i,1); guardarJSON(K.p,proyectos); renderizarListaProyectosModal(); actualizarEstadisticasYProyectos(); }
 
     function abrirModalEquipo(){ tabEquipoActual='supervisores'; document.getElementById('tab-sup').classList.add('active'); document.getElementById('tab-lid').classList.remove('active'); renderizarEquipoModal(); abrirModal('modalEquipo'); }
     function cambiarTabEquipo(t){ tabEquipoActual=t; document.getElementById('tab-sup').classList.toggle('active',t==='supervisores'); document.getElementById('tab-lid').classList.toggle('active',t==='lideres'); renderizarEquipoModal(); }
@@ -1036,8 +1160,8 @@
       const arr=tabEquipoActual==='supervisores'?supervisores:lideres;
       document.getElementById('listaEquipoModal').innerHTML=arr.map((p,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:0.8rem;"><strong>${esc(p)}</strong>${esAdminEquipo()?`<button type="button" class="btn-remove-ot" onclick="eliminarPersonaEquipo(${i})">✕</button>`:''}</div>`).join('');
     }
-    function agregarPersonaEquipo(e){ e.preventDefault(); if(!verificarPermisoGestionEquipo())return; const n=document.getElementById('nuevoEquipoInput').value.trim(); if(!n)return; const a=tabEquipoActual==='supervisores'?supervisores:lideres; if(!a.includes(n))a.push(n); guardarJSON(tabEquipoActual==='supervisores'?K.s:K.l,a); if(window.fkopCloud?.activo&&window.fkopCloud.esAdminAutorizado?.()&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); document.getElementById('nuevoEquipoInput').value=''; renderizarEquipoModal(); }
-    function eliminarPersonaEquipo(i){ if(!verificarPermisoGestionEquipo())return; const a=tabEquipoActual==='supervisores'?supervisores:lideres; if(tabEquipoActual==='supervisores'&&a[i]===ADMIN_EQUIPO_NOMBRE)return mostrarAvisoApp('No se puede eliminar al admin.'); a.splice(i,1); guardarJSON(tabEquipoActual==='supervisores'?K.s:K.l,a); if(window.fkopCloud?.activo&&window.fkopCloud.esAdminAutorizado?.()&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); renderizarEquipoModal(); }
+    function agregarPersonaEquipo(e){ e.preventDefault(); if(!verificarPermisoGestionEquipo())return; const n=document.getElementById('nuevoEquipoInput').value.trim(); if(!n)return; const a=tabEquipoActual==='supervisores'?supervisores:lideres; if(!a.includes(n))a.push(n); guardarJSON(tabEquipoActual==='supervisores'?K.s:K.l,a); document.getElementById('nuevoEquipoInput').value=''; renderizarEquipoModal(); }
+    function eliminarPersonaEquipo(i){ if(!verificarPermisoGestionEquipo())return; const a=tabEquipoActual==='supervisores'?supervisores:lideres; if(tabEquipoActual==='supervisores'&&a[i]===ADMIN_EQUIPO_NOMBRE)return mostrarAvisoApp('No se puede eliminar al admin.'); a.splice(i,1); guardarJSON(tabEquipoActual==='supervisores'?K.s:K.l,a); renderizarEquipoModal(); }
 
     function seleccionarPatio(p){ filtroPatio=p; filtroSolo100=false; document.getElementById('topFiltroPatio').value=p; ['todos','patio1','patio2'].forEach(id=>document.getElementById(`tab-${id}`).classList.toggle('active',(p==='Todos'&&id==='todos')||(p==='Patio 1'&&id==='patio1')||(p==='Patio 2'&&id==='patio2'))); renderizarTodo(); }
     function seleccionarZona(z){ filtroZona=z; document.getElementById('topFiltroZona').value=z; document.querySelectorAll('.zona-chip').forEach(c=>c.classList.toggle('active',c.id===`zona-${z}`)); renderizarTodo(); }
@@ -1067,26 +1191,12 @@
       const pct=Math.max(0,Math.min(100,Math.round(+c.llenado||0))), est=obtenerEstadoPorLlenado(pct), {zonaBase,nivel}=separarZonaYNivel(c.zona);
       const col=(c.color||'#2563EB').toUpperCase(), tipo=obtenerTipoProyecto(c.proyecto), lim=obtenerLimitePesoTon(c.proyecto), ts=c.tarimas||[], tot=calcularPesoTotalTon(ts,c.pesoExtraTon||0), sem=obtenerSemaforoPeso(tot,lim);
       const ots=c.ots||[], pal=ots.reduce((s,o)=>s+(+o.pallets||0),0);
-      return `<article class="cont-card" style="background:${hexToRgba(col,0.08)};border-color:${hexToRgba(col,0.45)};"><div class="cont-header"><div class="cont-clave">${esc(c.clave)}</div><div class="status-area"><button type="button" class="btn-status-pulse ${est.pulse}" onclick="ciclarEstadoRapido(${i})">${est.icono}</button><span class="badge-status ${est.clase}">${est.texto} (${pct}%)</span></div></div><div class="tags-row">${esEnv?'<span class="tag-enviado-obra">📁 Enviado</span>':`<span class="tag-patio">${esc(c.patio)}</span>`}<span class="tag-zona">${esc(zonaBase)}</span><span class="${nivel==='Arriba'?'tag-nivel-arriba':'tag-nivel-abajo'}">${nivel==='Arriba'?'⬆️ Arriba':'⬇️ Abajo'}</span><span class="tag-capacidad">${esc(c.capacidad||'40 pies')}</span><span class="${tipo==='Internacional'?'tag-tipo-intl':'tag-tipo-nac'}">${tipo==='Internacional'?'🌐':'🇲🇽'} ${lim.toFixed(0)}t</span><span class="tag-pallets">🪵 ${ts.length} · ${pal} pallet(s)</span></div><div class="project-info-box" style="background:${hexToRgba(col,0.14)};border-color:${hexToRgba(col,0.55)};"><div class="project-info-top"><strong>🏗️ ${esc(c.proyecto)}</strong><span class="color-swatch-pill"><span class="color-dot" style="background:${col};"></span>${esc(obtenerNombreColor(col))}</span></div><div class="project-roles-grid"><div class="project-role-item"><span class="project-role-label">Supervisor</span><span class="project-role-value">${esc(c.supervisor||'-')}</span></div><div class="project-role-item"><span class="project-role-label">Líder</span><span class="project-role-value">${esc(c.liderProyecto||'-')}</span></div></div></div><div class="peso-monitor-box semaforo-${sem.nivel}"><div class="peso-monitor-top"><span>⚖️ ${tot.toFixed(2)}/${lim.toFixed(1)} t</span><span class="semaforo-pill">${esc(sem.etiqueta)}</span></div><div class="peso-alert-banner ${sem.nivel}">${esc(sem.mensaje)}</div></div><button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquisContenedor(${i})"><div class="croquis-trigger-main"><span class="croquis-trigger-title">📐 Croquis &amp; Balance</span><span class="croquis-trigger-sub">${ts.length} tarima(s)</span></div><span class="croquis-trigger-action">Ver plano →</span></button><button type="button" class="ot-trigger-btn" onclick="abrirModalOtsContenedor(${i})"><div class="ot-trigger-main"><span class="ot-trigger-title">📋 OTs (${ots.length})</span><span class="ot-trigger-sub">${pal} pallet(s)</span></div><span class="ot-trigger-action">Ver OTs →</span></button><div class="material-box"><div class="material-comment ${c.material?'':'sin-material'}">${esc(c.material||'Sin comentarios.')}</div><div class="fill-header"><span>Llenado</span><span>${pct}%</span></div><div class="progress-track"><div class="progress-fill ${est.fill}" style="width:${pct}%;"></div></div></div><div class="cont-actions-inline">${!esEnv?`<button type="button" class="btn-mover-wide" onclick="abrirModalMover(${i})">↔️ Mover</button>`:''}${!esEnv&&pct>=100?`<button type="button" class="btn-enviar-obra" onclick="enviarContenedorAProyectoObra(${i})">🚚 Enviar a obra</button>`:''}${esEnv?`<button type="button" class="btn-regresar-patio" onclick="regresarContenedorAPatio(${i})">↩️ Regresar</button>`:''}<button type="button" class="btn-carga-rapida" onclick="abrirModalCarga(${i})">📦 Carga / OTs</button><button type="button" class="btn-icon-action" onclick="abrirModalEditar(${i})">✏️</button><button type="button" class="btn-icon-action" onclick="eliminarContenedor(${i})">🗑️</button></div></article>`;
-    }
-
-    function coincideFiltroContenedor(c, q){
-      if(c.enviadoObra) return false;
-      if(filtroPatio!=='Todos' && c.patio!==filtroPatio) return false;
-      const {zonaBase, nivel} = separarZonaYNivel(c.zona);
-      if(filtroZona!=='Todas' && zonaBase!==filtroZona) return false;
-      if(filtroNivel!=='Todos' && nivel!==filtroNivel) return false;
-      if(filtroProyecto!=='Todos' && normalizarProyecto(c.proyecto)!==filtroProyecto) return false;
-      if(filtroSolo100 && (+c.llenado||0)<100) return false;
-      if(!q) return true;
-      const textoOts = (c.ots||[]).map(o=>`${o.codigo||''} ${o.disciplina||''} ${o.material||''}`).join(' ');
-      return limpiarClave(`${c.clave} ${c.proyecto} ${c.supervisor} ${c.liderProyecto} ${c.zona} ${c.patio} ${c.material} ${textoOts}`).includes(q);
+      return `<article class="cont-card" style="background:${hexToRgba(col,0.08)};border-color:${hexToRgba(col,0.45)};"><div class="cont-header"><div class="cont-clave">${esc(c.clave)}</div><div class="status-area"><button type="button" class="btn-status-pulse ${est.pulse}" onclick="ciclarEstadoRapido(${i})">${est.icono}</button><span class="badge-status ${est.clase}">${est.texto} (${pct}%)</span></div></div><div class="tags-row">${esEnv?'<span class="tag-enviado-obra">📁 Enviado</span>':`<span class="tag-patio">${esc(c.patio)}</span>`}<span class="tag-zona">${esc(zonaBase)}</span><span class="${nivel==='Arriba'?'tag-nivel-arriba':'tag-nivel-abajo'}">${nivel==='Arriba'?'⬆️ Arriba':'⬇️ Abajo'}</span><span class="tag-capacidad">${esc(c.capacidad||'40 pies')}</span><span class="${tipo==='Internacional'?'tag-tipo-intl':'tag-tipo-nac'}">${tipo==='Internacional'?'🌐':'🇲🇽'} ${lim.toFixed(0)}t</span><span class="tag-pallets">🪵 ${ts.length} · ${pal} OT</span></div><div class="project-info-box" style="background:${hexToRgba(col,0.14)};border-color:${hexToRgba(col,0.55)};"><div class="project-info-top"><strong>🏗️ ${esc(c.proyecto)}</strong><span class="color-swatch-pill"><span class="color-dot" style="background:${col};"></span>${esc(obtenerNombreColor(col))}</span></div><div class="project-roles-grid"><div class="project-role-item"><span class="project-role-label">Supervisor</span><span class="project-role-value">${esc(c.supervisor||'-')}</span></div><div class="project-role-item"><span class="project-role-label">Líder</span><span class="project-role-value">${esc(c.liderProyecto||'-')}</span></div></div></div><div class="peso-monitor-box semaforo-${sem.nivel}"><div class="peso-monitor-top"><span>⚖️ ${tot.toFixed(2)}/${lim.toFixed(1)} t</span><span class="semaforo-pill">${esc(sem.etiqueta)}</span></div><div class="peso-alert-banner ${sem.nivel}">${esc(sem.mensaje)}</div></div><button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquisContenedor(${i})"><div class="croquis-trigger-main"><span class="croquis-trigger-title">📐 Croquis &amp; Balance</span><span class="croquis-trigger-sub">${ts.length} tarima(s)</span></div><span class="croquis-trigger-action">Ver plano →</span></button><button type="button" class="ot-trigger-btn" onclick="abrirModalOtsContenedor(${i})"><div class="ot-trigger-main"><span class="ot-trigger-title">📋 OTs (${ots.length})</span><span class="ot-trigger-sub">${pal} pallet(s)</span></div><span class="ot-trigger-action">Ver OTs →</span></button><div class="material-box"><div class="material-comment ${c.material?'':'sin-material'}">${esc(c.material||'Sin comentarios.')}</div><div class="fill-header"><span>Llenado</span><span>${pct}%</span></div><div class="progress-track"><div class="progress-fill ${est.fill}" style="width:${pct}%;"></div></div></div><div class="cont-actions-inline">${!esEnv?`<button type="button" class="btn-mover-wide" onclick="abrirModalMover(${i})">↔️ Mover</button>`:''}${!esEnv&&pct>=100?`<button type="button" class="btn-enviar-obra" onclick="enviarContenedorAProyectoObra(${i})">🚚 Enviar a obra</button>`:''}${esEnv?`<button type="button" class="btn-regresar-patio" onclick="regresarContenedorAPatio(${i})">↩️ Regresar</button>`:''}<button type="button" class="btn-carga-rapida" onclick="abrirModalCarga(${i})">📦 Carga / OTs</button><button type="button" class="btn-icon-action" onclick="abrirModalEditar(${i})">✏️</button><button type="button" class="btn-icon-action" onclick="eliminarContenedor(${i})">🗑️</button></div></article>`;
     }
 
     function renderizarTodo(){
       normalizarColeccionProyectos(); actualizarEstadisticasYProyectos(); renderizarCarpetasEnviados();
-      const q=limpiarClave(textoBusqueda);
-      const fil=contenedores.map((c,i)=>({c,i})).filter(({c})=>coincideFiltroContenedor(c,q));
+      const q=limpiarClave(textoBusqueda), fil=contenedores.map((c,i)=>({c,i})).filter(({c})=>!c.enviadoObra&&(filtroPatio==='Todos'||c.patio===filtroPatio)&&(()=>{const {zonaBase,nivel}=separarZonaYNivel(c.zona);return(filtroZona==='Todas'||zonaBase===filtroZona)&&(filtroNivel==='Todos'||nivel===filtroNivel);})()&&(filtroProyecto==='Todos'||normalizarProyecto(c.proyecto)===filtroProyecto)&&(!filtroSolo100||(+c.llenado||0)>=100)&&(!q||limpiarClave(`${c.clave} ${c.proyecto} ${c.supervisor} ${c.liderProyecto} ${c.zona} ${c.patio} ${c.material} ${(c.ots||[]).map(o=>o.codigo+' '+o.material).join(' ')}`).includes(q)));
       if(!fil.length){document.getElementById('zonasContainer').innerHTML='<div class="cont-card" style="text-align:center;color:#64748b;">Sin coincidencias.</div>';return;}
       const porZ=Object.fromEntries(ZONAS_BASE.map(z=>[z,[]]));
       fil.forEach(x=>{const {zonaBase}=separarZonaYNivel(x.c.zona);(porZ[zonaBase]=porZ[zonaBase]||[]).push(x);});
@@ -1109,7 +1219,7 @@
     function descargarExcelFiltrado(){
       if(typeof XLSX==='undefined')return mostrarAvisoApp('XLSX no cargó.'); const l=obtenerContenedoresFiltradosExportacion(); if(!l.length)return mostrarAvisoApp('Sin datos para exportar.');
       const wb=XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(l.map(c=>({Clave:c.clave,Ubicacion:c.enviadoObra?'Enviado':c.patio,Zona:c.zona,Proyecto:c.proyecto,Llenado:+c.llenado||0,Peso_t:+calcularPesoTotalTon(c.tarimas,c.pesoExtraTon).toFixed(2),Limite_t:obtenerLimitePesoTon(c.proyecto),OTs:(c.ots||[]).map(o=>`${o.codigo} (${o.disciplina||''})`).join(', '),Supervisor:c.supervisor,Lider:c.liderProyecto,Comentario:c.material||''}))),'Contenedores_FKOP');
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(l.map(c=>({Clave:c.clave,Ubicacion:c.enviadoObra?'Enviado':c.patio,Zona:c.zona,Proyecto:c.proyecto,Llenado:+c.llenado||0,Peso_t:+calcularPesoTotalTon(c.tarimas,c.pesoExtraTon).toFixed(2),Limite_t:obtenerLimitePesoTon(c.proyecto),OTs:(c.ots||[]).map(o=>o.codigo).join(', '),Supervisor:c.supervisor,Lider:c.liderProyecto,Comentario:c.material||''}))),'Contenedores_FKOP');
       XLSX.writeFile(wb,`Contenedores_FKOP_${new Date().toISOString().slice(0,10)}.xlsx`);
     }
 
@@ -1118,106 +1228,47 @@
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { initializeFirestore, persistentLocalCache, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    try {
+      const cfg = window.FIREBASE_CONFIG_FKOP || FIREBASE_CONFIG_FKOP;
+      if (cfg && cfg.apiKey && cfg.projectId) {
+        const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
+        ]);
+        const app = initializeApp(cfg);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+        const refEstado = fsMod.doc(db, 'fkop_patio', 'estado_v49');
+        const refUltimo = fsMod.doc(db, 'respaldos_fkop', 'ultimo');
 
-    const app = initializeApp({
-      apiKey: "AIzaSyD6dBAEyLdAZmNSHinUypiGWcEdfaF7UKs",
-      authDomain: "contenedores-fkop-culiacan.firebaseapp.com",
-      projectId: "contenedores-fkop-culiacan",
-      storageBucket: "contenedores-fkop-culiacan.firebasestorage.app",
-      messagingSenderId: "986087537786",
-      appId: "1:986087537786:web:a89ec8d9d200929b29cfc3",
-      measurementId: "G-DHGMC3GSCJ"
-    });
-    const auth = getAuth(app);
-    const db = initializeFirestore(app, { localCache: persistentLocalCache() });
-    const estadoRef = doc(db, "fkop_patio", "estado_v49");
-    const respaldoUltimoRef = doc(db, "respaldos_fkop", "ultimo");
-    let aplicandoNube = false, unsubEstado = null;
+        firebaseCloudBridge = {
+          ready: true,
+          user: auth.currentUser,
+          login: (email, pass) => authMod.signInWithEmailAndPassword(auth, email, pass),
+          logout: () => authMod.signOut(auth),
+          upload: async (payload) => {
+            await fsMod.setDoc(refEstado, { ...payload, actualizadoEn: fsMod.serverTimestamp() }, { merge: false });
+            await fsMod.setDoc(refUltimo, { ...payload, actualizadoEn: fsMod.serverTimestamp() }, { merge: false });
+          },
+          restore: async () => {
+            const snap = await fsMod.getDoc(refEstado);
+            if (snap.exists()) return snap.data();
+            const snapAlt = await fsMod.getDoc(refUltimo);
+            return snapAlt.exists() ? snapAlt.data() : null;
+          }
+        };
 
-    const tieneDatosReales = () => Array.isArray(contenedores) && contenedores.length > 0;
-    const esAdminAutorizado = () => Boolean(auth.currentUser && auth.currentUser.uid === ADMIN_UID_PERMITIDO);
-
-    window.fkopCloud = {
-      activo: true,
-      esAdminAutorizado,
-      usuarioActualEmail: () => auth.currentUser?.email || "",
-      async loginAdmin(email, pass) {
-        const cred = await signInWithEmailAndPassword(auth, email, pass);
-        if (cred.user.uid !== ADMIN_UID_PERMITIDO) { await signOut(auth); throw new Error("Este UID no coincide con el administrador autorizado."); }
-        return cred.user;
-      },
-      async logoutAdmin() { await signOut(auth); },
-      async subirRespaldoAdmin() {
-        if (!esAdminAutorizado()) throw new Error("Acceso denegado.");
-        const paquete = { ...armarPaqueteRespaldo(), uidAdmin: auth.currentUser.uid };
-        await setDoc(respaldoUltimoRef, paquete);
-        await setDoc(doc(db, "respaldos_fkop", `respaldo-${new Date().toISOString().slice(0, 10)}`), paquete);
-        colaOffline = []; guardarJSON(K.q, colaOffline);
-        respaldoNube = { ultimaSincronizacion: new Date().toLocaleString("es-MX"), totalRegistros: contenedores.length };
-        guardarJSON(K.nube, respaldoNube); actualizarIndicadoresRed();
-      },
-      async restaurarRespaldoAdmin() {
-        if (!esAdminAutorizado()) throw new Error("Acceso denegado.");
-        const snap = await getDoc(respaldoUltimoRef);
-        if (!snap.exists()) return false;
-        const datos = snap.data()?.datos;
-        if (!datos) return false;
-        this.aplicarSnapshot(datos);
-        return true;
-      },
-      async guardarTodo(forzar = false) {
-        if (!this.activo || aplicandoNube || !esAdminAutorizado()) return;
-        if (!forzar && !tieneDatosReales()) return;
-        try {
-          await setDoc(estadoRef, { actualizadoEn: new Date().toISOString(), actualizadoPor: usuarioAutenticado?.usuario || auth.currentUser?.email || "Admin", contenedores, proyectos, supervisores, lideres, credencialesUsuarios }, { merge: true });
-          colaOffline = []; guardarJSON(K.q, colaOffline);
-          respaldoNube = { ultimaSincronizacion: new Date().toLocaleString("es-MX"), totalRegistros: contenedores.length };
-          guardarJSON(K.nube, respaldoNube); actualizarIndicadoresRed();
-        } catch (_) {}
-      },
-      async sincronizarPendientes() {
-        if (!this.activo || !estaEnLinea() || !esAdminAutorizado()) return;
-        try {
-          const snap = await getDoc(estadoRef);
-          const nubeTiene = snap.exists() && Array.isArray(snap.data().contenedores) && snap.data().contenedores.length > 0;
-          if (colaOffline.length > 0 && tieneDatosReales()) await this.guardarTodo(true);
-          else if (nubeTiene) this.aplicarSnapshot(snap.data());
-        } catch (_) {}
-      },
-      aplicarSnapshot(data) {
-        if (!data) return;
-        aplicandoNube = true;
-        if (Array.isArray(data.contenedores) && data.contenedores.length) contenedores = data.contenedores;
-        if (Array.isArray(data.proyectos) && data.proyectos.length) proyectos = data.proyectos;
-        if (Array.isArray(data.supervisores) && data.supervisores.length) supervisores = data.supervisores;
-        if (Array.isArray(data.lideres) && data.lideres.length) lideres = data.lideres;
-        if (data.credencialesUsuarios && typeof data.credencialesUsuarios === "object") { credencialesUsuarios = { ...credencialesUsuarios, ...data.credencialesUsuarios }; guardarJSON(K.cred, credencialesUsuarios); }
-        guardarJSON(K.c, contenedores); guardarJSON(K.p, proyectos); guardarJSON(K.s, supervisores); guardarJSON(K.l, lideres);
-        actualizarIndicadoresRed(); renderizarTodo();
-        aplicandoNube = false;
-      },
-      escuchar() {
-        if (!this.activo || unsubEstado || !esAdminAutorizado()) return;
-        unsubEstado = onSnapshot(estadoRef, (snap) => {
-          if (!snap.exists()) return;
-          const data = snap.data();
-          const nubeTiene = Array.isArray(data.contenedores) && data.contenedores.length > 0;
-          if (colaOffline.length > 0 && estaEnLinea() && tieneDatosReales()) { this.guardarTodo(true).catch(() => {}); return; }
-          if (nubeTiene) this.aplicarSnapshot(data);
-        }, () => {});
+        authMod.onAuthStateChanged(auth, (user) => {
+          firebaseCloudBridge.user = user || null;
+          if (document.getElementById('modalRespaldoNube')?.classList.contains('active')) {
+            renderizarEstadoModalNube();
+          }
+        });
       }
-    };
-
-    onAuthStateChanged(auth, (user) => {
-      const ok = Boolean(user && user.uid === ADMIN_UID_PERMITIDO);
-      actualizarBarraSesion();
-      if (ok) { window.fkopCloud.escuchar(); if (estaEnLinea()) window.fkopCloud.sincronizarPendientes().catch(() => {}); }
-      else if (unsubEstado) { unsubEstado(); unsubEstado = null; }
-      if (document.getElementById("modalRedRespaldo")?.classList.contains("active")) abrirModalRedYRespaldo();
-    });
+    } catch (err) {
+      console.warn('Firebase Cloud Bridge no inicializado:', err);
+    }
   </script>
 </body>
 </html>
