@@ -7,178 +7,429 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --azul-metalico: #0f1c2e;
-      --azul-metalico-card: #18283b;
-      --azul-capri: #00b4d8;
-      --bg-color: #f3f6f9;
-      --card-bg: #ffffff;
-      --text-dark: #1e293b;
-      --text-muted: #64748b;
-      --border-color: #e2e8f0;
-      --verde-vacio: #16a34a;
-      --verde-claro: #dcfce7;
-      --verde-excel: #15803d;
+      --azul-metalico: #0f1c2e; --azul-metalico-card: #18283b; --azul-capri: #00b4d8;
+      --bg-color: #f3f6f9; --card-bg: #ffffff; --text-dark: #1e293b; --text-muted: #64748b;
+      --border-color: #e2e8f0; --verde-vacio: #16a34a; --verde-claro: #dcfce7; --verde-excel: #15803d;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     body { background-color: var(--bg-color); color: var(--text-dark); padding-bottom: 84px; }
-    .main-header {
-      background: linear-gradient(180deg, #122238 0%, var(--azul-metalico) 100%);
-      color: #fff;
-      padding: 0.78rem 0.95rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.16);
-      flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .brand-logo-wrap {
-      width: 48px; height: 34px; border-radius: 8px; overflow: hidden;
-      background: #05080f; border: 1px solid rgba(0,180,216,0.5);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
+    .main-header { background: linear-gradient(180deg, #122238 0%, var(--azul-metalico) 100%); color: #fff; padding: 0.78rem 0.95rem; display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.16); flex-wrap: wrap; }
+    .header-left-cluster { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; flex: 1 1 auto; }
+    .brand { display: flex; align-items: center; gap: 8px; width: 100%; }
+    .brand-logo-wrap { width: 48px; height: 34px; border-radius: 8px; overflow: hidden; background: #05080f; border: 1px solid rgba(0,180,216,0.5); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .brand-logo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .brand-fallback-icon { display: none; font-size: 1rem; }
-    .brand h1 { font-size: 0.98rem; font-weight: 800; line-height: 1.15; }
-    .subtitle { font-size: 0.66rem; color: var(--azul-capri); font-weight: 600; margin-top: 2px; }
-    .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-left: auto; }
-    .header-dt { text-align: right; line-height: 1.15; }
-    .header-time { font-size: 0.74rem; font-weight: 700; color: #e2e8f0; font-variant-numeric: tabular-nums; display: block; }
-    .header-date { font-size: 0.6rem; color: #94a3b8; text-transform: capitalize; display: block; }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .btn-pill {
-      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-      color: #fff; border: 1.5px solid #7dd3fc; padding: 6px 11px;
-      border-radius: 9px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
-    }
-    .btn-pill.ok { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); border-color: #86efac; }
-    .btn-add {
-      background: var(--azul-capri); color: #fff; border: 1.5px solid #bae6fd;
-      width: 30px; height: 30px; border-radius: 50%; font-size: 1.15rem; font-weight: 700; cursor: pointer;
+    .brand-fallback-icon { display: none; align-items: center; justify-content: center; }
+    .brand-text { min-width: 0; flex: 1; }
+    .brand h1 { font-size: 0.96rem; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .subtitle { font-size: 0.65rem; color: var(--azul-capri); font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-right-cluster { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; margin-left: auto; }
+    .header-datetime-box { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+    .header-time { font-size: 0.72rem; font-weight: 700; color: #e2e8f0; font-variant-numeric: tabular-nums; }
+    .header-date { font-size: 0.58rem; font-weight: 500; color: #94a3b8; text-transform: capitalize; }
+    .header-actions-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 5px 7px; border-radius: 12px; background: rgba(8,16,28,0.55); border: 1px solid rgba(0,180,216,0.32); }
+    .header-quick-filter-bar { width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 5px 7px; border-radius: 11px; background: rgba(15,28,46,0.72); border: 1px solid rgba(125,211,252,0.35); }
+    .header-filter-tag { font-size: 0.65rem; font-weight: 800; color: #7dd3fc; white-space: nowrap; }
+    .header-filter-select { background: #0f1c2e; color: #fff; border: 1px solid rgba(125,211,252,0.45); border-radius: 8px; padding: 4px 7px; font-size: 0.69rem; font-weight: 700; outline: none; cursor: pointer; max-width: 165px; }
+    .btn-header-filter-clear { background: rgba(255,255,255,0.12); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.24); border-radius: 8px; padding: 4px 8px; font-size: 0.67rem; font-weight: 800; cursor: pointer; }
+    .btn-acceso-resaltado { background: linear-gradient(135deg,#0284c7 0%,#0369a1 100%); color: #fff; border: 1.5px solid #7dd3fc; padding: 6px 11px; border-radius: 9px; font-size: 0.71rem; font-weight: 800; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-acceso-resaltado.logged { background: linear-gradient(135deg,#16a34a 0%,#15803d 100%); border-color: #86efac; }
+    .btn-excel-resaltado { background: linear-gradient(135deg,#16a34a 0%,#15803d 100%); color: #fff; border: 1.5px solid #86efac; padding: 6px 11px; border-radius: 9px; font-size: 0.71rem; font-weight: 800; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+    .excel-mini-icon { width: 14px; height: 14px; border-radius: 3px; background: #fff; color: var(--verde-excel); font-size: 0.64rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-add-header { background: var(--azul-capri); color: #fff; border: 1.5px solid #bae6fd; width: 28px; height: 28px; border-radius: 50%; font-size: 1.15rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    @media (max-width: 720px) {
+      .main-header { align-items: flex-start; gap: 8px; }
+      .header-left-cluster, .header-right-cluster { width: 100%; margin-left: 0; }
+      .header-right-cluster { align-items: flex-end; }
+      .header-actions-bar { width: 100%; gap: 5px; }
     }
     .session-strip { background: #e2e8f0; border-bottom: 1px solid #cbd5e1; padding: 0.45rem 0.9rem; font-size: 0.72rem; color: #0f1c2e; }
-    .session-inner { max-width: 640px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge-lock { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 0.68rem; }
-    .badge-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 0.68rem; cursor: pointer; }
-    .container { max-width: 640px; margin: 0 auto; padding: 0.9rem; }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
-    .stat-card { background: var(--card-bg); border-radius: 14px; padding: 0.85rem; border-bottom: 3px solid var(--azul-capri); box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
-    .stat-title { font-size: 0.66rem; font-weight: 800; color: var(--text-muted); }
+    .session-strip-inner { max-width: 580px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .session-badge-lock { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 2px 7px; border-radius: 999px; font-weight: 800; font-size: 0.67rem; }
+    .session-badge-auth { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 2px 7px; border-radius: 999px; font-weight: 800; font-size: 0.67rem; }
+    .net-floating-btn { position: fixed; bottom: 16px; left: 16px; z-index: 900; border: 2px solid rgba(255,255,255,0.9); border-radius: 999px; padding: 8px 14px; color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+    .net-floating-btn.net-online { background: #16a34a; animation: parpadeoBotonOnline 1.2s infinite; }
+    .net-floating-btn.net-offline { background: #dc2626; animation: parpadeoBotonOffline 1.2s infinite; }
+    .net-floating-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; }
+    .net-floating-label { font-size: 0.68rem; font-weight: 800; text-transform: lowercase; }
+    @keyframes parpadeoBotonOnline { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.96); } }
+    @keyframes parpadeoBotonOffline { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.96); } }
+    .container { max-width: 580px; margin: 0 auto; padding: 0.85rem; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 1rem; }
+    .stat-card { background: var(--card-bg); border-radius: 14px; padding: 0.85rem; border-bottom: 3px solid var(--azul-capri); box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .stat-card.stat-card-clickable { cursor: pointer; }
+    .stat-card.stat-enviados-card { grid-column: 1 / -1; border-bottom-color: #0284c7; background: linear-gradient(135deg,#fff 0%,#f0f9ff 100%); border: 1.5px solid #bae6fd; border-bottom-width: 3px; }
+    .stat-card.stat-enviados-card.active-view { background: linear-gradient(135deg,#e0f2fe 0%,#bae6fd 100%); }
+    .stat-header { display: flex; justify-content: space-between; align-items: center; }
+    .stat-title { font-size: 0.65rem; font-weight: 800; color: var(--text-muted); letter-spacing: 0.5px; }
     .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--azul-metalico); margin-top: 4px; }
-    .toolbar { background: var(--card-bg); border-radius: 14px; padding: 0.8rem; margin-bottom: 1rem; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .toolbar input, .toolbar select { padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 9px; font-size: 0.82rem; background: #f8fafc; }
-    .toolbar input { flex: 1; min-width: 180px; }
-    .cont-card { background: var(--card-bg); border-radius: 14px; padding: 0.95rem; margin-bottom: 0.7rem; border: 1.5px solid var(--border-color); }
-    .cont-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .cont-clave { font-size: 1.02rem; font-weight: 800; color: var(--azul-metalico); }
-    .cont-meta { font-size: 0.78rem; color: var(--text-muted); display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    .cont-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .btn { padding: 8px 13px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.78rem; }
+    .stat-subhint { font-size: 0.68rem; font-weight: 700; color: #0369a1; margin-top: 3px; display: flex; justify-content: space-between; flex-wrap: wrap; }
+    .enviados-section { display: none; margin-bottom: 1.3rem; background: #fff; border: 1.5px solid #7dd3fc; border-radius: 16px; padding: 0.9rem; }
+    .enviados-section.visible { display: block; }
+    .enviados-section-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--azul-metalico); color: #fff; border-left: 4px solid var(--azul-capri); border-radius: 12px; padding: 0.72rem 0.95rem; margin-bottom: 0.85rem; }
+    .enviados-section-title { font-size: 0.92rem; font-weight: 800; }
+    .enviados-section-sub { font-size: 0.68rem; color: #7dd3fc; font-weight: 700; margin-top: 2px; }
+    .btn-cerrar-enviados { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(125,211,252,0.5); border-radius: 8px; padding: 5px 10px; font-size: 0.7rem; font-weight: 800; cursor: pointer; }
+    .carpeta-proyecto-box { border: 1.5px solid #cbd5e1; border-radius: 14px; background: #f8fafc; margin-bottom: 0.85rem; overflow: hidden; }
+    .carpeta-proyecto-header { background: linear-gradient(135deg,#18283b 0%,#0f1c2e 100%); color: #fff; padding: 0.72rem 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; cursor: pointer; }
+    .carpeta-proyecto-title { font-size: 0.86rem; font-weight: 800; }
+    .carpeta-proyecto-meta { font-size: 0.68rem; font-weight: 800; background: rgba(0,180,216,0.2); color: #67e8f9; border: 1px solid rgba(103,232,249,0.45); padding: 3px 9px; border-radius: 999px; }
+    .carpeta-proyecto-body { padding: 0.75rem; }
+    .tag-enviado-obra { background: #e0f2fe; color: #0369a1; border: 1px solid #38bdf8; font-size: 0.66rem; font-weight: 800; padding: 3px 8px; border-radius: 5px; }
+    .btn-enviar-obra { background: linear-gradient(135deg,#16a34a 0%,#15803d 100%); color: #fff; border: 1px solid #86efac; padding: 8px 11px; border-radius: 10px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
+    .btn-regresar-patio { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 8px 10px; border-radius: 10px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
+    .patio-selector-card { background: var(--card-bg); border-radius: 16px; padding: 0.9rem; margin-bottom: 1.2rem; }
+    .patio-pills { display: flex; gap: 8px; margin-bottom: 0.9rem; }
+    .patio-pill { flex: 1; background: #f1f5f9; border: none; padding: 10px 6px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.75rem; font-weight: 700; color: var(--text-dark); cursor: pointer; }
+    .patio-pill.active { background: var(--azul-metalico); color: #fff; }
+    .search-box { background: #f1f5f9; border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; margin-bottom: 0.6rem; }
+    .search-box input { border: none; background: transparent; width: 100%; outline: none; font-size: 0.85rem; }
+    .search-suggestion-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; background: #e0f2fe; border: 1px solid #7dd3fc; border-radius: 10px; padding: 6px 10px; margin-bottom: 0.8rem; font-size: 0.76rem; }
+    .search-suggestion-bar.visible { display: flex; }
+    .suggestion-chip { background: var(--azul-capri); color: #fff; border: none; border-radius: 8px; padding: 5px 10px; font-size: 0.75rem; font-weight: 800; cursor: pointer; }
+    .zona-horizontal-scroll, .nivel-horizontal-scroll, .proyecto-horizontal-scroll { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .nivel-horizontal-scroll, .proyecto-horizontal-scroll { padding-top: 6px; margin-top: 6px; border-top: 1px dashed #e2e8f0; }
+    .zona-label { font-size: 0.7rem; font-weight: 800; color: var(--text-muted); margin-right: 4px; flex-shrink: 0; }
+    .zona-chip, .nivel-chip, .proyecto-chip { background: #f1f5f9; border: none; padding: 5px 12px; border-radius: 14px; font-size: 0.75rem; font-weight: 700; color: var(--text-dark); white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+    .zona-chip.active, .nivel-chip.active, .proyecto-chip.active { background: var(--azul-capri); color: #fff; }
+    .zona-block { margin-bottom: 1.25rem; }
+    .zona-block-header { background: var(--azul-metalico-card); color: #fff; border-left: 4px solid var(--azul-capri); border-radius: 12px; padding: 0.72rem 1rem; display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+    .zona-block-title { font-size: 0.92rem; font-weight: 800; }
+    .zona-block-count { font-size: 0.72rem; color: var(--azul-capri); font-weight: 700; }
+    .cont-card { background: var(--card-bg); border-radius: 14px; padding: 1rem; margin-bottom: 0.75rem; border: 1.5px solid #e2e8f0; }
+    .cont-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .cont-clave { font-size: 1.08rem; font-weight: 800; color: var(--azul-metalico); }
+    .status-area { display: flex; align-items: center; gap: 7px; }
+    .btn-status-pulse { width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .pulse-vacio { border: 2px solid #86efac; background: var(--verde-vacio); }
+    .pulse-proceso { border: 2px solid #7dd3fc; background: #0284c7; }
+    .pulse-lleno { border: 2px solid #67e8f9; background: var(--azul-metalico); color: #00e5ff; }
+    .badge-status { font-size: 0.68rem; font-weight: 800; padding: 4px 9px; border-radius: 10px; }
+    .status-vacio { background: var(--verde-claro); color: #15803d; }
+    .status-proceso { background: #e0f2fe; color: #0284c7; }
+    .status-lleno { background: #0f1c2e; color: #00e5ff; }
+    .tags-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .tag-patio { background: var(--azul-metalico); color: #fff; font-size: 0.66rem; font-weight: 700; padding: 3px 8px; border-radius: 5px; }
+    .tag-zona { background: #e0f2fe; color: #0369a1; font-size: 0.66rem; font-weight: 700; padding: 3px 8px; border-radius: 5px; }
+    .tag-nivel-arriba { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; font-size: 0.66rem; font-weight: 800; padding: 2px 8px; border-radius: 5px; }
+    .tag-nivel-abajo { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.66rem; font-weight: 800; padding: 2px 8px; border-radius: 5px; }
+    .tag-capacidad, .tag-pallets, .tag-tipo-nac, .tag-tipo-intl { font-size: 0.66rem; font-weight: 800; padding: 2px 8px; border-radius: 5px; border: 1px solid transparent; }
+    .tag-capacidad { background: #f1f5f9; color: var(--azul-metalico); border-color: #cbd5e1; }
+    .tag-pallets { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .tag-tipo-nac { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .tag-tipo-intl { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .peso-monitor-box { border-radius: 10px; padding: 0.62rem 0.75rem; margin-bottom: 8px; border: 1.5px solid #cbd5e1; background: rgba(255,255,255,0.85); }
+    .peso-monitor-box.semaforo-verde { background: #f0fdf4; border-color: #22c55e; }
+    .peso-monitor-box.semaforo-azul { background: #f0f9ff; border-color: #0284c7; }
+    .peso-monitor-box.semaforo-amarillo { background: #fefce8; border-color: #eab308; }
+    .peso-monitor-box.semaforo-naranja { background: #fff7ed; border-color: #f97316; }
+    .peso-monitor-box.semaforo-rojo { background: #fef2f2; border-color: #ef4444; }
+    .peso-monitor-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.73rem; font-weight: 800; color: var(--azul-metalico); margin-bottom: 4px; }
+    .semaforo-pill { padding: 2px 7px; border-radius: 999px; font-size: 0.64rem; font-weight: 800; }
+    .peso-alert-banner { font-size: 0.71rem; font-weight: 800; margin-top: 5px; padding: 5px 8px; border-radius: 7px; }
+    .peso-alert-banner.verde { background: #dcfce7; color: #166534; }
+    .peso-alert-banner.azul { background: #e0f2fe; color: #075985; }
+    .peso-alert-banner.amarillo { background: #fef08a; color: #854d0e; }
+    .peso-alert-banner.naranja { background: #ffedd5; color: #9a3412; }
+    .peso-alert-banner.rojo { background: #fee2e2; color: #991b1b; }
+    .espacio-restante-panel { background: #f0f9ff; border: 1.5px solid #38bdf8; border-radius: 10px; padding: 8px 10px; margin: 8px 0 6px; }
+    .espacio-restante-panel.espacio-bajo { background: #fffbeb; border-color: #f59e0b; }
+    .espacio-restante-panel.espacio-lleno { background: #fef2f2; border-color: #ef4444; }
+    .espacio-restante-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.72rem; font-weight: 800; color: var(--azul-metalico); margin-bottom: 5px; }
+    .espacio-restante-badge { font-size: 0.64rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #0369a1; }
+    .espacio-carriles-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 6px; margin-top: 6px; font-size: 0.66rem; }
+    @media (max-width: 460px) { .espacio-carriles-grid { grid-template-columns: 1fr; } }
+    .espacio-carril-item { background: rgba(255,255,255,0.92); border: 1px solid #bae6fd; border-radius: 7px; padding: 5px 7px; color: #0f1c2e; }
+    .project-info-box { border-radius: 10px; padding: 0.68rem 0.78rem; margin-bottom: 8px; font-size: 0.82rem; border: 1.5px solid; }
+    .project-info-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .project-roles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; padding-top: 7px; border-top: 1px dashed rgba(15,28,46,0.22); font-size: 0.74rem; }
+    .project-role-item { background: rgba(255,255,255,0.88); border: 1px solid rgba(15,28,46,0.16); border-radius: 7px; padding: 4px 7px; }
+    .project-role-label { display: block; font-size: 0.62rem; font-weight: 800; text-transform: uppercase; color: #334155; }
+    .project-role-value { font-weight: 800; color: #0f1c2e; }
+    .color-swatch-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.92); border: 1px solid rgba(15,28,46,0.2); padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; }
+    .color-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(15,28,46,0.28); display: inline-block; }
+    .color-presets-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .color-preset-btn { display: inline-flex; align-items: center; gap: 5px; background: #f8fafc; border: 1px solid var(--border-color); border-radius: 999px; padding: 3px 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
+    .color-preset-btn.active { border-color: var(--azul-capri); background: #e0f2fe; }
+    .color-picker-wrap { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 5px 8px; }
+    .color-picker-wrap input[type="color"] { width: 34px; height: 28px; border: none; background: transparent; cursor: pointer; }
+    .color-hex-label { font-size: 0.74rem; font-weight: 700; color: var(--azul-metalico); }
+    .croquis-trigger-btn, .ot-trigger-btn { width: 100%; border-radius: 10px; padding: 0.65rem 0.78rem; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; }
+    .croquis-trigger-btn { background: rgba(240,249,255,0.92); border: 1px solid #7dd3fc; border-left: 4px solid var(--azul-capri); }
+    .ot-trigger-btn { background: rgba(255,255,255,0.9); border: 1px solid #cbd5e1; border-left: 4px solid var(--azul-metalico); }
+    .croquis-trigger-main, .ot-trigger-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .croquis-trigger-title, .ot-trigger-title { font-size: 0.78rem; font-weight: 800; color: var(--azul-metalico); }
+    .croquis-trigger-sub, .ot-trigger-sub { font-size: 0.68rem; font-weight: 700; color: #0369a1; }
+    .croquis-trigger-action { background: var(--azul-metalico); color: #00e5ff; font-size: 0.68rem; font-weight: 800; padding: 5px 9px; border-radius: 8px; white-space: nowrap; }
+    .ot-trigger-action { background: var(--azul-capri); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 5px 9px; border-radius: 8px; white-space: nowrap; }
+    .croquis-summary-strip { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; font-size: 0.69rem; font-weight: 700; }
+    .balance-peso-panel { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 9px 10px; margin: 8px 0; }
+    .balance-peso-panel.bal-ok { background: #f0fdf4; border-color: #22c55e; }
+    .balance-peso-panel.bal-warn { background: #fffbeb; border-color: #f59e0b; }
+    .balance-peso-panel.bal-alert { background: #fef2f2; border-color: #ef4444; }
+    .balance-header-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .balance-title { font-size: 0.72rem; font-weight: 800; color: var(--azul-metalico); }
+    .balance-badge { font-size: 0.64rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .balance-badge.bal-ok { background: #dcfce7; color: #166534; }
+    .balance-badge.bal-warn { background: #fef3c7; color: #92400e; }
+    .balance-badge.bal-alert { background: #fee2e2; color: #991b1b; }
+    .balance-sides-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 6px; margin-bottom: 6px; }
+    @media (max-width: 440px) { .balance-sides-grid { grid-template-columns: 1fr; } }
+    .balance-side-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; font-size: 0.68rem; }
+    .balance-side-card.heavier-side { border-color: #f97316; background: #fff7ed; }
+    .balance-side-label { display: flex; justify-content: space-between; font-weight: 800; color: #334155; font-size: 0.65rem; }
+    .balance-side-val { font-weight: 900; font-size: 0.74rem; color: var(--azul-metalico); }
+    .balance-split-bar { width: 100%; height: 12px; border-radius: 999px; overflow: hidden; display: flex; background: #e2e8f0; margin-bottom: 6px; }
+    .balance-bar-izq { height: 100%; background: linear-gradient(90deg,#0284c7,#38bdf8); }
+    .balance-bar-der { height: 100%; background: linear-gradient(90deg,#f59e0b,#ea580c); }
+    .balance-longitudinal-row { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 0.65rem; font-weight: 700; color: #475569; background: rgba(255,255,255,0.85); border: 1px dashed #cbd5e1; border-radius: 6px; padding: 4px 7px; margin-bottom: 5px; }
+    .balance-tip-text { font-size: 0.68rem; font-weight: 800; color: #0f1c2e; }
+    .vtop-wrapper { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); width: 100%; overflow: hidden; }
+    .vtop-header-bar { background: #10253d; color: #fff; font-size: 0.7rem; font-weight: 800; text-align: center; padding: 7px 10px; border-radius: 9px; margin-bottom: 10px; text-transform: uppercase; }
+    .vtop-scroll { width: 100%; padding: 4px 14px 44px 28px; display: flex; justify-content: center; }
+    .croquis-pdf-bar { display: flex; justify-content: center; margin-top: 10px; }
+    .btn-descargar-pdf { width: 100%; justify-content: center; background: linear-gradient(135deg,#0284c7 0%,#0f1c2e 100%); color: #fff; border: 1.5px solid #38bdf8; border-radius: 10px; padding: 10px 14px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .cad-top-cota { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-family: monospace; font-size: 0.62rem; font-weight: 800; color: #0f1c2e; border-bottom: 2px solid #0f1c2e; padding-bottom: 4px; margin-bottom: 5px; position: relative; }
+    .cad-top-cota-cen { text-align: center; padding: 0 4px; }
+    .cad-top-cota-der { text-align: right; }
+    .cad-top-cota::before, .cad-top-cota::after { content: ''; position: absolute; bottom: -4px; width: 2px; height: 7px; background: #0f1c2e; }
+    .cad-top-cota::before { left: 0; } .cad-top-cota::after { right: 0; }
+    .cad-container-outer { position: relative; margin: 0 auto; border-left: 4px solid #10253d; border-right: 4px solid #10253d; border-top: 4px solid #10253d; background: #fff repeating-linear-gradient(180deg,rgba(15,28,46,0.05),rgba(15,28,46,0.05) 1px,transparent 1px,transparent 16px); }
+    .cad-center-midline-vert { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1.5px dashed rgba(15,28,46,0.25); pointer-events: none; }
+    .cad-doors-open-wrap { position: absolute; bottom: -2px; left: -4px; right: -4px; height: 34px; pointer-events: none; z-index: 4; }
+    .cad-open-swing-left { position: absolute; bottom: 2px; left: 2px; width: 42%; height: 28px; border-left: 1.5px dashed #0284c7; border-bottom: 1.5px dashed #0284c7; border-bottom-left-radius: 100%; opacity: 0.7; }
+    .cad-open-swing-right { position: absolute; bottom: 2px; right: 2px; width: 42%; height: 28px; border-right: 1.5px dashed #0284c7; border-bottom: 1.5px dashed #0284c7; border-bottom-right-radius: 100%; opacity: 0.7; }
+    .cad-door-leaf-left { position: absolute; bottom: 2px; left: -12px; width: 42%; height: 7px; background: linear-gradient(90deg,#10253d 0%,#1e3a5f 100%); border: 1.5px solid #00b4d8; border-radius: 3px; transform: rotate(74deg); transform-origin: right center; }
+    .cad-door-leaf-right { position: absolute; bottom: 2px; right: -12px; width: 42%; height: 7px; background: linear-gradient(270deg,#10253d 0%,#1e3a5f 100%); border: 1.5px solid #00b4d8; border-radius: 3px; transform: rotate(-74deg); transform-origin: left center; }
+    .cad-door-hinge { position: absolute; bottom: -2px; width: 6px; height: 6px; border-radius: 50%; background: #00e5ff; border: 1.5px solid #0f1c2e; }
+    .cad-door-hinge.left { left: -3px; } .cad-door-hinge.right { right: -3px; }
+    .cad-pallet-item { position: absolute; border: 1.5px solid #0f1c2e; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 3px; cursor: pointer; overflow: hidden; text-align: center; gap: 1px; z-index: 3; }
+    .cad-pallet-item:hover { background: #e0f2fe !important; border-color: #0284c7 !important; z-index: 10 !important; }
+    .cad-pallet-item.borrador { border-style: dashed !important; border-color: #0284c7 !important; background: rgba(0,180,216,0.18) !important; z-index: 6 !important; pointer-events: none; }
+    .cad-num-tag, .cad-dim-tag, .cad-weight-tag { font-weight: 800; line-height: 1.1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cad-num-tag { color: #0f1c2e; } .cad-dim-tag { color: #0f172a; } .cad-weight-tag { color: #0369a1; }
+    .cad-side-cota { position: absolute; left: -18px; top: 0; bottom: 0; width: 14px; border-left: 1.5px solid #10253d; display: flex; align-items: center; justify-content: center; }
+    .cad-side-cota::before, .cad-side-cota::after { content: ''; position: absolute; left: -3px; width: 7px; height: 1.5px; background: #10253d; }
+    .cad-side-cota::before { top: 0; } .cad-side-cota::after { bottom: 0; }
+    .cad-side-cota-txt { writing-mode: vertical-rl; transform: rotate(180deg); font-family: monospace; font-size: 0.6rem; font-weight: 800; color: #0f1c2e; }
+    .vtop-footer-bar { background: #10253d; color: #fff; font-size: 0.66rem; font-weight: 800; text-align: center; padding: 7px 10px; border-radius: 9px; margin-top: 32px; }
+    .vtop-bottom-summary { margin-top: 8px; font-size: 0.72rem; font-weight: 800; color: #0d7a8a; text-align: center; line-height: 1.35; }
+    .medida-alerta-box { background: #fef2f2; border: 1.5px solid #ef4444; border-left: 4px solid #dc2626; color: #991b1b; border-radius: 8px; padding: 7px 9px; margin-bottom: 8px; font-size: 0.72rem; font-weight: 800; }
+    .tarima-builder-box, .ot-builder-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.7rem; margin-bottom: 0.85rem; }
+    .tarima-builder-title, .ot-builder-title { font-size: 0.75rem; font-weight: 800; color: var(--azul-metalico); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tarima-draft-list, .ot-draft-list { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+    .tarima-draft-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; font-size: 0.73rem; }
+    .tarima-item-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .btn-edit-tarima { background: #e0f2fe; color: #0369a1; border: none; border-radius: 6px; padding: 3px 7px; font-size: 0.68rem; font-weight: 800; cursor: pointer; }
+    .lado-badge-impar { background: #e0f2fe; color: #0369a1; font-size: 0.63rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+    .lado-badge-par { background: #fef3c7; color: #92400e; font-size: 0.63rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+    .auto-calc-note { font-size: 0.68rem; color: #0369a1; font-weight: 700; margin-top: 4px; }
+    .ot-list { display: flex; flex-direction: column; gap: 6px; }
+    .ot-item-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid var(--azul-capri); border-radius: 8px; padding: 8px 10px; font-size: 0.76rem; cursor: pointer; }
+    .ot-item-top { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
+    .ot-code { font-weight: 800; color: var(--azul-metalico); }
+    .ot-disciplina-pill { background: #0f1c2e; color: #00e5ff; font-size: 0.64rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .ot-pallets-badge { background: #fef3c7; color: #92400e; font-size: 0.64rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .ot-item-desc { color: #475569; font-size: 0.72rem; }
+    .ot-item-hint { color: #0284c7; font-size: 0.67rem; font-weight: 700; margin-top: 4px; }
+    .ot-empty-msg { font-size: 0.74rem; color: #64748b; font-style: italic; }
+    .ot-draft-item { display: flex; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; font-size: 0.74rem; }
+    .btn-remove-ot { background: #fee2e2; color: #dc2626; border: none; border-radius: 6px; padding: 3px 7px; font-size: 0.7rem; font-weight: 800; cursor: pointer; }
+    .ot-detail-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.85rem; margin-bottom: 0.85rem; }
+    .ot-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; font-size: 0.78rem; }
+    .ot-detail-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px; }
+    .ot-detail-label { display: block; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
+    .ot-detail-val { font-weight: 700; color: var(--azul-metalico); }
+    .material-box { background: rgba(255,255,255,0.88); border: 1px solid rgba(15,28,46,0.14); border-radius: 10px; padding: 0.65rem 0.75rem; margin-top: 6px; }
+    .material-comment { font-size: 0.78rem; margin-bottom: 7px; }
+    .material-comment.sin-material { color: #15803d; font-weight: 600; }
+    .fill-header { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 800; color: var(--azul-metalico); margin-bottom: 5px; }
+    .progress-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; }
+    .fill-vacio { background: #22c55e; } .fill-proceso { background: var(--azul-capri); } .fill-lleno { background: var(--azul-metalico); }
+    .cont-actions-inline { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-mover-wide { flex: 1; min-width: 82px; background: var(--azul-metalico); color: #fff; border: none; padding: 8px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .btn-carga-rapida { background: rgba(255,255,255,0.9); color: #0369a1; border: 1px solid #7dd3fc; padding: 8px 10px; border-radius: 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .btn-icon-action { background: rgba(255,255,255,0.9); border: 1px solid rgba(15,28,46,0.16); padding: 6px 9px; border-radius: 999px; cursor: pointer; font-size: 0.78rem; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,28,46,0.65); align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+    #modalDetalleOt { z-index: 1100; } #modalEditarTarima { z-index: 1300; }
+    #modalAvisoApp { z-index: 1400; background: rgba(15,28,46,0.42); backdrop-filter: blur(8px); }
+    .modal.active { display: flex; }
+    .modal-content { position: relative; background: #fff; width: 100%; max-width: 520px; border-radius: 16px; padding: 0 1.2rem 1.2rem; max-height: 90vh; overflow-y: auto; }
+    .aviso-capri-box { background: rgba(240,249,255,0.96); border: 2px solid var(--azul-capri); border-radius: 22px; padding: 1.1rem 1.2rem; max-width: 360px; width: 100%; }
+    .aviso-capri-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.55rem; margin-bottom: 0.65rem; border-bottom: 1px solid rgba(0,180,216,0.35); }
+    .aviso-capri-title { font-size: 0.98rem; font-weight: 800; color: var(--azul-metalico); }
+    .aviso-capri-close { font-size: 1.35rem; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+    .aviso-capri-body { background: var(--verde-claro); border: 1px solid #86efac; border-radius: 14px; padding: 0.8rem 0.9rem; color: var(--verde-excel); font-size: 0.88rem; font-weight: 700; white-space: pre-line; }
+    .aviso-capri-actions { display: flex; justify-content: flex-end; margin-top: 0.85rem; }
+    .btn-aviso-aceptar { background: var(--azul-metalico); color: #fff; border: 1px solid var(--azul-capri); border-radius: 12px; padding: 8px 18px; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+    .modal-header { position: sticky; top: 0; z-index: 25; background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding: 1.1rem 0 0.65rem; }
+    .modal-header h3 { font-size: 1rem; color: var(--azul-metalico); }
+    .close-btn { font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+    .form-group { margin-bottom: 0.85rem; }
+    .form-group label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--azul-metalico); margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.85rem; color: var(--text-dark); background: #fff; }
+    .password-input-wrap { position: relative; display: flex; align-items: center; }
+    .password-input-wrap input { padding-right: 42px; }
+    .btn-toggle-pass { position: absolute; right: 6px; width: 32px; height: 32px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .form-row { display: flex; gap: 8px; }
+    .form-row .form-group { flex: 1; }
+    .range-row { display: flex; align-items: center; gap: 10px; }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--azul-capri); }
+    .pct-manual-wrap { display: inline-flex; align-items: center; gap: 3px; background: var(--azul-metalico); color: #fff; font-size: 0.78rem; font-weight: 800; padding: 3px 7px; border-radius: 8px; }
+    .pct-manual-input { width: 48px !important; padding: 3px 4px !important; border: 1px solid rgba(255,255,255,0.25) !important; border-radius: 6px !important; background: #18283b !important; color: #fff !important; text-align: center; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 1rem; flex-wrap: wrap; }
+    .btn { padding: 8px 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.8rem; }
     .btn-capri { background: var(--azul-capri); color: #fff; }
     .btn-excel { background: var(--verde-excel); color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
     .btn-secondary { background: #e2e8f0; color: var(--text-dark); }
-    .net-btn {
-      position: fixed; bottom: 16px; left: 16px; z-index: 900;
-      border: 2px solid #fff; border-radius: 999px; padding: 8px 14px;
-      color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.25); font-size: 0.72rem; font-weight: 800;
-    }
-    .net-btn.online { background: #16a34a; }
-    .net-btn.offline { background: #dc2626; }
-    .net-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(15,28,46,0.68); align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
-    .modal.active { display: flex; }
-    .modal-box { background: #fff; width: 100%; max-width: 520px; border-radius: 16px; padding: 0 1.15rem 1.15rem; max-height: 90vh; overflow-y: auto; }
-    .modal-head { position: sticky; top: 0; background: #fff; display: flex; justify-content: space-between; align-items: center; padding: 1rem 0 0.65rem; border-bottom: 1px solid var(--border-color); margin-bottom: 0.9rem; z-index: 5; }
-    .modal-head h3 { font-size: 1rem; color: var(--azul-metalico); }
-    .close-x { font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
-    .box-info { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.75rem; margin-bottom: 0.85rem; font-size: 0.78rem; }
-    .form-group { margin-bottom: 0.8rem; }
-    .form-group label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--azul-metalico); margin-bottom: 4px; }
-    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.85rem; }
-    .form-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .form-row .form-group { flex: 1; min-width: 150px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 0.9rem; }
+    .equipo-tabs { display: flex; gap: 6px; margin-bottom: 0.85rem; }
+    .equipo-tab { flex: 1; background: #f1f5f9; border: none; padding: 7px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .equipo-tab.active { background: var(--azul-metalico); color: #fff; }
+    .export-preview-box, .auth-card-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0.75rem; margin-bottom: 0.85rem; font-size: 0.76rem; }
+    .export-count-pill { display: inline-block; background: #dcfce7; color: #166534; border: 1px solid #86efac; font-weight: 800; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; }
+    .export-sample-list { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .export-sample-row { background: #fff; border: 1px solid #e2e8f0; border-radius: 7px; padding: 5px 8px; font-size: 0.71rem; }
+    .reset-notice-box { background: #fef3c7; border: 1.5px solid #f59e0b; color: #78350f; border-radius: 10px; padding: 0.7rem 0.8rem; margin-bottom: 0.85rem; font-size: 0.75rem; }
+    .perm-restricted-banner { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; border-radius: 8px; padding: 7px 10px; font-size: 0.73rem; font-weight: 700; margin-bottom: 0.75rem; }
   </style>
 </head>
 <body>
-  <header class="main-header">
-    <div class="brand">
-      <div class="brand-logo-wrap">
-        <img src="logo-fkop.png" alt="Logo FKOP" class="brand-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
-        <span class="brand-fallback-icon">📦</span>
-      </div>
-      <div>
-        <h1>Contenedores en FKOP</h1>
-        <p class="subtitle">FIELD KITS OF PARTS (FKOP) Culiacán Sinaloa</p>
+  <header class="main-header" id="mainHeader">
+    <div class="header-left-cluster">
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <img id="brandLogoImg" src="logo-fkop.png" alt="Logo FKOP" class="brand-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <span class="brand-fallback-icon"><svg width="24" height="17" viewBox="0 0 28 20" fill="none"><rect x="1.5" y="2.5" width="25" height="15" rx="2.5" fill="#00b4d8" stroke="#e0f2fe" stroke-width="1.5"/><line x1="6.5" y1="5" x2="6.5" y2="15" stroke="#0f1c2e" stroke-width="1.6"/><line x1="11.5" y1="5" x2="11.5" y2="15" stroke="#0f1c2e" stroke-width="1.6"/><line x1="16.5" y1="5" x2="16.5" y2="15" stroke="#0f1c2e" stroke-width="1.6"/><line x1="21.5" y1="5" x2="21.5" y2="15" stroke="#0f1c2e" stroke-width="1.6"/></svg></span>
+        </div>
+        <div class="brand-text"><h1>Contenedores en FKOP</h1><p class="subtitle">FIELD KITS OF PARTS (FKOP) Culiacán Sinaloa</p></div>
       </div>
     </div>
-    <div class="header-right">
-      <div class="header-dt">
-        <span class="header-time" id="headerLiveTime">00:00:00 a. m.</span>
-        <span class="header-date" id="headerLiveDate">Cargando fecha...</span>
+    <div class="header-right-cluster">
+      <div class="header-datetime-box"><span class="header-time" id="headerLiveTime">00:00:00 a. m.</span><span class="header-date" id="headerLiveDate">Cargando fecha...</span></div>
+      <div class="header-actions-bar">
+        <button type="button" class="btn-acceso-resaltado" onclick="abrirModalProyectos()">🏗️ Proyectos</button>
+        <button type="button" class="btn-acceso-resaltado" onclick="abrirModalEquipo()">👷🏻 Equipo</button>
+        <button type="button" class="btn-excel-resaltado" onclick="abrirModalExportarExcel()"><span class="excel-mini-icon">⊞</span><span>Excel</span></button>
+        <button type="button" id="btnAuthHeader" class="btn-acceso-resaltado" onclick="abrirModalAcceso()">🔒 Acceso</button>
+        <button type="button" class="btn-acceso-resaltado" onclick="abrirModalRedYRespaldo()">☁️ Respaldo</button>
+        <button type="button" class="btn-add-header" onclick="abrirModalNuevo()" title="Nuevo Contenedor">+</button>
       </div>
-      <div class="header-actions">
-        <button type="button" class="btn-pill" onclick="abrirModalRedYRespaldo()">☁️ Respaldo Admin</button>
-        <button type="button" class="btn-pill ok" onclick="exportarExcel()">⊞ Excel</button>
-        <button type="button" class="btn-add" onclick="abrirModalContenedor()" title="Nuevo contenedor">+</button>
+      <div class="header-quick-filter-bar">
+        <span class="header-filter-tag">🎛️ Filtro:</span>
+        <select id="topFiltroPatio" class="header-filter-select" onchange="aplicarFiltroDesdeBarraSuperior('patio',this.value)"><option value="Todos">Patio: Todos</option><option value="Patio 1">Patio 1</option><option value="Patio 2">Patio 2</option><option value="Enviados">📁 Enviados a obra</option></select>
+        <select id="topFiltroProyecto" class="header-filter-select" onchange="aplicarFiltroDesdeBarraSuperior('proyecto',this.value)"><option value="Todos">Proyecto: Todos</option></select>
+        <select id="topFiltroZona" class="header-filter-select" onchange="aplicarFiltroDesdeBarraSuperior('zona',this.value)"><option value="Todas">Zona: Todas</option><option value="Zona 1">Zona 1</option><option value="Zona 2">Zona 2</option><option value="Zona 3">Zona 3</option><option value="Zona 4">Zona 4</option><option value="Zona 5">Zona 5</option></select>
+        <select id="topFiltroEstado" class="header-filter-select" onchange="aplicarFiltroDesdeBarraSuperior('estado',this.value)"><option value="Todos">Estado: Todos</option><option value="Solo100">✅ Solo al 100%</option><option value="Arriba">⬆️ Estiba Arriba</option><option value="Abajo">⬇️ Estiba Abajo</option></select>
+        <button type="button" class="btn-header-filter-clear" onclick="limpiarFiltrosBarraSuperior()">↺</button>
       </div>
     </div>
   </header>
 
-  <div class="session-strip">
-    <div class="session-inner">
-      <div id="sessionStatusText">Respaldo y sincronización en nube restringidos a UID administrador</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <span id="sessionRolePill" class="badge-lock">🔒 Sin sesión Firebase</span>
-        <span id="syncPill" class="badge-ok" onclick="abrirModalRedYRespaldo()">🟢 Online · 0 pend.</span>
+  <div class="session-strip"><div class="session-strip-inner"><div id="sessionStatusText">🔒 Para generar algún movimiento tienes que acceder.</div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span id="sessionRolePill" class="session-badge-lock">🔒 Acceso requerido</span><span id="syncPill" class="session-badge-auth" onclick="abrirModalRedYRespaldo()" style="cursor:pointer;">🟢 Online · 0 pend.</span></div></div></div>
+
+  <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card"><div class="stat-header"><span class="stat-title">TOTAL CONTENEDORES</span><span>📦</span></div><div class="stat-value" id="totalCount">0</div><div class="stat-subhint">En patios activos</div></div>
+      <div class="stat-card"><div class="stat-header"><span class="stat-title">EN PATIO 1</span><span>🏭</span></div><div class="stat-value" id="patio1Count">0</div><div class="stat-subhint">Patio activo</div></div>
+      <div class="stat-card"><div class="stat-header"><span class="stat-title">EN PATIO 2</span><span>🏭</span></div><div class="stat-value" id="patio2Count">0</div><div class="stat-subhint">Patio activo</div></div>
+      <div class="stat-card"><div class="stat-header"><span class="stat-title">PROYECTOS ACTIVOS</span><span>🏗️</span></div><div class="stat-value" id="proyectosCount">0</div><div class="stat-subhint">Con carga en patio</div></div>
+      <div class="stat-card stat-card-clickable stat-enviados-card" id="cardProyectosEnviados" onclick="alternarSeccionEnviados()"><div class="stat-header"><span class="stat-title" style="color:#0369a1;">🚚 PROYECTOS ENVIADOS (CARPETAS DE OBRA)</span><span>📁</span></div><div class="stat-value" id="proyectosEnviadosCount" style="color:#0369a1;">0</div><div class="stat-subhint"><span id="proyectosEnviadosResumen">Contenedores despachados</span><span id="btnToggleEnviadosHint" style="text-decoration:underline;">Ver carpetas →</span></div></div>
+    </section>
+
+    <section class="enviados-section" id="seccionProyectosEnviados">
+      <div class="enviados-section-header"><div><div class="enviados-section-title">📁 Contenedores Enviados por Carpeta de Proyecto</div><div class="enviados-section-sub">Conservan tarimas, peso y OTs</div></div><button type="button" class="btn-cerrar-enviados" onclick="alternarSeccionEnviados(false)">Ocultar ✕</button></div>
+      <div id="carpetasEnviadosContainer"></div>
+    </section>
+
+    <section class="patio-selector-card">
+      <div class="patio-pills">
+        <button type="button" class="patio-pill active" id="tab-todos" onclick="seleccionarPatio('Todos')"><span>📍</span><span>Todos los Patios</span></button>
+        <button type="button" class="patio-pill" id="tab-patio1" onclick="seleccionarPatio('Patio 1')"><span>📍</span><span>Patio 1</span></button>
+        <button type="button" class="patio-pill" id="tab-patio2" onclick="seleccionarPatio('Patio 2')"><span>📍</span><span>Patio 2</span></button>
+      </div>
+      <div class="search-box"><span>🔍</span><input type="text" id="searchInput" placeholder="Buscar por contenedor, zona, OT, proyecto, supervisor..." oninput="manejarBusqueda()"></div>
+      <div class="search-suggestion-bar" id="searchSuggestionBar"><span>Opción escrita:</span><button type="button" class="suggestion-chip" id="suggestionChipBtn" onclick="aplicarSugerenciaBusqueda()"></button></div>
+      <div class="zona-horizontal-scroll"><span class="zona-label">ZONA</span><button type="button" class="zona-chip active" id="zona-Todas" onclick="seleccionarZona('Todas')">Todas</button><button type="button" class="zona-chip" id="zona-Zona 1" onclick="seleccionarZona('Zona 1')">Zona 1</button><button type="button" class="zona-chip" id="zona-Zona 2" onclick="seleccionarZona('Zona 2')">Zona 2</button><button type="button" class="zona-chip" id="zona-Zona 3" onclick="seleccionarZona('Zona 3')">Zona 3</button><button type="button" class="zona-chip" id="zona-Zona 4" onclick="seleccionarZona('Zona 4')">Zona 4</button><button type="button" class="zona-chip" id="zona-Zona 5" onclick="seleccionarZona('Zona 5')">Zona 5</button></div>
+      <div class="nivel-horizontal-scroll"><span class="zona-label">ESTIBA</span><button type="button" class="nivel-chip active" id="nivel-Todos" onclick="seleccionarNivel('Todos')">Arriba y Abajo</button><button type="button" class="nivel-chip" id="nivel-Arriba" onclick="seleccionarNivel('Arriba')">⬆️ Arriba</button><button type="button" class="nivel-chip" id="nivel-Abajo" onclick="seleccionarNivel('Abajo')">⬇️ Abajo</button></div>
+      <div class="proyecto-horizontal-scroll" id="filtroProyectosChips"></div>
+    </section>
+    <section id="zonasContainer"></section>
+  </main>
+
+  <button type="button" id="netFloatingBtn" class="net-floating-btn net-online" onclick="abrirModalRedYRespaldo()"><span class="net-floating-dot"></span><span id="netFloatingLabel" class="net-floating-label">online</span></button>
+
+  <div class="modal" id="modalEditarTarima">
+    <div class="modal-content" style="max-width:440px;">
+      <div class="modal-header"><h3 id="editarTarimaModalTitle">✏️ Modificar Tarima</h3><span class="close-btn" onclick="cerrarModalEditarTarima()">&times;</span></div>
+      <form id="formEditarTarimaModal" onsubmit="guardarEdicionTarimaModal(event)">
+        <input type="hidden" id="editTarimaOrigen" value="carga"><input type="hidden" id="editTarimaIdx" value="-1">
+        <div class="form-row">
+          <div class="form-group"><label>Número o Nombre</label><input type="text" id="editTarimaNumero"></div>
+          <div class="form-group"><label>Lado (desde fondo)</label><select id="editTarimaLado" onchange="actualizarAvisoEdicionTarimaModal()"><option value="derecha">Derecha ➡️</option><option value="izquierda">⬅️ Izquierda</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Largo (m) *</label><input type="number" id="editTarimaLargo" step="0.01" min="0.05" required oninput="actualizarAvisoEdicionTarimaModal()"></div>
+          <div class="form-group"><label>Ancho (m) *</label><input type="number" id="editTarimaAncho" step="0.01" min="0.05" required oninput="actualizarAvisoEdicionTarimaModal()"></div>
+          <div class="form-group"><label>Alto (m)</label><input type="number" id="editTarimaAlto" step="0.01" min="0"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1.2;"><label>Peso tarima *</label><input type="number" id="editTarimaPeso" step="0.1" min="0" required></div>
+          <div class="form-group" style="max-width:105px;"><label>Unidad</label><select id="editTarimaPesoUnidad"><option value="kg" selected>Kg</option><option value="t">Ton (t)</option></select></div>
+        </div>
+        <div class="form-group"><label>OT / Material</label><input type="text" id="editTarimaNota"></div>
+        <div id="editTarimaAlertaBox"></div>
+        <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="cerrarModalEditarTarima()">Cancelar</button><button type="submit" class="btn btn-capri">💾 Guardar cambios</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modalAvisoApp">
+    <div class="aviso-capri-box" role="dialog" aria-modal="true">
+      <div class="aviso-capri-header"><span id="avisoAppTitulo" class="aviso-capri-title">FKOP Contenedores Patio</span><span class="aviso-capri-close" onclick="cerrarAvisoApp(false)">&times;</span></div>
+      <div id="avisoAppMensaje" class="aviso-capri-body"></div>
+      <div class="aviso-capri-actions"><button type="button" class="btn-aviso-aceptar" onclick="cerrarAvisoApp(true)">Aceptar</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalAcceso">
+    <div class="modal-content">
+      <div class="modal-header"><h3>🔒 Acceso de Supervisores y Líderes</h3><span class="close-btn" onclick="cerrarModal('modalAcceso')">&times;</span></div>
+      <div id="seccionLoginUsuario">
+        <div class="auth-card-box"><strong>Acceso requerido:</strong> inicia sesión con tu cuenta de Supervisor o Líder.</div>
+        <form onsubmit="iniciarSesionUsuario(event)">
+          <div class="form-group"><label>Usuario</label><select id="loginUsuarioSelect" required onchange="alCambiarUsuarioLogin()"></select></div>
+          <div id="avisoClaveReseteadaBox" class="reset-notice-box" style="display:none;"></div>
+          <div class="form-group" id="grupoPasswordActualLogin"><label for="loginPasswordInput">Contraseña</label><div class="password-input-wrap"><input type="password" id="loginPasswordInput" autocomplete="current-password"><button type="button" class="btn-toggle-pass" onclick="alternarVisibilidadPassword('loginPasswordInput')">👁️</button></div></div>
+          <div class="form-group" id="grupoNuevaClaveResetLogin" style="display:none;"><label for="resetNuevaPasswordInput">Nueva contraseña (mín. 4)</label><div class="password-input-wrap"><input type="password" id="resetNuevaPasswordInput" minlength="4" autocomplete="new-password"><button type="button" class="btn-toggle-pass" onclick="alternarVisibilidadPassword('resetNuevaPasswordInput')">👁️</button></div></div>
+          <div class="modal-actions" style="justify-content:space-between;"><button type="button" class="btn btn-secondary" onclick="alternarSimularOffline()">⚡ Modo red</button><div style="display:flex;gap:8px;"><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalAcceso')">Cerrar</button><button type="submit" id="btnSubmitLogin" class="btn btn-capri">Ingresar</button></div></div>
+        </form>
+      </div>
+      <div id="seccionSesionActiva" style="display:none;">
+        <div class="auth-card-box" id="infoUsuarioActivoBox"></div>
+        <form onsubmit="actualizarPasswordUsuario(event)" style="margin-bottom:0.85rem;">
+          <div class="form-group"><label for="nuevaPasswordInput">Cambiar mi contraseña</label><div class="password-input-wrap"><input type="password" id="nuevaPasswordInput" required minlength="4" autocomplete="new-password"><button type="button" class="btn-toggle-pass" onclick="alternarVisibilidadPassword('nuevaPasswordInput')">👁️</button></div></div>
+          <button type="submit" class="btn btn-capri">Actualizar contraseña</button>
+        </form>
+        <div id="panelReseteoTonnyMacias" class="auth-card-box" style="display:none;background:#eff6ff;border-color:#93c5fd;">
+          <div style="font-weight:800;margin-bottom:6px;">🔑 Resetear clave de Supervisor o Líder</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;"><select id="usuarioAResetearSelect" style="flex:1;min-width:170px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;"></select><button type="button" class="btn btn-capri" onclick="resetearClavePorTonnyMacias()">🔄 Resetear</button></div>
+          <div id="estadoUsuariosResetList" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+        <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="cerrarSesionUsuario()">Cerrar sesión</button><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalAcceso')">Listo</button></div>
       </div>
     </div>
   </div>
 
-  <main class="container">
-    <section class="stats-grid">
-      <div class="stat-card"><div class="stat-title">TOTAL CONTENEDORES</div><div class="stat-value" id="totalCount">0</div></div>
-      <div class="stat-card"><div class="stat-title">EN PATIO 1</div><div class="stat-value" id="patio1Count">0</div></div>
-      <div class="stat-card"><div class="stat-title">EN PATIO 2</div><div class="stat-value" id="patio2Count">0</div></div>
-      <div class="stat-card"><div class="stat-title">PROYECTOS ACTIVOS</div><div class="stat-value" id="proyectosCount">0</div></div>
-    </section>
-
-    <section class="toolbar">
-      <input type="text" id="buscarInput" placeholder="Buscar por clave, proyecto, zona o comentario..." oninput="renderizarTodo()">
-      <select id="patioFiltro" onchange="renderizarTodo()">
-        <option value="Todos">Todos los patios</option>
-        <option value="Patio 1">Patio 1</option>
-        <option value="Patio 2">Patio 2</option>
-      </select>
-    </section>
-
-    <section id="listaContenedores"></section>
-  </main>
-
-  <button type="button" id="netFloatingBtn" class="net-btn online" onclick="abrirModalRedYRespaldo()">
-    <span class="net-dot"></span>
-    <span id="netFloatingLabel">online</span>
-  </button>
-
   <div class="modal" id="modalRedRespaldo">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>📡 Red y Respaldo Admin (Firebase)</h3>
-        <span class="close-x" onclick="cerrarModal('modalRedRespaldo')">&times;</span>
-      </div>
-      <div id="contenidoModalRed"></div>
-      <div class="box-info" style="background:#f0f9ff;border-color:#7dd3fc;">
+    <div class="modal-content">
+      <div class="modal-header"><h3>📡 Red y Respaldo Admin (Firebase)</h3><span class="close-btn" onclick="cerrarModal('modalRedRespaldo')">&times;</span></div>
+      <div id="contenidoModalRedRespaldo"></div>
+      <div class="auth-card-box" style="background:#f0f9ff;border-color:#7dd3fc;">
         <div style="font-weight:800;margin-bottom:6px;">🔐 Autenticación Firebase Admin (UID restringido)</div>
-        <div id="fbAdminAuthStatus" style="font-size:0.74rem;margin-bottom:8px;color:#0369a1;font-weight:700;">No conectado a Firebase Auth.</div>
+        <div id="fbAdminAuthStatus" style="font-size:0.72rem;margin-bottom:6px;color:#0369a1;font-weight:700;">No conectado a Firebase Auth.</div>
         <div class="form-row">
-          <div class="form-group"><input type="email" id="fbAdminEmail" placeholder="Correo admin Firebase Auth"></div>
-          <div class="form-group"><input type="password" id="fbAdminPass" placeholder="Contraseña Firebase Auth"></div>
+          <div class="form-group" style="margin-bottom:6px;"><input type="email" id="fbAdminEmail" placeholder="Correo admin Firebase Auth"></div>
+          <div class="form-group" style="margin-bottom:6px;"><input type="password" id="fbAdminPass" placeholder="Contraseña Firebase Auth"></div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn btn-capri" onclick="conectarFirebaseAdmin()">Conectar Firebase</button>
@@ -186,291 +437,663 @@
         </div>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-excel" id="btnSubirRespaldoFb" onclick="subirRespaldoCloudAdmin()">☁️ Subir respaldo</button>
-        <button type="button" class="btn btn-capri" id="btnRestaurarRespaldoFb" onclick="restaurarRespaldoCloudAdmin()">📥 Restaurar nube</button>
-        <button type="button" class="btn btn-secondary" onclick="exportarJson()">⬇️ JSON</button>
-        <label class="btn btn-secondary" style="cursor:pointer;">
-          ⬆️ JSON
-          <input type="file" accept="application/json" style="display:none;" onchange="importarJson(event)">
-        </label>
+        <button type="button" class="btn btn-secondary" onclick="alternarSimularOffline()">⚡ Online/Offline</button>
+        <button type="button" class="btn btn-excel" id="btnSubirRespaldoFbModal" onclick="subirRespaldoCloudAdmin()">☁️ Subir respaldo</button>
+        <button type="button" class="btn btn-capri" id="btnRestaurarRespaldoFbModal" onclick="restaurarRespaldoCloudAdmin()">📥 Restaurar nube</button>
+        <button type="button" class="btn btn-secondary" onclick="exportarRespaldoJsonAdmin()">⬇️ JSON</button>
+        <label class="btn btn-secondary" style="cursor:pointer;">⬆️ JSON<input type="file" id="inputImportarJsonAdmin" accept="application/json" style="display:none;" onchange="importarRespaldoJsonAdmin(event)"></label>
         <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalRedRespaldo')">Cerrar</button>
       </div>
     </div>
   </div>
 
-  <div class="modal" id="modalContenedor">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 id="tituloModalCont">Nuevo Contenedor</h3>
-        <span class="close-x" onclick="cerrarModal('modalContenedor')">&times;</span>
+  <div class="modal" id="modalExportarExcel">
+    <div class="modal-content">
+      <div class="modal-header"><h3>📊 Descargar Información en Excel</h3><span class="close-btn" onclick="cerrarModal('modalExportarExcel')">&times;</span></div>
+      <div class="form-group"><label>Proyecto</label><select id="expProyecto" onchange="actualizarVistaPreviaExportacion()"><option value="Todos">Todos los proyectos</option></select></div>
+      <div class="form-group"><label>Clave de Contenedor</label><input type="text" id="expContenedor" oninput="actualizarVistaPreviaExportacion()"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Ubicación / Zona</label><select id="expZona" onchange="actualizarVistaPreviaExportacion()"><option value="Todas">Todas</option><option value="ENVIADO_OBRA">🚚 Enviados a Obra</option><option value="Zona 1 Arriba">Zona 1 Arriba</option><option value="Zona 1 Abajo">Zona 1 Abajo</option><option value="Zona 2 Arriba">Zona 2 Arriba</option><option value="Zona 2 Abajo">Zona 2 Abajo</option><option value="Zona 3 Arriba">Zona 3 Arriba</option><option value="Zona 3 Abajo">Zona 3 Abajo</option><option value="Zona 4 Arriba">Zona 4 Arriba</option><option value="Zona 4 Abajo">Zona 4 Abajo</option><option value="Zona 5 Arriba">Zona 5 Arriba</option><option value="Zona 5 Abajo">Zona 5 Abajo</option></select></div>
+        <div class="form-group"><label>Estado de Carga</label><select id="expEstadoCarga" onchange="actualizarVistaPreviaExportacion()"><option value="Todos">Todos</option><option value="estatus:vacio">Vacío</option><option value="estatus:proceso">En proceso</option><option value="estatus:lleno">100% Lleno</option><option value="peso:verde">Peso: Vacío</option><option value="peso:azul">Peso: &lt;50%</option><option value="peso:amarillo">Peso: 50-74%</option><option value="peso:naranja">Peso: 75-99%</option><option value="peso:rojo">Peso: Límite/Excedido</option></select></div>
       </div>
-      <form onsubmit="guardarContenedor(event)">
+      <div class="export-preview-box"><span class="export-count-pill" id="expCoincidenciasBadge">0</span> <button type="button" class="btn btn-secondary" style="padding:4px 9px;font-size:0.7rem;" onclick="limpiarFiltrosExportacion()">Limpiar</button><div class="export-sample-list" id="expVistaPreviaLista"></div></div>
+      <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalExportarExcel')">Cancelar</button><button type="button" class="btn btn-excel" onclick="descargarExcelFiltrado()">⬇️ Descargar .xlsx</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalCroquis"><div class="modal-content"><div class="modal-header"><h3 id="croquisModalTitle">Croquis Técnico</h3><span class="close-btn" onclick="cerrarModal('modalCroquis')">&times;</span></div><div id="croquisModalContenido"></div><div class="modal-actions"><button type="button" class="btn btn-capri" id="btnIrAgregarTarimaCroquis">+ Agregar / Editar Tarimas</button><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalCroquis')">Cerrar</button></div></div></div>
+  <div class="modal" id="modalOtsContenedor"><div class="modal-content"><div class="modal-header"><h3 id="otsContenedorModalTitle">OTs</h3><span class="close-btn" onclick="cerrarModal('modalOtsContenedor')">&times;</span></div><div id="otsContenedorModalContenido"></div><div class="modal-actions"><button type="button" class="btn btn-capri" id="btnIrAgregarOtContenedor">+ Agregar / Editar OT</button><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalOtsContenedor')">Cerrar</button></div></div></div>
+
+  <div class="modal" id="modalForm">
+    <div class="modal-content">
+      <div class="modal-header"><h3 id="modalTitle">Nuevo Contenedor</h3><span class="close-btn" onclick="cerrarModal('modalForm')">&times;</span></div>
+      <form id="contenedorForm" onsubmit="guardarContenedor(event)">
         <input type="hidden" id="editIndex">
-        <div class="form-row">
-          <div class="form-group"><label>Clave *</label><input type="text" id="claveInput" required style="text-transform:uppercase;"></div>
-          <div class="form-group"><label>Patio *</label><select id="patioInput"><option value="Patio 1">Patio 1</option><option value="Patio 2" selected>Patio 2</option></select></div>
+        <div class="form-row"><div class="form-group"><label>Clave *</label><input type="text" id="clave" required style="text-transform:uppercase;"></div><div class="form-group"><label>Capacidad *</label><select id="capacidad" required onchange="aplicarMedidasPorCapacidad('form')"><option value="20 pies">20 pies</option><option value="40 pies" selected>40 pies</option></select></div></div>
+        <div class="form-row"><div class="form-group"><label>Largo (m) *</label><input type="number" id="contLargo" step="0.01" min="0.5" required value="12.03" oninput="recalcularPorcentajeTarimas('form')"></div><div class="form-group"><label>Ancho (m) *</label><input type="number" id="contAncho" step="0.01" min="0.5" required value="2.35" oninput="recalcularPorcentajeTarimas('form')"></div></div>
+        <div class="form-group"><label>Proyecto *</label><div style="display:flex;gap:6px;"><select id="proyecto" required style="flex:1;" onchange="recalcularPorcentajeTarimas('form')"></select><button type="button" class="btn btn-capri" onclick="agregarProyectoRapido()">+ Proyecto</button></div><div class="auto-calc-note" id="formLimitePesoInfo"></div></div>
+        <div class="form-row"><div class="form-group"><label>Supervisor</label><select id="supervisor"></select></div><div class="form-group"><label>Líder</label><select id="liderProyecto"></select></div></div>
+        <div class="form-group">
+          <label>Color</label>
+          <div class="color-presets-row"><button type="button" class="color-preset-btn" data-color="#EAB308" onclick="seleccionarColorRapido('#EAB308')"><span class="color-dot" style="background:#EAB308;"></span>Amarillo</button><button type="button" class="color-preset-btn" data-color="#DC2626" onclick="seleccionarColorRapido('#DC2626')"><span class="color-dot" style="background:#DC2626;"></span>Rojo</button><button type="button" class="color-preset-btn" data-color="#16A34A" onclick="seleccionarColorRapido('#16A34A')"><span class="color-dot" style="background:#16A34A;"></span>Verde</button><button type="button" class="color-preset-btn" data-color="#2563EB" onclick="seleccionarColorRapido('#2563EB')"><span class="color-dot" style="background:#2563EB;"></span>Azul</button><button type="button" class="color-preset-btn" data-color="#64748B" onclick="seleccionarColorRapido('#64748B')"><span class="color-dot" style="background:#64748B;"></span>Gris</button><button type="button" class="color-preset-btn" data-color="#7F1D1D" onclick="seleccionarColorRapido('#7F1D1D')"><span class="color-dot" style="background:#7F1D1D;"></span>Tinto</button><button type="button" class="color-preset-btn" data-color="#475569" onclick="seleccionarColorRapido('#475569')"><span class="color-dot" style="background:#475569;"></span>Sin marca</button></div>
+          <div class="color-picker-wrap"><input type="color" id="colorContenedor" value="#2563EB" oninput="actualizarEtiquetaColor()"><span class="color-hex-label" id="colorHexLabel">Azul (#2563EB)</span></div>
         </div>
-        <div class="form-row">
-          <div class="form-group"><label>Proyecto *</label><input type="text" id="proyectoInput" required value="Patio 2 Almacén"></div>
-          <div class="form-group"><label>Zona *</label><input type="text" id="zonaInput" required value="Zona 1 Abajo"></div>
+        <div class="form-row"><div class="form-group"><label>Patio *</label><select id="patio" required><option value="Patio 1">Patio 1</option><option value="Patio 2" selected>Patio 2</option></select></div><div class="form-group"><label>Zona *</label><select id="zona" required><option value="Zona 1 Arriba">Zona 1 Arriba</option><option value="Zona 1 Abajo">Zona 1 Abajo</option><option value="Zona 2 Arriba">Zona 2 Arriba</option><option value="Zona 2 Abajo">Zona 2 Abajo</option><option value="Zona 3 Arriba">Zona 3 Arriba</option><option value="Zona 3 Abajo">Zona 3 Abajo</option><option value="Zona 4 Arriba">Zona 4 Arriba</option><option value="Zona 4 Abajo">Zona 4 Abajo</option><option value="Zona 5 Arriba">Zona 5 Arriba</option><option value="Zona 5 Abajo">Zona 5 Abajo</option></select></div></div>
+
+        <div class="tarima-builder-box">
+          <div class="tarima-builder-title"><span>📐 Tarimas y Croquis en Vivo</span><span id="formTarimasResumenBadge" style="color:#0369a1;">0 tarima(s)</span></div>
+          <div class="form-row"><div class="form-group"><label>Número/Nombre</label><input type="text" id="formTarimaNumero" placeholder="Ej. 1"></div><div class="form-group"><label>Lado</label><select id="formTarimaLado"><option value="derecha">Derecha ➡️</option><option value="izquierda">⬅️ Izquierda</option></select></div></div>
+          <div class="form-row"><div class="form-group"><label>Largo (m)</label><input type="number" id="formTarimaLargo" step="0.01" min="0.05"></div><div class="form-group"><label>Ancho (m)</label><input type="number" id="formTarimaAncho" step="0.01" min="0.05"></div><div class="form-group"><label>Alto (m)</label><input type="number" id="formTarimaAlto" step="0.01" min="0.05"></div></div>
+          <div class="form-row"><div class="form-group"><label>Peso *</label><input type="number" id="formTarimaPeso" step="0.1" min="0"></div><div class="form-group" style="max-width:95px;"><label>Unidad</label><select id="formTarimaPesoUnidad"><option value="kg" selected>Kg</option><option value="t">Ton (t)</option></select></div><div class="form-group" style="flex:1.4;"><label>OT / Material</label><input type="text" id="formTarimaNota"></div></div>
+          <div id="formMedidaAlertaBox"></div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;"><button type="button" class="btn btn-capri" style="flex:1;" id="formBtnGuardarTarima" onclick="agregarTarimaDesde('form')">+ Agregar Tarima</button><button type="button" class="btn btn-secondary" style="display:none;" id="formBtnCancelarEditTarima" onclick="cancelarEdicionTarima('form')">Cancelar</button></div>
+          <div class="form-group"><label>Peso adicional (t)</label><input type="number" id="formPesoExtraTon" step="0.01" oninput="recalcularPorcentajeTarimas('form')"></div>
+          <div class="tarima-draft-list" id="formTarimaLista"></div>
+          <div id="formCroquisPreview" style="margin-top:8px;"></div>
+          <div class="auto-calc-note" id="formAutoCalcNote"></div>
+          <div id="formEspacioRestanteBox"></div>
+          <div id="formPesoAlertaBox"></div>
         </div>
-        <div class="form-row">
-          <div class="form-group"><label>Llenado (%)</label><input type="number" id="llenadoInput" min="0" max="100" value="0"></div>
-          <div class="form-group"><label>Peso (t)</label><input type="number" id="pesoInput" step="0.01" min="0" value="0"></div>
+
+        <div class="ot-builder-box">
+          <div class="ot-builder-title"><span>📋 Órdenes de Trabajo (solo texto)</span><span id="formTotalPalletsBadge" style="color:#0369a1;">0 OT</span></div>
+          <div class="form-row"><div class="form-group" style="flex:1.2;"><label>OT</label><input type="text" id="formOtCodigo" placeholder="Ej. OT-1" style="text-transform:uppercase;"></div><div class="form-group" style="flex:0.8;"><label>Pallets</label><input type="number" id="formOtPallets" min="0"></div></div>
+          <div class="form-row"><div class="form-group"><label>Especialidad</label><select id="formOtDisciplinaSelect"></select></div><div class="form-group"><label>Otra especialidad</label><input type="text" id="formOtDisciplinaCustom" placeholder="Ej. HVAC, Plomería"></div></div>
+          <div class="form-group"><label>Descripción / Material</label><input type="text" id="formOtMaterial"></div>
+          <button type="button" class="btn btn-capri" style="width:100%;" onclick="agregarOtDesde('form')">+ Agregar OT</button>
+          <div class="ot-draft-list" id="formOtLista"></div>
         </div>
-        <div class="form-group"><label>Comentario / Material</label><textarea id="materialInput" rows="2"></textarea></div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" onclick="cerrarModal('modalContenedor')">Cancelar</button>
-          <button type="submit" class="btn btn-capri">Guardar</button>
-        </div>
+
+        <div class="form-group"><label>Llenado (%)</label><div class="range-row"><input type="range" id="llenado" min="0" max="100" value="0" oninput="sincronizarPorcentajeDesdeRange('llenado','llenadoNum')"><div class="pct-manual-wrap"><input type="number" id="llenadoNum" class="pct-manual-input" min="0" max="100" value="0" oninput="sincronizarPorcentajeDesdeNumero('llenado','llenadoNum',false)" onblur="sincronizarPorcentajeDesdeNumero('llenado','llenadoNum',true)"><span>%</span></div></div></div>
+        <div class="form-group"><label>Comentario General</label><textarea id="material" rows="2"></textarea></div>
+        <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalForm')">Cancelar</button><button type="submit" class="btn btn-capri">Guardar</button></div>
       </form>
     </div>
   </div>
 
+  <div class="modal" id="modalCarga">
+    <div class="modal-content">
+      <div class="modal-header"><h3>Carga / OTs <span id="cargaClaveTag"></span></h3><span class="close-btn" onclick="cerrarModal('modalCarga')">&times;</span></div>
+      <form onsubmit="guardarCargaRapida(event)">
+        <input type="hidden" id="cargaIndex">
+        <div class="form-row"><div class="form-group"><label>Largo (m)</label><input type="number" id="cargaContLargo" step="0.01" min="0.5" oninput="recalcularPorcentajeTarimas('carga')"></div><div class="form-group"><label>Ancho (m)</label><input type="number" id="cargaContAncho" step="0.01" min="0.5" oninput="recalcularPorcentajeTarimas('carga')"></div></div>
+        <div class="tarima-builder-box">
+          <div class="tarima-builder-title"><span>📐 Tarimas y Croquis en Vivo</span><span id="cargaTarimasResumenBadge" style="color:#0369a1;">0 tarima(s)</span></div>
+          <div class="form-row"><div class="form-group"><label>Número/Nombre</label><input type="text" id="cargaTarimaNumero" placeholder="Ej. 1"></div><div class="form-group"><label>Lado</label><select id="cargaTarimaLado"><option value="derecha">Derecha ➡️</option><option value="izquierda">⬅️ Izquierda</option></select></div></div>
+          <div class="form-row"><div class="form-group"><label>Largo (m)</label><input type="number" id="cargaTarimaLargo" step="0.01" min="0.05"></div><div class="form-group"><label>Ancho (m)</label><input type="number" id="cargaTarimaAncho" step="0.01" min="0.05"></div><div class="form-group"><label>Alto (m)</label><input type="number" id="cargaTarimaAlto" step="0.01" min="0.05"></div></div>
+          <div class="form-row"><div class="form-group"><label>Peso *</label><input type="number" id="cargaTarimaPeso" step="0.1" min="0"></div><div class="form-group" style="max-width:95px;"><label>Unidad</label><select id="cargaTarimaPesoUnidad"><option value="kg" selected>Kg</option><option value="t">Ton (t)</option></select></div><div class="form-group" style="flex:1.4;"><label>OT / Material</label><input type="text" id="cargaTarimaNota"></div></div>
+          <div id="cargaMedidaAlertaBox"></div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;"><button type="button" class="btn btn-capri" style="flex:1;" id="cargaBtnGuardarTarima" onclick="agregarTarimaDesde('carga')">+ Agregar Tarima</button><button type="button" class="btn btn-secondary" style="display:none;" id="cargaBtnCancelarEditTarima" onclick="cancelarEdicionTarima('carga')">Cancelar</button></div>
+          <div class="form-group"><label>Peso adicional (t)</label><input type="number" id="cargaPesoExtraTon" step="0.01" oninput="recalcularPorcentajeTarimas('carga')"></div>
+          <div class="tarima-draft-list" id="cargaTarimaLista"></div>
+          <div id="cargaCroquisPreview" style="margin-top:8px;"></div>
+          <div class="auto-calc-note" id="cargaAutoCalcNote"></div>
+          <div id="cargaEspacioRestanteBox"></div>
+          <div id="cargaPesoAlertaBox"></div>
+        </div>
+        <div class="ot-builder-box">
+          <div class="ot-builder-title"><span>📋 OTs (solo texto)</span><span id="cargaTotalPalletsBadge" style="color:#0369a1;">0 OT</span></div>
+          <div class="form-row"><div class="form-group" style="flex:1.2;"><label>OT</label><input type="text" id="cargaOtCodigo" placeholder="Ej. OT-1" style="text-transform:uppercase;"></div><div class="form-group" style="flex:0.8;"><label>Pallets</label><input type="number" id="cargaOtPallets" min="0"></div></div>
+          <div class="form-row"><div class="form-group"><label>Especialidad</label><select id="cargaOtDisciplinaSelect"></select></div><div class="form-group"><label>Otra especialidad</label><input type="text" id="cargaOtDisciplinaCustom" placeholder="Ej. HVAC, Plomería"></div></div>
+          <div class="form-group"><label>Descripción / Material</label><input type="text" id="cargaOtMaterial"></div>
+          <button type="button" class="btn btn-capri" style="width:100%;" onclick="agregarOtDesde('carga')">+ Agregar OT</button>
+          <div class="ot-draft-list" id="cargaOtLista"></div>
+        </div>
+        <div class="form-group"><label>Llenado (%)</label><div class="range-row"><input type="range" id="cargaLlenado" min="0" max="100" value="0" oninput="sincronizarPorcentajeDesdeRange('cargaLlenado','cargaLlenadoNum')"><div class="pct-manual-wrap"><input type="number" id="cargaLlenadoNum" class="pct-manual-input" min="0" max="100" value="0" oninput="sincronizarPorcentajeDesdeNumero('cargaLlenado','cargaLlenadoNum',false)" onblur="sincronizarPorcentajeDesdeNumero('cargaLlenado','cargaLlenadoNum',true)"><span>%</span></div></div></div>
+        <div class="form-group"><label>Comentario General</label><textarea id="cargaMaterial" rows="2"></textarea></div>
+        <div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalCarga')">Cancelar</button><button type="submit" class="btn btn-capri">Actualizar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modalDetalleOt"><div class="modal-content"><div class="modal-header"><h3 id="detalleOtTitulo">Detalle OT</h3><span class="close-btn" onclick="cerrarModal('modalDetalleOt')">&times;</span></div><div id="detalleOtContenido"></div><div class="modal-actions"><button type="button" class="btn btn-capri" onclick="cerrarModal('modalDetalleOt')">Cerrar</button></div></div></div>
+  <div class="modal" id="modalProyectos"><div class="modal-content"><div class="modal-header"><h3>Proyectos</h3><span class="close-btn" onclick="cerrarModal('modalProyectos')">&times;</span></div><form onsubmit="agregarProyectoDesdeModal(event)" style="display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap;"><input type="text" id="nuevoProyectoInput" required placeholder="Nombre..." style="flex:1.4;min-width:150px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;"><select id="nuevoProyectoTipo" style="flex:1;padding:8px;border:1px solid #e2e8f0;border-radius:8px;font-weight:700;"><option value="Nacional">Nacional (22t)</option><option value="Internacional">Internacional (19t)</option></select><button type="submit" class="btn btn-capri">+ Agregar</button></form><div id="listaProyectosModal" style="display:flex;flex-direction:column;gap:6px;"></div><div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalProyectos')">Cerrar</button></div></div></div>
+  <div class="modal" id="modalEquipo"><div class="modal-content"><div class="modal-header"><h3>Supervisores y Líderes</h3><span class="close-btn" onclick="cerrarModal('modalEquipo')">&times;</span></div><div id="equipoPermisoAviso"></div><div class="equipo-tabs"><button type="button" class="equipo-tab active" id="tab-sup" onclick="cambiarTabEquipo('supervisores')">👷 Supervisores</button><button type="button" class="equipo-tab" id="tab-lid" onclick="cambiarTabEquipo('lideres')">🎯 Líderes</button></div><form onsubmit="agregarPersonaEquipo(event)" style="display:flex;gap:6px;margin-bottom:1rem;"><input type="text" id="nuevoEquipoInput" required placeholder="Nombre..." style="flex:1;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;"><button type="submit" class="btn btn-capri">+ Agregar</button></form><div id="listaEquipoModal" style="display:flex;flex-direction:column;gap:6px;"></div><div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalEquipo')">Cerrar</button></div></div></div>
+  <div class="modal" id="modalMover"><div class="modal-content"><div class="modal-header"><h3>Mover <span id="moverClaveTag"></span></h3><span class="close-btn" onclick="cerrarModal('modalMover')">&times;</span></div><form onsubmit="confirmarMovimiento(event)"><input type="hidden" id="moverIndex"><div class="form-row"><div class="form-group"><label>Patio</label><select id="nuevoPatio" required><option value="Patio 1">Patio 1</option><option value="Patio 2" selected>Patio 2</option></select></div><div class="form-group"><label>Zona</label><select id="nuevaZona" required><option value="Zona 1 Arriba">Zona 1 Arriba</option><option value="Zona 1 Abajo">Zona 1 Abajo</option><option value="Zona 2 Arriba">Zona 2 Arriba</option><option value="Zona 2 Abajo">Zona 2 Abajo</option><option value="Zona 3 Arriba">Zona 3 Arriba</option><option value="Zona 3 Abajo">Zona 3 Abajo</option><option value="Zona 4 Arriba">Zona 4 Arriba</option><option value="Zona 4 Abajo">Zona 4 Abajo</option><option value="Zona 5 Arriba">Zona 5 Arriba</option><option value="Zona 5 Abajo">Zona 5 Abajo</option></select></div></div><div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="cerrarModal('modalMover')">Cancelar</button><button type="submit" class="btn btn-capri">Confirmar</button></div></form></div></div>
+
   <script>
-    const ADMIN_UID_PERMITIDO = "KgwPKEsjFcZNG19b3jInlxEMMMZ2";
-    const KEYS = {
-      c: "fkop_contenedores_v50",
-      q: "fkop_offline_queue_v50",
-      nube: "fkop_respaldo_nube_v50"
-    };
-    const INICIALES = [
-      { clave: "TCLU 588827 4", patio: "Patio 2", proyecto: "Cuernavaca", zona: "Zona 1 Abajo", llenado: 0, pesoTon: 0, material: "Rojo" },
-      { clave: "BMOU 505406 4", patio: "Patio 2", proyecto: "Toluca", zona: "Zona 1 Abajo", llenado: 0, pesoTon: 0, material: "Rojo" },
-      { clave: "MEDU 844375 4", patio: "Patio 2", proyecto: "Patio 2 Almacén", zona: "Zona 2 Abajo", llenado: 0, pesoTon: 0, material: "Amarillo" }
+    const ADMIN_EQUIPO_NOMBRE = 'Tonny Macías', CLAVE_MAESTRA_ACCESO = 'admin2026', ADMIN_UID_PERMITIDO = 'KgwPKEsjFcZNG19b3jInlxEMMMZ2';
+    const ZONAS_BASE = ['Zona 1','Zona 2','Zona 3','Zona 4','Zona 5'], NIVELES_ESTIBA = ['Arriba','Abajo'];
+    const ZONAS_COMPLETAS = ZONAS_BASE.flatMap(z => NIVELES_ESTIBA.map(n => `${z} ${n}`));
+    const PROYECTOS_BASE = [
+      {nombre:'Antananarivo',tipo:'Internacional'},{nombre:'Brazzaville',tipo:'Internacional'},
+      {nombre:'Chihuahua',tipo:'Nacional'},{nombre:'Cuernavaca',tipo:'Nacional'},{nombre:'Toluca',tipo:'Nacional'},
+      {nombre:'Culiacán',tipo:'Nacional'},{nombre:'Patio 2 Almacén',tipo:'Nacional'},{nombre:'Báscula Fkop',tipo:'Nacional'},{nombre:'Resguardo Fkop',tipo:'Nacional'}
     ];
+    const MAPA_PROY = {antananarivo:'Antananarivo',brazzaville:'Brazzaville',chihuahua:'Chihuahua',cuernavaca:'Cuernavaca',toluca:'Toluca',culiacan:'Culiacán','culiacán':'Culiacán','patio 2 almacen':'Patio 2 Almacén','patio 2 almacén':'Patio 2 Almacén',almacen:'Patio 2 Almacén','almacén':'Patio 2 Almacén','almacen fkop':'Patio 2 Almacén','almacen mfg':'Patio 2 Almacén',bodega:'Patio 2 Almacén','bodega fkop':'Patio 2 Almacén',bascula fkop:'Báscula Fkop','báscula fkop':'Báscula Fkop','resguardo fkop':'Resguardo Fkop','resguardo de materiales':'Resguardo Fkop'};
+    const LIMITES_PESO_TONELADAS = {Nacional:22,Internacional:19};
+    const SUPERVISORES_BASE = ['Tonny Macías','Fernando Valdez','Angel Rubio'];
+    const LIDERES_BASE = ['Arq. Rodolfo López','Ing. Omar Gastelum','Arq. Eduardo García','Arq. Homer Lima','Arq. Nohelia García','Arq. Julián Cortes'];
+    const DISCIPLINAS_BASE = ['Plomería','Eléctrico','HVAC','Estructura','Mecánica / Piping','Instrumentación / Control','Civil / Arquitectura','General'];
+    const COLORES_PRINCIPALES = {'#EAB308':'Amarillo','#DC2626':'Rojo','#16A34A':'Verde','#2563EB':'Azul','#64748B':'Gris','#7F1D1D':'Tinto','#475569':'Sin marca'};
+    const HEX_POR_NOMBRE_COLOR = {amarillo:'#EAB308',rojo:'#DC2626',verde:'#16A34A',azul:'#2563EB',gris:'#64748B',tinto:'#7F1D1D','sin marca':'#475569'};
+    const MEDIDAS_POR_CAPACIDAD = {'20 pies':{largo:5.90,ancho:2.35},'40 pies':{largo:12.03,ancho:2.35}};
+    const CONTENEDORES_PATIO_2_AJUSTE = [
+      ['TCLU 588827 4','Rojo','CUERNAVACA','Zona 1',''],['BMOU 505406 4','Rojo','TOLUCA','Zona 1',''],['CRSU 908006 6','Rojo','TOLUCA','Zona 1',''],['DRAU 450100 5','Amarillo','TOLUCA','Zona 1',''],['BMOU 474687 5','Rojo','TOLUCA','Zona 1',''],['TCNU 866866 6','Rojo','TOLUCA','Zona 1',''],['TCLU 651491 5','Rojo','TOLUCA','Zona 1',''],['TCNU 721128 0','Rojo','TOLUCA','Zona 1',''],['TCNU 778048 1','Rojo','TOLUCA','Zona 1',''],['CAIU 871529 7','Rojo','TOLUCA','Zona 1',''],['BMOU 436832 7','Rojo','TOLUCA','Zona 1',''],['BMOU 504613 5','Rojo','TOLUCA','Zona 1',''],['TDRU 416107 3','Azul','TOLUCA','Zona 1',''],['TCNU 850549 0','Rojo','RESGUARDO DE MATERIALES','Zona 1',''],['TCNU 657885 6','Rojo','TOLUCA','Zona 1',''],['TRLU 760485 9','Rojo','TOLUCA','Zona 1',''],['TRLU 762733 0','Rojo','TOLUCA','Zona 1',''],
+      ['MEDU 844375 4','Amarillo','ALMACEN FKOP','Zona 2',''],['SNBU 817992 5','Azul','ALMACEN FKOP','Zona 2',''],['HMMU 600958 2','Rojo','ALMACEN MFG','Zona 2',''],['TCNU 709094 8','Rojo','ALMACEN FKOP','Zona 2',''],['CAIU 879628 3','Rojo','CHIHUAHUA','Zona 2',''],['BMOU 491964 6','Rojo','CHIHUAHUA','Zona 2',''],['TEMU 638184 6','Rojo','CHIHUAHUA','Zona 2',''],['FCIU 922060 2','Rojo','ALMACEN MFG','Zona 2',''],['BMOU 506386 8','Rojo','BRAZZAVILLE','Zona 2',''],
+      ['SWVU 875045 9','Rojo','TOLUCA','Zona 3',''],['TCNU 840588 6','Rojo','TOLUCA','Zona 3',''],['TCNU 745243 5','Rojo','BRAZZAVILLE','Zona 3',''],['CAIU 877966 6','Rojo','BRAZZAVILLE','Zona 3',''],['CAXU 912960 4','Rojo','CUERNAVACA','Zona 3','Arriba'],['TCLU 818074 0','Rojo','CUERNAVACA','Zona 3',''],['CAIU 854507 7','Rojo','CUERNAVACA','Zona 3','Arriba'],['SWVU 877734 1','Rojo','CUERNAVACA','Zona 3',''],['TCLU 525987 8','Rojo','BODEGA FKOP','Zona 3',''],['TCNU 571290 8','Rojo','CUERNAVACA','Zona 3',''],['DRAU 200105 8','Amarillo','BASCULA FKOP','Zona 3',''],['CAIU 812963 4','Rojo','CUERNAVACA','Zona 3',''],['BMOU 513773 7','Rojo','CUERNAVACA','Zona 3',''],['CAIU 931825 2','Rojo','CUERNAVACA','Zona 3',''],['CAIU 840675 0','Sin marca','BODEGA','Zona 3',''],
+      ['TRLU 745269 5','Rojo','CHIHUAHUA','Zona 4',''],['BMOU 501048 8','Rojo','CHIHUAHUA','Zona 4',''],['TCNU 798344 7','Rojo','ALMACEN MFG','Zona 4',''],['TCNU 540592 2','Rojo','ALMACEN FKOP','Zona 4',''],['TDTU 994730 8','Gris','ALMACEN MFG','Zona 4',''],['TCNU 517056 1','Rojo','CHIHUAHUA','Zona 4',''],['TDTU 988229 6','Gris','CHIHUAHUA','Zona 4',''],['TDTU 064089 8','Gris','CHIHUAHUA','Zona 4',''],['BMOU 520966 0','Rojo','CHIHUAHUA','Zona 4',''],['BMOU 502493 8','Rojo','CHIHUAHUA','Zona 4',''],['SVWU 881121 4','Rojo','CHIHUAHUA','Zona 4',''],['TCNU 612900 6','Rojo','CHIHUAHUA','Zona 4',''],['CAIU 907880 3','Rojo','CHIHUAHUA','Zona 4',''],['TCNU 884175 0','Rojo','CHIHUAHUA','Zona 4',''],['SVWU 892787 9','Rojo','CHIHUAHUA','Zona 4',''],
+      ['BMOU 545375 8','Rojo','CUERNAVACA','Zona 5',''],['BMOU 503508 5','Rojo','CUERNAVACA','Zona 5',''],['CAIU 807382 8','Rojo','CUERNAVACA','Zona 5',''],['DRAU 450101 0','Amarillo','TOLUCA','Zona 5',''],['TCNU 792595 0','Rojo','CUERNAVACA','Zona 5',''],['DRAU 450102 6','Amarillo','CUERNAVACA','Zona 5',''],['TEMU 431383 7','Rojo','BODEGA FKOP','Zona 5',''],['TCNU 635957 0','Rojo','CUERNAVACA','Zona 5',''],['TCNU 858522 1','Rojo','ALMACEN FKOP','Zona 5',''],['BMOU 501738 0','Rojo','TOLUCA','Zona 5',''],['FCIU 979176 7','Rojo','TOLUCA','Zona 5',''],['TCLU 564081 6','Rojo','CHIHUAHUA','Zona 5',''],['MEDU 843457 8','Amarillo','ALMACEN FKOP','Zona 5',''],['TCLU 553687 0','Rojo','TOLUCA','Zona 5',''],['GLDU 729794 6','Rojo','ALMACEN MFG','Zona 5',''],['FCIU 817685 0','Rojo','CUERNAVACA','Zona 5','']
+    ];
+    const K = {c:'fkop_contenedores_v49',p:'fkop_proyectos_v49',s:'fkop_supervisores_v49',l:'fkop_lideres_v49',cred:'fkop_credenciales_v49',ses:'fkop_sesion_v49',q:'fkop_offline_queue_v49',nube:'fkop_respaldo_nube_v49',sim:'fkop_sim_offline_v49'};
 
-    const leerJson = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
-    const guardarJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+    let accionAlCerrarAviso=null, ultimoCroquisExportable=null, mostrarSeccionEnviados=false, filtroSolo100=false, carpetasColapsadas={};
+    let filtroPatio='Todos', filtroZona='Todas', filtroNivel='Todos', filtroProyecto='Todos', textoBusqueda='', tabEquipoActual='supervisores';
+    let tarimasBorrador={form:[],carga:[]}, editandoTarimaIdx={form:-1,carga:-1}, otsBorrador={form:[],carga:[]};
 
-    let contenedores = leerJson(KEYS.c, INICIALES);
-    let colaOffline = leerJson(KEYS.q, []);
-    let respaldoNube = leerJson(KEYS.nube, { ultimaSincronizacion: null, totalRegistros: contenedores.length });
+    const esc = v => String(v??'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const escJs = v => String(v??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'\\r').replace(/\n/g,'\\n');
+    const normKey = v => String(v||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const limpiarClave = v => normKey(v).replace(/\s+/g,'');
+    const normalizarProyecto = raw => { const l=String(raw||'').trim().replace(/\s+/g,' '); if(!l) return 'Patio 2 Almacén'; const k=normKey(l); return MAPA_PROY[k] || PROYECTOS_BASE.find(p=>normKey(p.nombre)===k)?.nombre || l; };
+    const normalizarZonaEstiba = v => { const t=String(v||'').trim(); if(ZONAS_COMPLETAS.includes(t)) return t; const b=ZONAS_BASE.find(z=>t.toLowerCase().startsWith(z.toLowerCase()))||'Zona 1'; return `${b} ${/\barriba\b/i.test(t)?'Arriba':'Abajo'}`; };
+    const separarZonaYNivel = v => { const n=normalizarZonaEstiba(v), p=n.split(' '); return {nivel:p.pop()||'Abajo',zonaBase:p.join(' ')||'Zona 1',completa:n}; };
+    const cargarJSON = (k,d) => { try{const r=localStorage.getItem(k);return r?JSON.parse(r):d;}catch{return d;} };
+    const guardarJSON = (k,v) => { try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{mostrarAvisoApp('Almacenamiento local lleno.',{titulo:'Espacio Local Lleno'});return false;} };
 
-    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    const abrirModal = (id) => document.getElementById(id).classList.add("active");
-    const cerrarModal = (id) => document.getElementById(id).classList.remove("active");
-
-    function actualizarReloj() {
-      const now = new Date();
-      document.getElementById("headerLiveTime").textContent = now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
-      document.getElementById("headerLiveDate").textContent = now.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    }
-    setInterval(actualizarReloj, 1000);
-
-    function actualizarRedUI() {
-      const online = navigator.onLine;
-      const btn = document.getElementById("netFloatingBtn");
-      btn.className = "net-btn " + (online ? "online" : "offline");
-      document.getElementById("netFloatingLabel").textContent = online ? "online" : "offline";
-      document.getElementById("syncPill").textContent = `${online ? "🟢 Online" : "🔴 Offline"} · ${colaOffline.length} pend.`;
-    }
-
-    function renderizarTodo() {
-      actualizarRedUI();
-      const q = (document.getElementById("buscarInput").value || "").trim().toLowerCase();
-      const pf = document.getElementById("patioFiltro").value;
-
-      document.getElementById("totalCount").textContent = contenedores.length;
-      document.getElementById("patio1Count").textContent = contenedores.filter(c => c.patio === "Patio 1").length;
-      document.getElementById("patio2Count").textContent = contenedores.filter(c => c.patio === "Patio 2").length;
-      document.getElementById("proyectosCount").textContent = new Set(contenedores.map(c => c.proyecto)).size;
-
-      const filtrados = contenedores
-        .map((c, i) => ({ c, i }))
-        .filter(({ c }) => (pf === "Todos" || c.patio === pf) && (!q || `${c.clave} ${c.proyecto} ${c.zona} ${c.material}`.toLowerCase().includes(q)));
-
-      document.getElementById("listaContenedores").innerHTML = filtrados.length
-        ? filtrados.map(({ c, i }) => `
-            <article class="cont-card">
-              <div class="cont-top">
-                <span class="cont-clave">${esc(c.clave)}</span>
-                <span class="badge-ok">${Number(c.llenado || 0)}%</span>
-              </div>
-              <div class="cont-meta">
-                <span>📍 ${esc(c.patio)}</span>
-                <span>📌 ${esc(c.zona)}</span>
-                <span>🏗️ ${esc(c.proyecto)}</span>
-                <span>⚖️ ${Number(c.pesoTon || 0).toFixed(2)} t</span>
-              </div>
-              ${c.material ? `<div style="font-size:0.8rem;margin-bottom:8px;">${esc(c.material)}</div>` : ""}
-              <div class="cont-actions">
-                <button type="button" class="btn btn-secondary" onclick="editarContenedor(${i})">✏️ Editar</button>
-                <button type="button" class="btn btn-danger" onclick="eliminarContenedor(${i})">🗑️ Eliminar</button>
-              </div>
-            </article>
-          `).join("")
-        : `<div class="cont-card" style="text-align:center;color:#64748b;">Sin contenedores que coincidan.</div>`;
+    function construirIniciales(){
+      return CONTENEDORES_PATIO_2_AJUSTE.map(([num,col,proy,zona,nota])=>{
+        const p=normalizarProyecto(proy), cap=p==='Báscula Fkop'?'20 pies':'40 pies', m=MEDIDAS_POR_CAPACIDAD[cap];
+        return {clave:num.toUpperCase(),capacidad:cap,contLargo:m.largo,contAncho:m.ancho,proyecto:p,supervisor:SUPERVISORES_BASE[0],liderProyecto:LIDERES_BASE[0],color:HEX_POR_NOMBRE_COLOR[col.toLowerCase()]||'#DC2626',patio:'Patio 2',zona:normalizarZonaEstiba(`${zona} ${/\barriba\b/i.test(nota)?'Arriba':'Abajo'}`),llenado:0,material:nota&&!/\barriba\b/i.test(nota)?nota:'',ots:[],tarimas:[],pesoExtraTon:0,enviadoObra:false,fechaEnvioObra:null,usuarioEnvioObra:null};
+      });
     }
 
-    function persistirCambio(accion) {
-      guardarJson(KEYS.c, contenedores);
-      if (!navigator.onLine || !window.fkopCloud?.esAdminAutorizado?.()) {
-        colaOffline.push({ accion, fecha: new Date().toISOString() });
-        guardarJson(KEYS.q, colaOffline);
-      } else {
-        window.fkopCloud.subirRespaldoAdmin().catch(() => {});
+    let proyectos=cargarJSON(K.p,PROYECTOS_BASE.slice()), supervisores=cargarJSON(K.s,SUPERVISORES_BASE.slice()), lideres=cargarJSON(K.l,LIDERES_BASE.slice());
+    let contenedores=cargarJSON(K.c,construirIniciales()), credencialesUsuarios=cargarJSON(K.cred,{}), usuarioAutenticado=cargarJSON(K.ses,null);
+    let colaOffline=cargarJSON(K.q,[]), respaldoNube=cargarJSON(K.nube,{ultimaSincronizacion:null,totalRegistros:0}), simularOffline=cargarJSON(K.sim,false);
+
+    function normalizarColeccionProyectos(){
+      const mapa=new Map(PROYECTOS_BASE.map(p=>[p.nombre,{...p}]));
+      (proyectos||[]).forEach(p=>{const n=normalizarProyecto(p?.nombre||p); mapa.set(n,{nombre:n,tipo:(p?.tipo==='Internacional'||n==='Antananarivo'||n==='Brazzaville')?'Internacional':'Nacional'});});
+      contenedores.forEach(c=>{c.proyecto=normalizarProyecto(c.proyecto); if(!mapa.has(c.proyecto)) mapa.set(c.proyecto,{nombre:c.proyecto,tipo:(c.proyecto==='Antananarivo'||c.proyecto==='Brazzaville')?'Internacional':'Nacional'});});
+      proyectos=Array.from(mapa.values()); guardarJSON(K.p,proyectos);
+    }
+    const obtenerTipoProyecto = n => { const x=normalizarProyecto(n); return proyectos.find(p=>p.nombre===x)?.tipo || ((x==='Antananarivo'||x==='Brazzaville')?'Internacional':'Nacional'); };
+    const obtenerLimitePesoTon = n => LIMITES_PESO_TONELADAS[obtenerTipoProyecto(n)] || 22;
+    const estaEnLinea = () => Boolean(navigator.onLine) && !simularOffline;
+    const esAdminEquipo = () => Boolean(usuarioAutenticado && usuarioAutenticado.usuario===ADMIN_EQUIPO_NOMBRE && usuarioAutenticado.rol==='Supervisor');
+    const hexToRgba = (hex,a) => { const c=(hex||'#2563EB').replace('#',''), f=c.length===3?c.split('').map(x=>x+x).join(''):c, n=parseInt(f,16); return isNaN(n)?`rgba(37,99,235,${a})`:`rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; };
+    const obtenerNombreColor = h => COLORES_PRINCIPALES[(h||'#2563EB').toUpperCase()] || 'Personalizado';
+
+    function forzarRepintadoModales(){ document.querySelectorAll('.modal.active .modal-content').forEach(b=>{b.style.display='none';void b.offsetHeight;b.style.display='';}); }
+    function abrirModal(id){ document.getElementById(id).classList.add('active'); }
+    function cerrarModal(id){ document.getElementById(id).classList.remove('active'); forzarRepintadoModales(); }
+    function mostrarAvisoApp(msg,opt={}){ document.getElementById('avisoAppTitulo').innerText=opt.titulo||'FKOP Contenedores Patio'; document.getElementById('avisoAppMensaje').innerText=msg; accionAlCerrarAviso=opt.abrirAcceso?()=>abrirModalAcceso():null; abrirModal('modalAvisoApp'); }
+    function cerrarAvisoApp(run=true){ document.getElementById('modalAvisoApp').classList.remove('active'); const fn=accionAlCerrarAviso; accionAlCerrarAviso=null; if(run&&fn)fn(); forzarRepintadoModales(); }
+    function alternarVisibilidadPassword(inpId){ const i=document.getElementById(inpId); if(i) i.type=i.type==='password'?'text':'password'; }
+
+    function actualizarRelojHeader(){ const a=new Date(); document.getElementById('headerLiveTime').innerText=a.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}); document.getElementById('headerLiveDate').innerText=a.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+    setInterval(actualizarRelojHeader,1000);
+
+    function actualizarIndicadoresRed(){
+      const on=estaEnLinea(), btn=document.getElementById('netFloatingBtn'), lbl=document.getElementById('netFloatingLabel'), pill=document.getElementById('syncPill');
+      if(btn){btn.classList.toggle('net-online',on);btn.classList.toggle('net-offline',!on);}
+      if(lbl) lbl.innerText=on?'online':'offline';
+      if(pill) pill.innerText=`${on?'🟢 Online':'🔴 Offline'} · ${colaOffline.length} pend.`;
+    }
+    function registrarCambioYGuardar(desc='Actualización'){
+      normalizarColeccionProyectos(); guardarJSON(K.c,contenedores);
+      if(!estaEnLinea()){
+        colaOffline.push({accion:desc,fecha:new Date().toISOString(),usuario:usuarioAutenticado?.usuario||'Invitado'});
+        guardarJSON(K.q,colaOffline);
+        actualizarIndicadoresRed();
+        return;
+      }
+      actualizarIndicadoresRed();
+      if(window.fkopCloud?.activo && window.fkopCloud.esAdminAutorizado?.() && contenedores.length){
+        window.fkopCloud.guardarTodo(true).catch(()=>{});
+      }
+    }
+    window.addEventListener('online',()=>{
+      actualizarIndicadoresRed();
+      if(window.fkopCloud?.activo && window.fkopCloud.esAdminAutorizado?.() && typeof window.fkopCloud.sincronizarPendientes==='function'){
+        window.fkopCloud.sincronizarPendientes().catch(()=>{});
       }
       renderizarTodo();
-    }
-
-    function abrirModalContenedor() {
-      document.getElementById("tituloModalCont").textContent = "Nuevo Contenedor";
-      document.getElementById("editIndex").value = "";
-      document.getElementById("claveInput").value = "";
-      document.getElementById("patioInput").value = "Patio 2";
-      document.getElementById("proyectoInput").value = "Patio 2 Almacén";
-      document.getElementById("zonaInput").value = "Zona 1 Abajo";
-      document.getElementById("llenadoInput").value = 0;
-      document.getElementById("pesoInput").value = 0;
-      document.getElementById("materialInput").value = "";
-      abrirModal("modalContenedor");
-    }
-
-    function editarContenedor(i) {
-      const c = contenedores[i];
-      if (!c) return;
-      document.getElementById("tituloModalCont").textContent = "Editar · " + c.clave;
-      document.getElementById("editIndex").value = i;
-      document.getElementById("claveInput").value = c.clave;
-      document.getElementById("patioInput").value = c.patio || "Patio 2";
-      document.getElementById("proyectoInput").value = c.proyecto || "";
-      document.getElementById("zonaInput").value = c.zona || "";
-      document.getElementById("llenadoInput").value = c.llenado || 0;
-      document.getElementById("pesoInput").value = c.pesoTon || 0;
-      document.getElementById("materialInput").value = c.material || "";
-      abrirModal("modalContenedor");
-    }
-
-    function guardarContenedor(e) {
-      e.preventDefault();
-      const idx = document.getElementById("editIndex").value;
-      const obj = {
-        clave: document.getElementById("claveInput").value.trim().toUpperCase(),
-        patio: document.getElementById("patioInput").value,
-        proyecto: document.getElementById("proyectoInput").value.trim(),
-        zona: document.getElementById("zonaInput").value.trim(),
-        llenado: Math.max(0, Math.min(100, Number(document.getElementById("llenadoInput").value) || 0)),
-        pesoTon: Math.max(0, Number(document.getElementById("pesoInput").value) || 0),
-        material: document.getElementById("materialInput").value.trim()
-      };
-      if (idx !== "") contenedores[Number(idx)] = obj;
-      else contenedores.push(obj);
-      cerrarModal("modalContenedor");
-      persistirCambio("guardar:" + obj.clave);
-    }
-
-    function eliminarContenedor(i) {
-      const c = contenedores[i];
-      if (!c || !confirm(`¿Eliminar ${c.clave}?`)) return;
-      contenedores.splice(i, 1);
-      persistirCambio("eliminar:" + c.clave);
-    }
-
-    function exportarExcel() {
-      if (typeof XLSX === "undefined") return alert("No cargó la librería XLSX.");
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(contenedores), "Contenedores");
-      XLSX.writeFile(wb, `Contenedores_FKOP_${new Date().toISOString().slice(0,10)}.xlsx`);
-    }
-
-    function abrirModalRedYRespaldo() {
-      const authOk = Boolean(window.fkopCloud?.esAdminAutorizado?.());
-      document.getElementById("contenidoModalRed").innerHTML = `
-        <div class="box-info">
-          <div><strong>Estado red:</strong> ${navigator.onLine ? "🟢 Online" : "🔴 Offline"}</div>
-          <div><strong>Pendientes:</strong> ${colaOffline.length}</div>
-          <div><strong>Último respaldo:</strong> ${esc(respaldoNube.ultimaSincronizacion || "Sin registro")}</div>
-          <div><strong>Total contenedores:</strong> ${contenedores.length}</div>
-        </div>
-      `;
-      document.getElementById("fbAdminAuthStatus").textContent = authOk
-        ? `✅ Admin conectado (${window.fkopCloud.usuarioActualEmail()})`
-        : "🔒 Sin sesión Firebase Admin (UID requerido).";
-      document.getElementById("btnSubirRespaldoFb").disabled = !authOk;
-      document.getElementById("btnRestaurarRespaldoFb").disabled = !authOk;
-      abrirModal("modalRedRespaldo");
-    }
-
-    async function conectarFirebaseAdmin() {
-      const email = document.getElementById("fbAdminEmail").value.trim();
-      const pass = document.getElementById("fbAdminPass").value;
-      if (!email || !pass) return alert("Ingresa correo y contraseña.");
-      try {
-        await window.fkopCloud.loginAdmin(email, pass);
-        abrirModalRedYRespaldo();
-        alert("Sesión Firebase Admin conectada.");
-      } catch (e) {
-        alert("Error: " + (e?.message || e));
-      }
-    }
-
-    async function cerrarFirebaseAdmin() {
-      await window.fkopCloud.logoutAdmin();
-      abrirModalRedYRespaldo();
-    }
-
-    async function subirRespaldoCloudAdmin() {
-      try {
-        await window.fkopCloud.subirRespaldoAdmin();
-        abrirModalRedYRespaldo();
-        alert("Respaldo subido a Firestore (respaldos_fkop/ultimo).");
-      } catch (e) {
-        alert("Error: " + (e?.message || e));
-      }
-    }
-
-    async function restaurarRespaldoCloudAdmin() {
-      try {
-        const ok = await window.fkopCloud.restaurarRespaldoAdmin();
-        abrirModalRedYRespaldo();
-        alert(ok ? "Datos restaurados desde Firestore." : "No existe respaldo en Firestore.");
-      } catch (e) {
-        alert("Error: " + (e?.message || e));
-      }
-    }
-
-    function exportarJson() {
-      const blob = new Blob([JSON.stringify({ app: "FKOP_CONTENEDORES", fecha: new Date().toISOString(), datos: { contenedores } }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `respaldo-fkop-${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-    }
-
-    async function importarJson(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const data = JSON.parse(await file.text());
-        if (!Array.isArray(data?.datos?.contenedores)) return alert("JSON inválido.");
-        contenedores = data.datos.contenedores;
-        guardarJson(KEYS.c, contenedores);
-        renderizarTodo();
-        alert("JSON importado.");
-      } catch {
-        alert("No se pudo leer el archivo JSON.");
-      } finally {
-        e.target.value = "";
-      }
-    }
-
-    window.addEventListener("online", () => {
-      actualizarRedUI();
-      if (colaOffline.length && window.fkopCloud?.esAdminAutorizado?.()) {
-        window.fkopCloud.subirRespaldoAdmin().catch(() => {});
-      }
     });
-    window.addEventListener("offline", actualizarRedUI);
+    window.addEventListener('offline',()=>{actualizarIndicadoresRed();renderizarTodo();});
+    function alternarSimularOffline(){ simularOffline=!simularOffline; guardarJSON(K.sim,simularOffline); actualizarIndicadoresRed(); if(estaEnLinea()&&window.fkopCloud?.activo&&window.fkopCloud.esAdminAutorizado?.()&&typeof window.fkopCloud.sincronizarPendientes==='function'){window.fkopCloud.sincronizarPendientes().catch(()=>{});} if(document.getElementById('modalRedRespaldo').classList.contains('active')) abrirModalRedYRespaldo(); }
+    function abrirModalRedYRespaldo(){
+      const authOk = Boolean(window.fkopCloud?.esAdminAutorizado?.());
+      document.getElementById('contenidoModalRedRespaldo').innerHTML=`<div class="auth-card-box"><div><strong>Estado:</strong> ${estaEnLinea()?'🟢 Online':'🔴 Offline'}</div><div><strong>Pendientes:</strong> ${colaOffline.length}</div><div><strong>Último respaldo:</strong> ${esc(respaldoNube.ultimaSincronizacion||'Sin registro')}</div><div><strong>Total:</strong> ${contenedores.length}</div></div>`;
+      document.getElementById('fbAdminAuthStatus').innerText = authOk ? `✅ Admin conectado (${window.fkopCloud.usuarioActualEmail()})` : '🔒 Sin sesión Firebase Admin (solo el UID autorizado puede respaldar/restaurar).';
+      document.getElementById('btnSubirRespaldoFbModal').disabled = !authOk;
+      document.getElementById('btnRestaurarRespaldoFbModal').disabled = !authOk;
+      abrirModal('modalRedRespaldo');
+    }
+    async function conectarFirebaseAdmin(){
+      const email=document.getElementById('fbAdminEmail').value.trim(), pass=document.getElementById('fbAdminPass').value;
+      if(!email||!pass) return mostrarAvisoApp('Ingresa correo y contraseña de Firebase Auth.');
+      try{ await window.fkopCloud.loginAdmin(email,pass); abrirModalRedYRespaldo(); mostrarAvisoApp('Sesión Firebase Admin conectada.'); }
+      catch(err){ mostrarAvisoApp('Error al conectar Firebase: '+(err?.message||err)); }
+    }
+    async function cerrarFirebaseAdmin(){ try{ await window.fkopCloud.logoutAdmin(); }catch(_){} abrirModalRedYRespaldo(); }
+    async function subirRespaldoCloudAdmin(){
+      if(!window.fkopCloud?.esAdminAutorizado?.()) return mostrarAvisoApp('Primero conecta Firebase Admin con tu UID autorizado.');
+      try{ await window.fkopCloud.subirRespaldoAdmin(); abrirModalRedYRespaldo(); mostrarAvisoApp('Respaldo subido a Firestore (respaldos_fkop/ultimo).'); }
+      catch(err){ mostrarAvisoApp('Error al subir respaldo: '+(err?.message||err)); }
+    }
+    async function restaurarRespaldoCloudAdmin(){
+      if(!window.fkopCloud?.esAdminAutorizado?.()) return mostrarAvisoApp('Primero conecta Firebase Admin con tu UID autorizado.');
+      if(!confirm('¿Restaurar datos desde Firestore (respaldos_fkop/ultimo)?')) return;
+      try{ const ok=await window.fkopCloud.restaurarRespaldoAdmin(); if(!ok) return mostrarAvisoApp('No existe respaldo en Firestore.'); renderizarTodo(); abrirModalRedYRespaldo(); mostrarAvisoApp('Datos restaurados desde Firebase.'); }
+      catch(err){ mostrarAvisoApp('Error al restaurar respaldo: '+(err?.message||err)); }
+    }
+    function armarPaqueteRespaldo(){ return { app:'FKOP_CONTENEDORES', version:'v49', exportadoEn:new Date().toISOString(), datos:{ contenedores,proyectos,supervisores,lideres,credencialesUsuarios } }; }
+    function exportarRespaldoJsonAdmin(){
+      const blob=new Blob([JSON.stringify(armarPaqueteRespaldo(),null,2)],{type:'application/json'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`respaldo-fkop-${new Date().toISOString().slice(0,10)}.json`; a.click();
+    }
+    async function importarRespaldoJsonAdmin(e){
+      const file=e.target.files?.[0]; if(!file) return;
+      try{
+        const data=JSON.parse(await file.text());
+        if(data?.app!=='FKOP_CONTENEDORES'||!data?.datos) return mostrarAvisoApp('Archivo JSON inválido.');
+        if(Array.isArray(data.datos.contenedores)){contenedores=data.datos.contenedores;guardarJSON(K.c,contenedores);}
+        if(Array.isArray(data.datos.proyectos)){proyectos=data.datos.proyectos;guardarJSON(K.p,proyectos);}
+        if(Array.isArray(data.datos.supervisores)){supervisores=data.datos.supervisores;guardarJSON(K.s,supervisores);}
+        if(Array.isArray(data.datos.lideres)){lideres=data.datos.lideres;guardarJSON(K.l,lideres);}
+        if(data.datos.credencialesUsuarios){credencialesUsuarios=data.datos.credencialesUsuarios;guardarJSON(K.cred,credencialesUsuarios);}
+        renderizarTodo(); mostrarAvisoApp('Respaldo JSON restaurado.');
+      }catch(_){ mostrarAvisoApp('No se pudo leer el JSON.'); }finally{ e.target.value=''; }
+    }
 
-    actualizarReloj();
-    renderizarTodo();
+    const verificarPermisoMovimiento = () => { if(!usuarioAutenticado?.usuario){mostrarAvisoApp('Para generar algún movimiento tienes que acceder.',{abrirAcceso:true});return false;} return true; };
+    const verificarPermisoGestionEquipo = () => { if(!verificarPermisoMovimiento()) return false; if(!esAdminEquipo()){mostrarAvisoApp(`Solo ${ADMIN_EQUIPO_NOMBRE} puede gestionar el equipo.`);return false;} return true; };
+
+    function actualizarBarraSesion(){
+      const ok=Boolean(usuarioAutenticado?.usuario);
+      document.getElementById('sessionStatusText').innerText=ok?`✅ Sesión activa: ${usuarioAutenticado.usuario} (${usuarioAutenticado.rol})`:'🔒 Para generar algún movimiento tienes que acceder.';
+      const pill=document.getElementById('sessionRolePill'), btn=document.getElementById('btnAuthHeader');
+      pill.className=ok?'session-badge-auth':'session-badge-lock';
+      pill.innerText=ok?`🔓 ${usuarioAutenticado.rol}: ${usuarioAutenticado.usuario}`:'🔒 Acceso requerido';
+      btn.classList.toggle('logged',ok);
+      btn.innerText=ok?`🔓 ${usuarioAutenticado.usuario}`:'🔒 Acceso';
+    }
+    function poblarSelectUsuariosLogin(){
+      const sel=document.getElementById('loginUsuarioSelect'), prev=sel.value;
+      const opts=[...supervisores.map(s=>({v:`Supervisor|${s}`,t:`👷 Supervisor: ${s}`})),...lideres.map(l=>({v:`Líder de Proyecto|${l}`,t:`🎯 Líder: ${l}`}))];
+      sel.innerHTML=opts.map(o=>`<option value="${esc(o.v)}">${esc(o.t)}</option>`).join('');
+      sel.value=opts.some(o=>o.v===prev)?prev:(opts[0]?.v||'');
+      alCambiarUsuarioLogin();
+    }
+    function alCambiarUsuarioLogin(){
+      const [rol,nombre]=(document.getElementById('loginUsuarioSelect').value||'Supervisor|Tonny Macías').split('|');
+      const cred=credencialesUsuarios[`${rol}|${nombre}`], needReset=Boolean(cred?.resetPendiente), box=document.getElementById('avisoClaveReseteadaBox');
+      box.style.display='block';
+      box.innerText=needReset?`🔄 Clave reseteada para ${nombre}. Define tu nueva contraseña.`:(!cred?.password?`🆕 Primera vez para ${nombre}: registra tu contraseña (o usa "${CLAVE_MAESTRA_ACCESO}").`:'');
+      if(!box.innerText) box.style.display='none';
+      document.getElementById('grupoPasswordActualLogin').style.display=needReset?'none':'block';
+      document.getElementById('grupoNuevaClaveResetLogin').style.display=needReset?'block':'none';
+      document.getElementById('resetNuevaPasswordInput').required=needReset;
+      document.getElementById('loginPasswordInput').required=!needReset;
+      document.getElementById('btnSubmitLogin').innerText=needReset?'Guardar clave e ingresar':'Ingresar';
+    }
+    function abrirModalAcceso(){
+      poblarSelectUsuariosLogin();
+      const ok=Boolean(usuarioAutenticado?.usuario);
+      document.getElementById('seccionLoginUsuario').style.display=ok?'none':'block';
+      document.getElementById('seccionSesionActiva').style.display=ok?'block':'none';
+      if(ok){
+        document.getElementById('infoUsuarioActivoBox').innerHTML=`<div><strong>Usuario:</strong> ${esc(usuarioAutenticado.usuario)}</div><div><strong>Rol:</strong> ${esc(usuarioAutenticado.rol)}</div>`;
+        const pr=document.getElementById('panelReseteoTonnyMacias');
+        pr.style.display=esAdminEquipo()?'block':'none';
+        if(esAdminEquipo()) poblarPanelReseteoUsuarios();
+      }
+      abrirModal('modalAcceso');
+    }
+    function iniciarSesionUsuario(e){
+      e.preventDefault();
+      const [rol,nombre]=document.getElementById('loginUsuarioSelect').value.split('|'), k=`${rol}|${nombre}`, cred=credencialesUsuarios[k];
+      if(cred?.resetPendiente){
+        const np=document.getElementById('resetNuevaPasswordInput').value.trim();
+        if(np.length<4) return mostrarAvisoApp('Mínimo 4 caracteres.');
+        credencialesUsuarios[k]={password:np,resetPendiente:false};
+      }else{
+        const p=document.getElementById('loginPasswordInput').value.trim();
+        if(p.length<4) return mostrarAvisoApp('Ingresa una contraseña válida.');
+        if(cred?.password && p!==cred.password && p!==CLAVE_MAESTRA_ACCESO) return mostrarAvisoApp('Contraseña incorrecta.');
+        credencialesUsuarios[k]={password:cred?.password||p,resetPendiente:false};
+      }
+      guardarJSON(K.cred,credencialesUsuarios);
+      usuarioAutenticado={usuario:nombre,rol}; guardarJSON(K.ses,usuarioAutenticado);
+      if(window.fkopCloud?.activo && window.fkopCloud.esAdminAutorizado?.() && estaEnLinea() && contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{});
+      actualizarBarraSesion(); cerrarModal('modalAcceso'); renderizarTodo();
+    }
+    function actualizarPasswordUsuario(e){ e.preventDefault(); const np=document.getElementById('nuevaPasswordInput').value.trim(); if(np.length<4) return mostrarAvisoApp('Mínimo 4 caracteres.'); credencialesUsuarios[`${usuarioAutenticado.rol}|${usuarioAutenticado.usuario}`]={password:np,resetPendiente:false}; guardarJSON(K.cred,credencialesUsuarios); if(window.fkopCloud?.activo && window.fkopCloud.esAdminAutorizado?.() && estaEnLinea() && contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); document.getElementById('nuevaPasswordInput').value=''; mostrarAvisoApp('Contraseña actualizada.'); }
+    function poblarPanelReseteoUsuarios(){
+      const items=[...supervisores.filter(s=>s!==ADMIN_EQUIPO_NOMBRE).map(s=>({k:`Supervisor|${s}`,l:`👷 ${s}`})),...lideres.map(l=>({k:`Líder de Proyecto|${l}`,l:`🎯 ${l}`}))];
+      document.getElementById('usuarioAResetearSelect').innerHTML=items.map(i=>`<option value="${esc(i.k)}">${esc(i.l)}</option>`).join('');
+      document.getElementById('estadoUsuariosResetList').innerHTML=items.map(i=>{const c=credencialesUsuarios[i.k];return `<div style="font-size:0.69rem;background:#fff;border:1px solid #dbeafe;border-radius:6px;padding:4px 7px;display:flex;justify-content:space-between;"><span>${esc(i.l)}</span><strong>${c?.resetPendiente?'🔄 Reset':(c?.password?'✅ Lista':'⚪ Sin clave')}</strong></div>`;}).join('');
+    }
+    function resetearClavePorTonnyMacias(){ if(!esAdminEquipo())return; const k=document.getElementById('usuarioAResetearSelect').value; credencialesUsuarios[k]={password:'',resetPendiente:true}; guardarJSON(K.cred,credencialesUsuarios); if(window.fkopCloud?.activo && window.fkopCloud.esAdminAutorizado?.() && estaEnLinea() && contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); poblarPanelReseteoUsuarios(); mostrarAvisoApp('Clave reseteada.'); }
+    function cerrarSesionUsuario(){ usuarioAutenticado=null; guardarJSON(K.ses,null); actualizarBarraSesion(); cerrarModal('modalAcceso'); renderizarTodo(); }
+
+    const obtenerEstadoPorLlenado = p => p<=0?{texto:'Vacío',clase:'status-vacio',pulse:'pulse-vacio',fill:'fill-vacio',icono:'○'}:(p<100?{texto:'En proceso',clase:'status-proceso',pulse:'pulse-proceso',fill:'fill-proceso',icono:'◔'}:{texto:'100% Lleno',clase:'status-lleno',pulse:'pulse-lleno',fill:'fill-lleno',icono:'●'});
+    function obtenerSemaforoPeso(pesoTon,limiteTon){
+      const peso=Math.max(0,+pesoTon||0), lim=Math.max(0.1,+limiteTon||22), pct=(peso/lim)*100;
+      if(peso<=0) return {nivel:'verde',etiqueta:'🟢 Vacío (0%)',mensaje:`Sin carga · Límite: ${lim.toFixed(1)} t.`};
+      if(pct<50) return {nivel:'azul',etiqueta:`🔵 Avanzando (${pct.toFixed(0)}%)`,mensaje:`${peso.toFixed(2)} / ${lim.toFixed(1)} t.`};
+      if(pct<75) return {nivel:'amarillo',etiqueta:`🟡 Carga media (${pct.toFixed(0)}%)`,mensaje:`${peso.toFixed(2)} / ${lim.toFixed(1)} t.`};
+      if(pct<100) return {nivel:'naranja',etiqueta:`🟠 Cerca del límite (${pct.toFixed(0)}%)`,mensaje:`${peso.toFixed(2)} / ${lim.toFixed(1)} t.`};
+      return {nivel:'rojo',etiqueta:`🔴 Límite/Exceso (${pct.toFixed(0)}%)`,mensaje:`${peso.toFixed(2)} t vs ${lim.toFixed(1)} t.`};
+    }
+    function normalizarTarima(t,i=0){
+      const pesoTon=Number.isFinite(+t.pesoTon)?Math.max(0,+t.pesoTon):Math.max(0,(+t.peso||0)*((t.unidad==='t'||t.pesoUnidad==='t')?1:0.001));
+      const lado=(String(t.lado||'').toLowerCase().startsWith('izq'))?'izquierda':'derecha';
+      const raw=String(t.numero||'').trim();
+      return {numero:raw?(/^tarima\b/i.test(raw)?raw:`Tarima ${raw}`):`Tarima ${i+1}`,lado,largo:Math.max(0.1,+t.largo||1.2),ancho:Math.max(0.1,+t.ancho||1.0),alto:Math.max(0,+t.alto||0),pesoTon,nota:String(t.nota||'').trim()};
+    }
+    const calcularPesoTotalTon = (ts,extra=0) => Math.max(0,(ts||[]).reduce((a,t)=>a+Math.max(0,+t.pesoTon||0),0)+(+extra||0));
+
+    function obtenerTarimaBorradorActual(prefijo){
+      const largo=parseFloat(document.getElementById(`${prefijo}TarimaLargo`)?.value), ancho=parseFloat(document.getElementById(`${prefijo}TarimaAncho`)?.value);
+      if(isNaN(largo)||largo<=0||isNaN(ancho)||ancho<=0) return null;
+      const numRaw=(document.getElementById(`${prefijo}TarimaNumero`)?.value||'').trim();
+      const lado=document.getElementById(`${prefijo}TarimaLado`)?.value==='izquierda'?'izquierda':'derecha';
+      const pRaw=parseFloat(document.getElementById(`${prefijo}TarimaPeso`)?.value)||0;
+      const u=document.getElementById(`${prefijo}TarimaPesoUnidad`)?.value||'kg';
+      return {numero:numRaw?(/^tarima\b/i.test(numRaw)?numRaw:`Tarima ${numRaw}`):'Vista previa',lado,largo,ancho,alto:0,pesoTon:Math.max(0,u==='t'?pRaw:pRaw/1000),nota:(document.getElementById(`${prefijo}TarimaNota`)?.value||'').trim()||'Borrador',esBorrador:true};
+    }
+
+    function calcularLayoutCroquis(tarimas,contLargo,contAncho,borrador=null){
+      const L=Math.max(2,+contLargo||12.03), W=Math.max(1.5,+contAncho||2.35);
+      const base=(tarimas||[]).map((t,i)=>({...normalizarTarima(t,i),esBorrador:false}));
+      const list=borrador?[...base,{...normalizarTarima(borrador,base.length),esBorrador:true}]:base;
+      let cDer=0,cIzq=0,pDer=0,pIzq=0,area=0;
+      const colocadas=list.map(t=>{
+        const izq=t.lado==='izquierda', anchoM=Math.min(W,t.ancho), y=izq?cIzq:cDer, x=izq?0:Math.max(0,W-anchoM);
+        if(izq){cIzq+=t.largo;pIzq+=t.pesoTon;}else{cDer+=t.largo;pDer+=t.pesoTon;}
+        if(!t.esBorrador) area+=t.largo*anchoM;
+        return {...t,xDesdeIzq:x,yDesdeFondo:y,anchoM,excedeLargo:(y+t.largo)>L+0.01};
+      });
+      const areaTotal=L*W;
+      return {L,W,colocadas,pesoDerTon:pDer,pesoIzqTon:pIzq,largoOcupadoDer:cDer,largoOcupadoIzq:cIzq,fondoLibreDer:Math.max(0,L-cDer),fondoLibreIzq:Math.max(0,L-cIzq),areaUsadaM2:area,areaTotalM2:areaTotal,pctArea:Math.min(100,Math.round((area/Math.max(0.1,areaTotal))*100))};
+    }
+
+    function generarHtmlCroquisPlano(tarimas,contLargo,contAncho,titulo='',proy='',borrador=null){
+      const ly=calcularLayoutCroquis(tarimas,contLargo,contAncho,borrador);
+      const sc=Math.min(330/ly.W,460/ly.L,38), boxW=Math.max(160,Math.round(ly.W*sc)), boxH=Math.max(220,Math.round(ly.L*sc));
+      const items=ly.colocadas.map(it=>{
+        const pTxt=it.pesoTon>=1?`${it.pesoTon.toFixed(2)} t`:`${Math.round(it.pesoTon*1000)} kg`;
+        const bg=it.excedeLargo?'#fee2e2':(it.lado==='izquierda'?'#f0f9ff':'#fffbeb');
+        return `<div class="cad-pallet-item ${it.esBorrador?'borrador':''}" style="left:${Math.round(it.xDesdeIzq*sc)}px;top:${Math.round(it.yDesdeFondo*sc)}px;width:${Math.max(36,Math.round(it.anchoM*sc))}px;height:${Math.max(28,Math.round(it.largo*sc))}px;background:${bg};border-color:${it.excedeLargo?'#dc2626':'#0f1c2e'};"><span class="cad-num-tag" style="font-size:0.62rem;">${esc(it.esBorrador?'PREVIEW':it.numero.replace(/^Tarima\s+/i,'T'))}</span><span class="cad-dim-tag" style="font-size:0.58rem;">${it.largo.toFixed(2)}×${it.ancho.toFixed(2)}m</span><span class="cad-weight-tag" style="font-size:0.58rem;">${pTxt}</span></div>`;
+      }).join('');
+      return `<div class="vtop-wrapper"><div class="vtop-header-bar">FONDO ${titulo?'· '+esc(titulo):''} ${proy?'('+esc(proy)+')':''}</div><div class="vtop-scroll"><div style="width:${boxW}px;"><div class="cad-top-cota"><span>⬅️ IZQ</span><span class="cad-top-cota-cen">ANCHO: ${ly.W.toFixed(2)} m</span><span class="cad-top-cota-der">DER ➡️</span></div><div class="cad-container-outer" style="width:${boxW}px;height:${boxH}px;"><div class="cad-side-cota"><span class="cad-side-cota-txt">LARGO: ${ly.L.toFixed(2)} m</span></div><div class="cad-center-midline-vert"></div>${items}<div class="cad-doors-open-wrap"><div class="cad-open-swing-left"></div><div class="cad-open-swing-right"></div><div class="cad-door-leaf-left"></div><div class="cad-door-leaf-right"></div><div class="cad-door-hinge left"></div><div class="cad-door-hinge right"></div></div></div></div></div><div class="vtop-footer-bar">PUERTAS (${ly.L.toFixed(2)} × ${ly.W.toFixed(2)} m)</div><div class="vtop-bottom-summary">Tarimas: ${ly.colocadas.filter(x=>!x.esBorrador).length} · Área: ${ly.areaUsadaM2.toFixed(2)}/${ly.areaTotalM2.toFixed(2)} m² (${ly.pctArea}%)<br>Libre Izq: ${ly.fondoLibreIzq.toFixed(2)} m · Libre Der: ${ly.fondoLibreDer.toFixed(2)} m</div></div>`;
+    }
+
+    function generarHtmlEspacioRestante(tarimas,contLargo,contAncho){
+      const ly=calcularLayoutCroquis(tarimas,contLargo,contAncho), cls=ly.pctArea>=95?'espacio-lleno':(ly.pctArea>=75?'espacio-bajo':'');
+      return `<div class="espacio-restante-panel ${cls}"><div class="espacio-restante-top"><span>📏 Espacio Restante</span><span class="espacio-restante-badge">${Math.max(0,ly.areaTotalM2-ly.areaUsadaM2).toFixed(2)} m² libres</span></div><div class="espacio-carriles-grid"><div class="espacio-carril-item"><strong>⬅️ Izq:</strong> ${ly.largoOcupadoIzq.toFixed(2)}m · Libre <strong>${ly.fondoLibreIzq.toFixed(2)}m</strong></div><div class="espacio-carril-item"><strong>➡️ Der:</strong> ${ly.largoOcupadoDer.toFixed(2)}m · Libre <strong>${ly.fondoLibreDer.toFixed(2)}m</strong></div></div></div>`;
+    }
+
+    function generarHtmlBalancePeso(tarimas,extra,limiteTon,contLargo=12.03,contAncho=2.35){
+      const ly=calcularLayoutCroquis(tarimas,contLargo,contAncho), ex=Math.max(0,+extra||0), total=ly.pesoIzqTon+ly.pesoDerTon+ex, diff=Math.abs(ly.pesoIzqTon-ly.pesoDerTon);
+      const pIzq=total>0?Math.round((ly.pesoIzqTon/total)*100):50, pDer=100-pIzq;
+      let cls='bal-ok',badge='⚖️ Balanceado',tip='Distribución equilibrada.';
+      if(total>limiteTon){cls='bal-alert';badge='🚨 Excede';tip=`${total.toFixed(2)} t supera ${limiteTon.toFixed(1)} t.`;}
+      else if(diff>=2){cls='bal-warn';badge=`⚠️ Diff ${diff.toFixed(2)} t`;tip=`Más peso en ${ly.pesoIzqTon>ly.pesoDerTon?'Izquierda':'Derecha'}.`;}
+      return `<div class="balance-peso-panel ${cls}"><div class="balance-header-row"><span class="balance-title">⚖️ Balance Izq vs Der</span><span class="balance-badge ${cls}">${badge}</span></div><div class="balance-sides-grid"><div class="balance-side-card ${ly.pesoIzqTon>ly.pesoDerTon+0.2?'heavier-side':''}"><div class="balance-side-label"><span>⬅️ Izq</span><span>${pIzq}%</span></div><div class="balance-side-val">${ly.pesoIzqTon.toFixed(2)} t</div></div><div class="balance-side-card ${ly.pesoDerTon>ly.pesoIzqTon+0.2?'heavier-side':''}"><div class="balance-side-label"><span>Der ➡️</span><span>${pDer}%</span></div><div class="balance-side-val">${ly.pesoDerTon.toFixed(2)} t</div></div></div><div class="balance-split-bar"><div class="balance-bar-izq" style="width:${pIzq}%;"></div><div class="balance-bar-der" style="width:${pDer}%;"></div></div><div class="balance-longitudinal-row"><span>Total: <strong>${total.toFixed(2)} t</strong></span><span>Límite: <strong>${limiteTon.toFixed(1)} t</strong></span></div><div class="balance-tip-text">${esc(tip)}</div></div>`;
+    }
+
+    function recalcularPorcentajeTarimas(prefijo){
+      const list=tarimasBorrador[prefijo]||[], borrador=obtenerTarimaBorradorActual(prefijo);
+      const L=+(document.getElementById(prefijo==='form'?'contLargo':'cargaContLargo')?.value)||12.03, W=+(document.getElementById(prefijo==='form'?'contAncho':'cargaContAncho')?.value)||2.35;
+      const extra=+(document.getElementById(`${prefijo}PesoExtraTon`)?.value)||0;
+      let proy='Patio 2 Almacén';
+      if(prefijo==='form') proy=document.getElementById('proyecto')?.value||proy;
+      else{const c=contenedores[+document.getElementById('cargaIndex')?.value];if(c)proy=c.proyecto;}
+      const lim=obtenerLimitePesoTon(proy), total=calcularPesoTotalTon(list,extra), sem=obtenerSemaforoPeso(total,lim), ly=calcularLayoutCroquis(list,L,W,borrador);
+      document.getElementById(`${prefijo}TarimasResumenBadge`).innerText=`${list.length} tarima(s) · ${total.toFixed(2)}/${lim.toFixed(1)} t`;
+      if(prefijo==='form') document.getElementById('formLimitePesoInfo').innerText=`${proy} (${obtenerTipoProyecto(proy)} · ${lim.toFixed(1)} t)`;
+      document.getElementById(`${prefijo}CroquisPreview`).innerHTML=generarHtmlCroquisPlano(list,L,W,'',proy,borrador);
+      document.getElementById(`${prefijo}AutoCalcNote`).innerText=`Área: ${ly.pctArea}% (${ly.areaUsadaM2.toFixed(2)}/${ly.areaTotalM2.toFixed(2)} m²) · Peso: ${total.toFixed(2)} t`;
+      document.getElementById(`${prefijo}EspacioRestanteBox`).innerHTML=generarHtmlEspacioRestante(list,L,W);
+      document.getElementById(`${prefijo}PesoAlertaBox`).innerHTML=`<div class="peso-alert-banner ${sem.nivel}">${esc(sem.etiqueta)} — ${esc(sem.mensaje)}</div>`;
+      renderizarListaTarimasBorrador(prefijo);
+    }
+
+    function renderizarListaTarimasBorrador(prefijo){
+      const el=document.getElementById(`${prefijo}TarimaLista`), list=tarimasBorrador[prefijo]||[];
+      if(!list.length){el.innerHTML='<div class="ot-empty-msg">Sin tarimas agregadas aún.</div>';return;}
+      el.innerHTML=list.map((t,i)=>{const n=normalizarTarima(t,i),p=n.pesoTon>=1?`${n.pesoTon.toFixed(2)} t`:`${Math.round(n.pesoTon*1000)} kg`;return `<div class="tarima-draft-item"><div><strong>${esc(n.numero)}</strong> <span class="${n.lado==='izquierda'?'lado-badge-impar':'lado-badge-par'}">${n.lado==='izquierda'?'⬅️ Izq':'Der ➡️'}</span> · <strong>${p}</strong><div style="color:#475569;font-size:0.69rem;">${n.largo.toFixed(2)}×${n.ancho.toFixed(2)}m${n.nota?' · '+esc(n.nota):''}</div></div><div class="tarima-item-actions"><button type="button" class="btn-edit-tarima" onclick="abrirModalEditarTarima('${prefijo}',${i})">✏️</button><button type="button" class="btn-remove-ot" onclick="tarimasBorrador['${prefijo}'].splice(${i},1);recalcularPorcentajeTarimas('${prefijo}')">✕</button></div></div>`;}).join('');
+    }
+
+    function agregarTarimaDesde(prefijo){
+      const largo=parseFloat(document.getElementById(`${prefijo}TarimaLargo`).value), ancho=parseFloat(document.getElementById(`${prefijo}TarimaAncho`).value), pRaw=parseFloat(document.getElementById(`${prefijo}TarimaPeso`).value);
+      if(isNaN(largo)||largo<=0||isNaN(ancho)||ancho<=0) return mostrarAvisoApp('Ingresa largo y ancho válidos.');
+      if(isNaN(pRaw)||pRaw<0) return mostrarAvisoApp('Ingresa el peso de la tarima.');
+      const u=document.getElementById(`${prefijo}TarimaPesoUnidad`).value, raw=document.getElementById(`${prefijo}TarimaNumero`).value.trim(), idx=tarimasBorrador[prefijo].length;
+      tarimasBorrador[prefijo].push({numero:raw?(/^tarima\b/i.test(raw)?raw:`Tarima ${raw}`):`Tarima ${idx+1}`,lado:document.getElementById(`${prefijo}TarimaLado`).value==='izquierda'?'izquierda':'derecha',largo,ancho,alto:parseFloat(document.getElementById(`${prefijo}TarimaAlto`).value)||0,pesoTon:u==='t'?pRaw:pRaw/1000,nota:document.getElementById(`${prefijo}TarimaNota`).value.trim()});
+      ['Numero','Largo','Ancho','Alto','Peso','Nota'].forEach(c=>document.getElementById(`${prefijo}Tarima${c}`).value='');
+      recalcularPorcentajeTarimas(prefijo);
+    }
+
+    function abrirModalEditarTarima(origen,idx){
+      const n=normalizarTarima(tarimasBorrador[origen][idx],idx);
+      document.getElementById('editTarimaOrigen').value=origen; document.getElementById('editTarimaIdx').value=idx;
+      document.getElementById('editTarimaNumero').value=n.numero; document.getElementById('editTarimaLado').value=n.lado;
+      document.getElementById('editTarimaLargo').value=n.largo; document.getElementById('editTarimaAncho').value=n.ancho;
+      document.getElementById('editTarimaAlto').value=n.alto||''; document.getElementById('editTarimaPeso').value=n.pesoTon>=1?n.pesoTon.toFixed(2):Math.round(n.pesoTon*1000);
+      document.getElementById('editTarimaPesoUnidad').value=n.pesoTon>=1?'t':'kg'; document.getElementById('editTarimaNota').value=n.nota;
+      actualizarAvisoEdicionTarimaModal(); abrirModal('modalEditarTarima');
+    }
+    function actualizarAvisoEdicionTarimaModal(){
+      const o=document.getElementById('editTarimaOrigen').value||'carga', L=+(document.getElementById(o==='form'?'contLargo':'cargaContLargo')?.value)||12.03, W=+(document.getElementById(o==='form'?'contAncho':'cargaContAncho')?.value)||2.35;
+      const lT=+document.getElementById('editTarimaLargo').value||0, wT=+document.getElementById('editTarimaAncho').value||0;
+      document.getElementById('editTarimaAlertaBox').innerHTML=(wT>W+0.01||lT>L+0.01)?`<div class="medida-alerta-box">⚠️ Excede medidas interiores (${L.toFixed(2)}×${W.toFixed(2)}m).</div>`:'';
+    }
+    function guardarEdicionTarimaModal(e){
+      e.preventDefault(); const o=document.getElementById('editTarimaOrigen').value, i=+document.getElementById('editTarimaIdx').value, p=+document.getElementById('editTarimaPeso').value||0, u=document.getElementById('editTarimaPesoUnidad').value, raw=document.getElementById('editTarimaNumero').value.trim();
+      tarimasBorrador[o][i]={numero:raw?(/^tarima\b/i.test(raw)?raw:`Tarima ${raw}`):`Tarima ${i+1}`,lado:document.getElementById('editTarimaLado').value,largo:Math.max(0.05,+document.getElementById('editTarimaLargo').value||1),ancho:Math.max(0.05,+document.getElementById('editTarimaAncho').value||1),alto:+document.getElementById('editTarimaAlto').value||0,pesoTon:Math.max(0,u==='t'?p:p/1000),nota:document.getElementById('editTarimaNota').value.trim()};
+      cerrarModalEditarTarima(); recalcularPorcentajeTarimas(o);
+    }
+    const cerrarModalEditarTarima = () => { document.getElementById('modalEditarTarima').classList.remove('active'); forzarRepintadoModales(); };
+    const cancelarEdicionTarima = p => { editandoTarimaIdx[p]=-1; document.getElementById(`${p}BtnCancelarEditTarima`).style.display='none'; document.getElementById(`${p}BtnGuardarTarima`).innerText='+ Agregar Tarima'; };
+
+    const poblarSelectDisciplinas = id => { document.getElementById(id).innerHTML=DISCIPLINAS_BASE.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join(''); };
+    function agregarOtDesde(prefijo){
+      const cod=document.getElementById(`${prefijo}OtCodigo`).value.trim().toUpperCase(); if(!cod) return mostrarAvisoApp('Ingresa el código de OT.');
+      const disc=document.getElementById(`${prefijo}OtDisciplinaCustom`).value.trim()||document.getElementById(`${prefijo}OtDisciplinaSelect`).value;
+      otsBorrador[prefijo].push({codigo:cod,pallets:Math.max(0,parseInt(document.getElementById(`${prefijo}OtPallets`).value,10)||0),disciplina:disc,material:document.getElementById(`${prefijo}OtMaterial`).value.trim()});
+      ['OtCodigo','OtPallets','OtDisciplinaCustom','OtMaterial'].forEach(c=>document.getElementById(`${prefijo}${c}`).value='');
+      renderizarListaOtsBorrador(prefijo);
+    }
+    function renderizarListaOtsBorrador(prefijo){
+      const list=otsBorrador[prefijo]||[], pal=list.reduce((s,o)=>s+(+o.pallets||0),0);
+      document.getElementById(`${prefijo}TotalPalletsBadge`).innerText=`${list.length} OT · ${pal} pallet(s)`;
+      document.getElementById(`${prefijo}OtLista`).innerHTML=list.length?list.map((o,i)=>`<div class="ot-draft-item"><div><strong>${esc(o.codigo)}</strong> · <span class="ot-disciplina-pill">${esc(o.disciplina)}</span> · <span class="ot-pallets-badge">${+o.pallets||0}</span>${o.material?`<div style="color:#475569;font-size:0.7rem;">${esc(o.material)}</div>`:''}</div><button type="button" class="btn-remove-ot" onclick="otsBorrador['${prefijo}'].splice(${i},1);renderizarListaOtsBorrador('${prefijo}')">✕</button></div>`).join(''):'<div class="ot-empty-msg">Sin OTs aún.</div>';
+    }
+
+    function abrirModalCroquisContenedor(idx){
+      const c=contenedores[idx]; if(!c)return;
+      const ts=c.tarimas||[], total=calcularPesoTotalTon(ts,c.pesoExtraTon||0), lim=obtenerLimitePesoTon(c.proyecto), L=c.contLargo||12.03, W=c.contAncho||2.35;
+      ultimoCroquisExportable={clave:c.clave,proyecto:c.proyecto,patio:c.patio,zona:c.zona,tarimas:ts,contLargo:L,contAncho:W,totalTon:total,limiteTon:lim};
+      document.getElementById('croquisModalTitle').innerText=`📐 Croquis · ${c.clave}`;
+      document.getElementById('croquisModalContenido').innerHTML=`<div class="croquis-summary-strip"><span>🏗️ <strong>${esc(c.proyecto)}</strong></span><span>📍 ${esc(c.patio)} · ${esc(c.zona)}</span><span>⚖️ <strong>${total.toFixed(2)}/${lim.toFixed(1)} t</strong></span></div>${generarHtmlCroquisPlano(ts,L,W,c.clave,c.proyecto)}${generarHtmlEspacioRestante(ts,L,W)}${generarHtmlBalancePeso(ts,c.pesoExtraTon||0,lim,L,W)}<div class="croquis-pdf-bar"><button type="button" class="btn-descargar-pdf" onclick="imprimirCroquisComoPdf()">🖨️ Imprimir / PDF</button></div>`;
+      document.getElementById('btnIrAgregarTarimaCroquis').onclick=()=>{cerrarModal('modalCroquis');abrirModalCarga(idx);};
+      abrirModal('modalCroquis');
+    }
+    function imprimirCroquisComoPdf(){
+      const d=ultimoCroquisExportable; if(!d)return;
+      const w=window.open('','_blank','width=820,height=920'); if(!w) return mostrarAvisoApp('Permite ventanas emergentes.');
+      const filas=(d.tarimas||[]).map((t,i)=>{const n=normalizarTarima(t,i);return `<tr><td>${esc(n.numero)}</td><td>${esc(n.lado)}</td><td>${n.largo.toFixed(2)}×${n.ancho.toFixed(2)}m</td><td>${n.pesoTon.toFixed(2)}t</td><td>${esc(n.nota||'-')}</td></tr>`;}).join('');
+      const closeTag='</'+'script>';
+      w.document.write(`<!DOCTYPE html><html><head><title>Croquis ${esc(d.clave)}</title><style>body{font-family:Arial;padding:20px;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #cbd5e1;padding:6px;}th{background:#0f1c2e;color:#fff;}</style></head><body><h2>Croquis · ${esc(d.clave)}</h2>${generarHtmlCroquisPlano(d.tarimas,d.contLargo,d.contAncho,d.clave,d.proyecto)}<table><thead><tr><th>Tarima</th><th>Lado</th><th>Medidas</th><th>Peso</th><th>Nota</th></tr></thead><tbody>${filas||'<tr><td colspan="5">Sin tarimas</td></tr>'}</tbody></table><script>window.onload=()=>window.print();${closeTag}</body></html>`);
+      w.document.close();
+    }
+
+    function abrirModalOtsContenedor(idx){
+      const c=contenedores[idx]; if(!c)return; const ots=c.ots||[];
+      document.getElementById('otsContenedorModalTitle').innerText=`📋 OTs en ${c.clave} (${ots.length})`;
+      document.getElementById('otsContenedorModalContenido').innerHTML=`<div class="ot-list">${ots.length?ots.map((o,oi)=>`<div class="ot-item-card" onclick="abrirDetalleOt(${idx},${oi})"><div class="ot-item-top"><span class="ot-code">${esc(o.codigo)}</span><span class="ot-disciplina-pill">${esc(o.disciplina||'General')}</span><span class="ot-pallets-badge">${+o.pallets||0} pallet(s)</span></div><div class="ot-item-desc">${esc(o.material||'Sin descripción')}</div><div class="ot-item-hint">Ver detalle →</div></div>`).join(''):'<div class="ot-empty-msg">Sin OTs.</div>'}</div>`;
+      document.getElementById('btnIrAgregarOtContenedor').onclick=()=>{cerrarModal('modalOtsContenedor');abrirModalCarga(idx);};
+      abrirModal('modalOtsContenedor');
+    }
+    function abrirDetalleOt(ci,oi){
+      const c=contenedores[ci], ot=c?.ots?.[oi]; if(!ot)return;
+      document.getElementById('detalleOtTitulo').innerText=`${ot.codigo} · ${c.clave}`;
+      document.getElementById('detalleOtContenido').innerHTML=`<div class="ot-detail-card"><strong>${esc(ot.codigo)}</strong> · <span class="ot-disciplina-pill">${esc(ot.disciplina||'General')}</span><div class="ot-detail-grid"><div class="ot-detail-box"><span class="ot-detail-label">Proyecto</span><span class="ot-detail-val">${esc(c.proyecto)}</span></div><div class="ot-detail-box"><span class="ot-detail-label">Pallets</span><span class="ot-detail-val">${+ot.pallets||0}</span></div></div><div style="margin-top:8px;font-size:0.78rem;"><strong>Descripción / Material:</strong> ${esc(ot.material||'-')}</div></div>`;
+      abrirModal('modalDetalleOt');
+    }
+
+    function poblarSelectoresFormulario(proy='',sup='',lid=''){
+      normalizarColeccionProyectos();
+      const pEl=document.getElementById('proyecto'), sEl=document.getElementById('supervisor'), lEl=document.getElementById('liderProyecto');
+      pEl.innerHTML=proyectos.map(p=>`<option value="${esc(p.nombre)}">${esc(p.nombre)} (${p.tipo} · ${obtenerLimitePesoTon(p.nombre).toFixed(1)}t)</option>`).join('');
+      sEl.innerHTML=supervisores.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      lEl.innerHTML=lideres.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');
+      const np=normalizarProyecto(proy); pEl.value=proyectos.some(p=>p.nombre===np)?np:(proyectos[0]?.nombre||'');
+      if(supervisores.includes(sup)) sEl.value=sup; if(lideres.includes(lid)) lEl.value=lid;
+    }
+    function seleccionarColorRapido(hex){ document.getElementById('colorContenedor').value=hex; actualizarEtiquetaColor(); }
+    function actualizarEtiquetaColor(){ const h=(document.getElementById('colorContenedor').value||'#2563EB').toUpperCase(); document.getElementById('colorHexLabel').innerText=`${obtenerNombreColor(h)} (${h})`; document.querySelectorAll('.color-preset-btn').forEach(b=>b.classList.toggle('active',(b.dataset.color||'').toUpperCase()===h)); }
+    function aplicarMedidasPorCapacidad(p){ const m=MEDIDAS_POR_CAPACIDAD[document.getElementById('capacidad').value]||MEDIDAS_POR_CAPACIDAD['40 pies']; document.getElementById(`${p}ContLargo`).value=m.largo.toFixed(2); document.getElementById(`${p}ContAncho`).value=m.ancho.toFixed(2); recalcularPorcentajeTarimas(p); }
+    function sincronizarPorcentajeDesdeRange(r,n){ const v=Math.max(0,Math.min(100,Math.round(+document.getElementById(r).value||0))); document.getElementById(r).value=v; document.getElementById(n).value=v; }
+    function sincronizarPorcentajeDesdeNumero(r,n,clamp=true){ const el=document.getElementById(n), raw=el.value.trim(); if(raw===''){if(clamp){el.value=0;document.getElementById(r).value=0;}return;} let v=+raw; if(isNaN(v))v=0; if(clamp){v=Math.max(0,Math.min(100,Math.round(v)));el.value=v;}else v=Math.max(0,Math.min(100,v)); document.getElementById(r).value=Math.round(v); }
+
+    function abrirModalNuevo(){
+      if(!verificarPermisoMovimiento())return; cancelarEdicionTarima('form');
+      document.getElementById('modalTitle').innerText='Nuevo Contenedor'; document.getElementById('editIndex').value=''; document.getElementById('clave').value='';
+      document.getElementById('capacidad').value='40 pies'; document.getElementById('contLargo').value='12.03'; document.getElementById('contAncho').value='2.35';
+      poblarSelectoresFormulario('Patio 2 Almacén',SUPERVISORES_BASE[0],LIDERES_BASE[0]); seleccionarColorRapido('#2563EB');
+      document.getElementById('patio').value=filtroPatio==='Patio 1'?'Patio 1':'Patio 2'; document.getElementById('zona').value=filtroZona!=='Todas'?normalizarZonaEstiba(filtroZona):'Zona 1 Abajo';
+      tarimasBorrador.form=[]; otsBorrador.form=[]; document.getElementById('formPesoExtraTon').value='';
+      document.getElementById('llenado').value=0; document.getElementById('llenadoNum').value=0; document.getElementById('material').value='';
+      poblarSelectDisciplinas('formOtDisciplinaSelect'); renderizarListaOtsBorrador('form'); recalcularPorcentajeTarimas('form'); abrirModal('modalForm');
+    }
+    function abrirModalEditar(i){
+      if(!verificarPermisoMovimiento())return; const c=contenedores[i]; if(!c)return; cancelarEdicionTarima('form');
+      document.getElementById('modalTitle').innerText=`Editar · ${c.clave}`; document.getElementById('editIndex').value=i; document.getElementById('clave').value=c.clave;
+      document.getElementById('capacidad').value=c.capacidad||'40 pies'; document.getElementById('contLargo').value=c.contLargo||12.03; document.getElementById('contAncho').value=c.contAncho||2.35;
+      poblarSelectoresFormulario(c.proyecto,c.supervisor,c.liderProyecto); seleccionarColorRapido(c.color||'#2563EB');
+      document.getElementById('patio').value=c.patio||'Patio 2'; document.getElementById('zona').value=normalizarZonaEstiba(c.zona);
+      tarimasBorrador.form=(c.tarimas||[]).map((t,idx)=>normalizarTarima(t,idx)); otsBorrador.form=JSON.parse(JSON.stringify(c.ots||[]));
+      document.getElementById('formPesoExtraTon').value=c.pesoExtraTon||''; const pct=Math.max(0,Math.min(100,Math.round(+c.llenado||0)));
+      document.getElementById('llenado').value=pct; document.getElementById('llenadoNum').value=pct; document.getElementById('material').value=c.material||'';
+      poblarSelectDisciplinas('formOtDisciplinaSelect'); renderizarListaOtsBorrador('form'); recalcularPorcentajeTarimas('form'); abrirModal('modalForm');
+    }
+    function guardarContenedor(e){
+      e.preventDefault(); if(!verificarPermisoMovimiento())return; const ir=document.getElementById('editIndex').value, clave=document.getElementById('clave').value.trim().toUpperCase(); if(!clave)return;
+      const ex=ir!==''?contenedores[+ir]:null;
+      const obj={clave,capacidad:document.getElementById('capacidad').value,contLargo:+document.getElementById('contLargo').value||12.03,contAncho:+document.getElementById('contAncho').value||2.35,proyecto:normalizarProyecto(document.getElementById('proyecto').value),supervisor:document.getElementById('supervisor').value,liderProyecto:document.getElementById('liderProyecto').value,color:document.getElementById('colorContenedor').value,patio:document.getElementById('patio').value,zona:normalizarZonaEstiba(document.getElementById('zona').value),llenado:Math.max(0,Math.min(100,Math.round(+document.getElementById('llenadoNum').value||0))),material:document.getElementById('material').value.trim(),tarimas:tarimasBorrador.form.map((t,i)=>normalizarTarima(t,i)),ots:JSON.parse(JSON.stringify(otsBorrador.form)),pesoExtraTon:+document.getElementById('formPesoExtraTon').value||0,enviadoObra:Boolean(ex?.enviadoObra),fechaEnvioObra:ex?.fechaEnvioObra||null,usuarioEnvioObra:ex?.usuarioEnvioObra||null};
+      if(ir!=='') contenedores[+ir]=obj; else contenedores.push(obj);
+      registrarCambioYGuardar(`${ir!==''?'Editado':'Creado'} ${clave}`); cerrarModal('modalForm'); renderizarTodo();
+    }
+    function abrirModalCarga(i){
+      if(!verificarPermisoMovimiento())return; const c=contenedores[i]; if(!c)return; cancelarEdicionTarima('carga');
+      document.getElementById('cargaIndex').value=i; document.getElementById('cargaClaveTag').innerText=`· ${c.clave}`;
+      document.getElementById('cargaContLargo').value=c.contLargo||12.03; document.getElementById('cargaContAncho').value=c.contAncho||2.35; document.getElementById('cargaPesoExtraTon').value=c.pesoExtraTon||'';
+      tarimasBorrador.carga=(c.tarimas||[]).map((t,idx)=>normalizarTarima(t,idx)); otsBorrador.carga=JSON.parse(JSON.stringify(c.ots||[]));
+      const pct=Math.max(0,Math.min(100,Math.round(+c.llenado||0))); document.getElementById('cargaLlenado').value=pct; document.getElementById('cargaLlenadoNum').value=pct; document.getElementById('cargaMaterial').value=c.material||'';
+      poblarSelectDisciplinas('cargaOtDisciplinaSelect'); renderizarListaOtsBorrador('carga'); recalcularPorcentajeTarimas('carga'); abrirModal('modalCarga');
+    }
+    function guardarCargaRapida(e){
+      e.preventDefault(); if(!verificarPermisoMovimiento())return; const c=contenedores[+document.getElementById('cargaIndex').value]; if(!c)return;
+      c.contLargo=+document.getElementById('cargaContLargo').value||c.contLargo||12.03; c.contAncho=+document.getElementById('cargaContAncho').value||c.contAncho||2.35;
+      c.pesoExtraTon=+document.getElementById('cargaPesoExtraTon').value||0; c.tarimas=tarimasBorrador.carga.map((t,i)=>normalizarTarima(t,i));
+      c.ots=JSON.parse(JSON.stringify(otsBorrador.carga)); c.llenado=Math.max(0,Math.min(100,Math.round(+document.getElementById('cargaLlenadoNum').value||0))); c.material=document.getElementById('cargaMaterial').value.trim();
+      registrarCambioYGuardar(`Carga ${c.clave}`); cerrarModal('modalCarga'); renderizarTodo();
+    }
+    function ciclarEstadoRapido(i){ if(!verificarPermisoMovimiento())return; const c=contenedores[i], a=+c.llenado||0; c.llenado=a===0?50:(a<100?100:0); registrarCambioYGuardar(`Estado ${c.clave}`); renderizarTodo(); }
+    function abrirModalMover(i){ if(!verificarPermisoMovimiento())return; const c=contenedores[i]; document.getElementById('moverIndex').value=i; document.getElementById('moverClaveTag').innerText=`· ${c.clave}`; document.getElementById('nuevoPatio').value=c.patio||'Patio 2'; document.getElementById('nuevaZona').value=normalizarZonaEstiba(c.zona); abrirModal('modalMover'); }
+    function confirmarMovimiento(e){ e.preventDefault(); if(!verificarPermisoMovimiento())return; const c=contenedores[+document.getElementById('moverIndex').value]; c.patio=document.getElementById('nuevoPatio').value; c.zona=normalizarZonaEstiba(document.getElementById('nuevaZona').value); c.enviadoObra=false; registrarCambioYGuardar(`Movido ${c.clave}`); cerrarModal('modalMover'); renderizarTodo(); }
+    function enviarContenedorAProyectoObra(i){ if(!verificarPermisoMovimiento())return; const c=contenedores[i]; c.enviadoObra=true; c.fechaEnvioObra=new Date().toLocaleString('es-MX'); c.usuarioEnvioObra=usuarioAutenticado.usuario; registrarCambioYGuardar(`Enviado ${c.clave}`); renderizarTodo(); mostrarAvisoApp(`${c.clave} enviado a "${c.proyecto}".`); }
+    function regresarContenedorAPatio(i){ if(!verificarPermisoMovimiento())return; const c=contenedores[i]; c.enviadoObra=false; registrarCambioYGuardar(`Regresado ${c.clave}`); renderizarTodo(); }
+    function eliminarContenedor(i){ if(!verificarPermisoMovimiento())return; if(!confirm(`¿Eliminar ${contenedores[i].clave}?`))return; contenedores.splice(i,1); registrarCambioYGuardar('Eliminado'); renderizarTodo(); }
+
+    function alternarSeccionEnviados(f){ mostrarSeccionEnviados=typeof f==='boolean'?f:!mostrarSeccionEnviados; document.getElementById('seccionProyectosEnviados').classList.toggle('visible',mostrarSeccionEnviados); document.getElementById('cardProyectosEnviados').classList.toggle('active-view',mostrarSeccionEnviados); document.getElementById('btnToggleEnviadosHint').innerText=mostrarSeccionEnviados?'Ocultar ↑':'Ver carpetas →'; renderizarCarpetasEnviados(); }
+    function renderizarCarpetasEnviados(){
+      const env=contenedores.map((c,i)=>({c,i})).filter(x=>x.c.enviadoObra);
+      if(!env.length){document.getElementById('carpetasEnviadosContainer').innerHTML='<div class="ot-empty-msg">Sin contenedores enviados aún.</div>';return;}
+      const g={}; env.forEach(x=>{const p=normalizarProyecto(x.c.proyecto);(g[p]=g[p]||[]).push(x);});
+      document.getElementById('carpetasEnviadosContainer').innerHTML=Object.keys(g).sort().map(p=>{const col=Boolean(carpetasColapsadas[p]);return `<div class="carpeta-proyecto-box"><div class="carpeta-proyecto-header" onclick="carpetasColapsadas['${escJs(p)}']=!carpetasColapsadas['${escJs(p)}'];renderizarCarpetasEnviados()"><div class="carpeta-proyecto-title">📂 ${esc(p)}</div><div class="carpeta-proyecto-meta">${g[p].length} cont.</div></div><div class="carpeta-proyecto-body" style="display:${col?'none':'block'};">${g[p].map(x=>renderizarTarjetaContenedor(x.c,x.i,true)).join('')}</div></div>`;}).join('');
+    }
+
+    function abrirModalProyectos(){ normalizarColeccionProyectos(); renderizarListaProyectosModal(); abrirModal('modalProyectos'); }
+    function renderizarListaProyectosModal(){ document.getElementById('listaProyectosModal').innerHTML=proyectos.map((p,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:0.8rem;"><div><strong>${esc(p.nombre)}</strong> (${p.tipo} · ${obtenerLimitePesoTon(p.nombre).toFixed(1)}t)</div><button type="button" class="btn-remove-ot" onclick="eliminarProyectoModal(${i})">✕</button></div>`).join(''); }
+    function agregarProyectoDesdeModal(e){ e.preventDefault(); if(!verificarPermisoMovimiento())return; const n=normalizarProyecto(document.getElementById('nuevoProyectoInput').value), t=document.getElementById('nuevoProyectoTipo').value; if(!n)return; const ex=proyectos.find(p=>p.nombre===n); if(ex)ex.tipo=t; else proyectos.push({nombre:n,tipo:t}); guardarJSON(K.p,proyectos); if(window.fkopCloud?.activo&&window.fkopCloud.esAdminAutorizado?.()&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); document.getElementById('nuevoProyectoInput').value=''; renderizarListaProyectosModal(); actualizarEstadisticasYProyectos(); }
+    function agregarProyectoRapido(){ if(!verificarPermisoMovimiento())return; const r=prompt('Nombre del proyecto:'); if(!r)return; const n=normalizarProyecto(r), t=/inter/i.test(prompt('Nacional o Internacional','Nacional')||'')?'Internacional':'Nacional'; if(!proyectos.some(p=>p.nombre===n))proyectos.push({nombre:n,tipo:t}); guardarJSON(K.p,proyectos); if(window.fkopCloud?.activo&&window.fkopCloud.esAdminAutorizado?.()&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); poblarSelectoresFormulario(n,document.getElementById('supervisor').value,document.getElementById('liderProyecto').value); recalcularPorcentajeTarimas('form'); }
+    function eliminarProyectoModal(i){ if(!verificarPermisoMovimiento())return; if(PROYECTOS_BASE.some(b=>b.nombre===proyectos[i].nombre))return mostrarAvisoApp('Proyecto base protegido.'); proyectos.splice(i,1); guardarJSON(K.p,proyectos); if(window.fkopCloud?.activo&&window.fkopCloud.esAdminAutorizado?.()&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); renderizarListaProyectosModal(); actualizarEstadisticasYProyectos(); }
+
+    function abrirModalEquipo(){ tabEquipoActual='supervisores'; document.getElementById('tab-sup').classList.add('active'); document.getElementById('tab-lid').classList.remove('active'); renderizarEquipoModal(); abrirModal('modalEquipo'); }
+    function cambiarTabEquipo(t){ tabEquipoActual=t; document.getElementById('tab-sup').classList.toggle('active',t==='supervisores'); document.getElementById('tab-lid').classList.toggle('active',t==='lideres'); renderizarEquipoModal(); }
+    function renderizarEquipoModal(){
+      document.getElementById('equipoPermisoAviso').innerHTML=esAdminEquipo()?'':`<div class="perm-restricted-banner">🔒 Solo ${esc(ADMIN_EQUIPO_NOMBRE)} puede editar el equipo.</div>`;
+      const arr=tabEquipoActual==='supervisores'?supervisores:lideres;
+      document.getElementById('listaEquipoModal').innerHTML=arr.map((p,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:0.8rem;"><strong>${esc(p)}</strong>${esAdminEquipo()?`<button type="button" class="btn-remove-ot" onclick="eliminarPersonaEquipo(${i})">✕</button>`:''}</div>`).join('');
+    }
+    function agregarPersonaEquipo(e){ e.preventDefault(); if(!verificarPermisoGestionEquipo())return; const n=document.getElementById('nuevoEquipoInput').value.trim(); if(!n)return; const a=tabEquipoActual==='supervisores'?supervisores:lideres; if(!a.includes(n))a.push(n); guardarJSON(tabEquipoActual==='supervisores'?K.s:K.l,a); if(window.fkopCloud?.activo&&window.fkopCloud.esAdminAutorizado?.()&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); document.getElementById('nuevoEquipoInput').value=''; renderizarEquipoModal(); }
+    function eliminarPersonaEquipo(i){ if(!verificarPermisoGestionEquipo())return; const a=tabEquipoActual==='supervisores'?supervisores:lideres; if(tabEquipoActual==='supervisores'&&a[i]===ADMIN_EQUIPO_NOMBRE)return mostrarAvisoApp('No se puede eliminar al admin.'); a.splice(i,1); guardarJSON(tabEquipoActual==='supervisores'?K.s:K.l,a); if(window.fkopCloud?.activo&&window.fkopCloud.esAdminAutorizado?.()&&estaEnLinea()&&contenedores.length) window.fkopCloud.guardarTodo(true).catch(()=>{}); renderizarEquipoModal(); }
+
+    function seleccionarPatio(p){ filtroPatio=p; filtroSolo100=false; document.getElementById('topFiltroPatio').value=p; ['todos','patio1','patio2'].forEach(id=>document.getElementById(`tab-${id}`).classList.toggle('active',(p==='Todos'&&id==='todos')||(p==='Patio 1'&&id==='patio1')||(p==='Patio 2'&&id==='patio2'))); renderizarTodo(); }
+    function seleccionarZona(z){ filtroZona=z; document.getElementById('topFiltroZona').value=z; document.querySelectorAll('.zona-chip').forEach(c=>c.classList.toggle('active',c.id===`zona-${z}`)); renderizarTodo(); }
+    function seleccionarNivel(n){ filtroNivel=n; filtroSolo100=false; document.getElementById('topFiltroEstado').value=n==='Todos'?'Todos':n; document.querySelectorAll('.nivel-chip').forEach(c=>c.classList.toggle('active',c.id===`nivel-${n}`)); renderizarTodo(); }
+    function seleccionarProyecto(p){ filtroProyecto=p; document.getElementById('topFiltroProyecto').value=p; renderizarTodo(); }
+    function aplicarFiltroDesdeBarraSuperior(t,v){ if(t==='patio'){if(v==='Enviados')return alternarSeccionEnviados(true);seleccionarPatio(v);}else if(t==='proyecto')seleccionarProyecto(v);else if(t==='zona')seleccionarZona(v);else{filtroSolo100=v==='Solo100';filtroNivel=filtroSolo100?'Todos':v;renderizarTodo();} }
+    function limpiarFiltrosBarraSuperior(){ filtroProyecto='Todos'; textoBusqueda=''; document.getElementById('searchInput').value=''; document.getElementById('topFiltroProyecto').value='Todos'; document.getElementById('topFiltroEstado').value='Todos'; seleccionarPatio('Todos'); seleccionarZona('Todas'); seleccionarNivel('Todos'); }
+    function manejarBusqueda(){ textoBusqueda=document.getElementById('searchInput').value.trim(); const q=limpiarClave(textoBusqueda), m=q&&contenedores.find(c=>limpiarClave(c.clave).includes(q)&&c.clave!==textoBusqueda.toUpperCase()); document.getElementById('searchSuggestionBar').classList.toggle('visible',Boolean(m)); if(m)document.getElementById('suggestionChipBtn').innerText=m.clave; renderizarTodo(); }
+    function aplicarSugerenciaBusqueda(){ const t=document.getElementById('suggestionChipBtn').innerText; document.getElementById('searchInput').value=t; textoBusqueda=t; document.getElementById('searchSuggestionBar').classList.remove('visible'); renderizarTodo(); }
+
+    function actualizarEstadisticasYProyectos(){
+      const act=contenedores.filter(c=>!c.enviadoObra), env=contenedores.filter(c=>c.enviadoObra);
+      document.getElementById('totalCount').innerText=act.length;
+      document.getElementById('patio1Count').innerText=act.filter(c=>c.patio==='Patio 1').length;
+      document.getElementById('patio2Count').innerText=act.filter(c=>c.patio==='Patio 2').length;
+      document.getElementById('proyectosCount').innerText=new Set(act.map(c=>normalizarProyecto(c.proyecto))).size;
+      document.getElementById('proyectosEnviadosCount').innerText=env.length;
+      document.getElementById('proyectosEnviadosResumen').innerText=`${new Set(env.map(c=>normalizarProyecto(c.proyecto))).size} carpeta(s)`;
+      const nombres=[...new Set(proyectos.map(p=>p.nombre))].sort();
+      const top=document.getElementById('topFiltroProyecto');
+      top.innerHTML='<option value="Todos">Proyecto: Todos</option>'+nombres.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+      top.value=nombres.includes(filtroProyecto)?filtroProyecto:'Todos';
+      document.getElementById('filtroProyectosChips').innerHTML='<span class="zona-label">PROYECTO</span><button type="button" class="proyecto-chip '+(filtroProyecto==='Todos'?'active':'')+'" onclick="seleccionarProyecto(\'Todos\')">Todos</button>'+nombres.map(n=>`<button type="button" class="proyecto-chip ${filtroProyecto===n?'active':''}" onclick="seleccionarProyecto('${escJs(n)}')">${esc(n)}</button>`).join('');
+    }
+
+    function renderizarTarjetaContenedor(c,i,esEnv=false){
+      const pct=Math.max(0,Math.min(100,Math.round(+c.llenado||0))), est=obtenerEstadoPorLlenado(pct), {zonaBase,nivel}=separarZonaYNivel(c.zona);
+      const col=(c.color||'#2563EB').toUpperCase(), tipo=obtenerTipoProyecto(c.proyecto), lim=obtenerLimitePesoTon(c.proyecto), ts=c.tarimas||[], tot=calcularPesoTotalTon(ts,c.pesoExtraTon||0), sem=obtenerSemaforoPeso(tot,lim);
+      const ots=c.ots||[], pal=ots.reduce((s,o)=>s+(+o.pallets||0),0);
+      return `<article class="cont-card" style="background:${hexToRgba(col,0.08)};border-color:${hexToRgba(col,0.45)};"><div class="cont-header"><div class="cont-clave">${esc(c.clave)}</div><div class="status-area"><button type="button" class="btn-status-pulse ${est.pulse}" onclick="ciclarEstadoRapido(${i})">${est.icono}</button><span class="badge-status ${est.clase}">${est.texto} (${pct}%)</span></div></div><div class="tags-row">${esEnv?'<span class="tag-enviado-obra">📁 Enviado</span>':`<span class="tag-patio">${esc(c.patio)}</span>`}<span class="tag-zona">${esc(zonaBase)}</span><span class="${nivel==='Arriba'?'tag-nivel-arriba':'tag-nivel-abajo'}">${nivel==='Arriba'?'⬆️ Arriba':'⬇️ Abajo'}</span><span class="tag-capacidad">${esc(c.capacidad||'40 pies')}</span><span class="${tipo==='Internacional'?'tag-tipo-intl':'tag-tipo-nac'}">${tipo==='Internacional'?'🌐':'🇲🇽'} ${lim.toFixed(0)}t</span><span class="tag-pallets">🪵 ${ts.length} · ${pal} pallet(s)</span></div><div class="project-info-box" style="background:${hexToRgba(col,0.14)};border-color:${hexToRgba(col,0.55)};"><div class="project-info-top"><strong>🏗️ ${esc(c.proyecto)}</strong><span class="color-swatch-pill"><span class="color-dot" style="background:${col};"></span>${esc(obtenerNombreColor(col))}</span></div><div class="project-roles-grid"><div class="project-role-item"><span class="project-role-label">Supervisor</span><span class="project-role-value">${esc(c.supervisor||'-')}</span></div><div class="project-role-item"><span class="project-role-label">Líder</span><span class="project-role-value">${esc(c.liderProyecto||'-')}</span></div></div></div><div class="peso-monitor-box semaforo-${sem.nivel}"><div class="peso-monitor-top"><span>⚖️ ${tot.toFixed(2)}/${lim.toFixed(1)} t</span><span class="semaforo-pill">${esc(sem.etiqueta)}</span></div><div class="peso-alert-banner ${sem.nivel}">${esc(sem.mensaje)}</div></div><button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquisContenedor(${i})"><div class="croquis-trigger-main"><span class="croquis-trigger-title">📐 Croquis &amp; Balance</span><span class="croquis-trigger-sub">${ts.length} tarima(s)</span></div><span class="croquis-trigger-action">Ver plano →</span></button><button type="button" class="ot-trigger-btn" onclick="abrirModalOtsContenedor(${i})"><div class="ot-trigger-main"><span class="ot-trigger-title">📋 OTs (${ots.length})</span><span class="ot-trigger-sub">${pal} pallet(s)</span></div><span class="ot-trigger-action">Ver OTs →</span></button><div class="material-box"><div class="material-comment ${c.material?'':'sin-material'}">${esc(c.material||'Sin comentarios.')}</div><div class="fill-header"><span>Llenado</span><span>${pct}%</span></div><div class="progress-track"><div class="progress-fill ${est.fill}" style="width:${pct}%;"></div></div></div><div class="cont-actions-inline">${!esEnv?`<button type="button" class="btn-mover-wide" onclick="abrirModalMover(${i})">↔️ Mover</button>`:''}${!esEnv&&pct>=100?`<button type="button" class="btn-enviar-obra" onclick="enviarContenedorAProyectoObra(${i})">🚚 Enviar a obra</button>`:''}${esEnv?`<button type="button" class="btn-regresar-patio" onclick="regresarContenedorAPatio(${i})">↩️ Regresar</button>`:''}<button type="button" class="btn-carga-rapida" onclick="abrirModalCarga(${i})">📦 Carga / OTs</button><button type="button" class="btn-icon-action" onclick="abrirModalEditar(${i})">✏️</button><button type="button" class="btn-icon-action" onclick="eliminarContenedor(${i})">🗑️</button></div></article>`;
+    }
+
+    function renderizarTodo(){
+      normalizarColeccionProyectos(); actualizarEstadisticasYProyectos(); renderizarCarpetasEnviados();
+      const q=limpiarClave(textoBusqueda), fil=contenedores.map((c,i)=>({c,i})).filter(({c})=>!c.enviadoObra&&(filtroPatio==='Todos'||c.patio===filtroPatio)&&(()=>{const {zonaBase,nivel}=separarZonaYNivel(c.zona);return(filtroZona==='Todas'||zonaBase===filtroZona)&&(filtroNivel==='Todos'||nivel===filtroNivel);})()&&(filtroProyecto==='Todos'||normalizarProyecto(c.proyecto)===filtroProyecto)&&(!filtroSolo100||(+c.llenado||0)>=100)&&(!q||limpiarClave(`${c.clave} ${c.proyecto} ${c.supervisor} ${c.liderProyecto} ${c.zona} ${c.patio} ${c.material} ${(c.ots||[]).map(o=>o.codigo+' '+(o.disciplina||'')+' '+o.material).join(' ')}`).includes(q)));
+      if(!fil.length){document.getElementById('zonasContainer').innerHTML='<div class="cont-card" style="text-align:center;color:#64748b;">Sin coincidencias.</div>';return;}
+      const porZ=Object.fromEntries(ZONAS_BASE.map(z=>[z,[]]));
+      fil.forEach(x=>{const {zonaBase}=separarZonaYNivel(x.c.zona);(porZ[zonaBase]=porZ[zonaBase]||[]).push(x);});
+      document.getElementById('zonasContainer').innerHTML=ZONAS_BASE.map(z=>porZ[z]?.length?`<div class="zona-block"><div class="zona-block-header"><span class="zona-block-title">📌 ${esc(z)}</span><span class="zona-block-count">${porZ[z].length}</span></div>${porZ[z].map(x=>renderizarTarjetaContenedor(x.c,x.i,false)).join('')}</div>`:'').join('');
+    }
+
+    function obtenerContenedoresFiltradosExportacion(){
+      const proy=document.getElementById('expProyecto')?.value||'Todos', cq=limpiarClave(document.getElementById('expContenedor')?.value||''), z=document.getElementById('expZona')?.value||'Todas', est=document.getElementById('expEstadoCarga')?.value||'Todos';
+      return contenedores.filter(c=>{
+        const pn=normalizarProyecto(c.proyecto); if(proy!=='Todos'&&pn!==proy)return false; if(cq&&!limpiarClave(c.clave).includes(cq))return false;
+        if(z==='ENVIADO_OBRA'){if(!c.enviadoObra)return false;}else if(z!=='Todas'&& (c.enviadoObra||normalizarZonaEstiba(c.zona)!==z))return false;
+        const pct=Math.round(+c.llenado||0), sem=obtenerSemaforoPeso(calcularPesoTotalTon(c.tarimas||[],c.pesoExtraTon||0),obtenerLimitePesoTon(pn));
+        if(est==='estatus:vacio'&&pct>0)return false; if(est==='estatus:proceso'&&(pct<=0||pct>=100))return false; if(est==='estatus:lleno'&&pct<100)return false;
+        if(est.startsWith('peso:')&&sem.nivel!==est.split(':')[1])return false; return true;
+      });
+    }
+    function abrirModalExportarExcel(){ normalizarColeccionProyectos(); const s=document.getElementById('expProyecto'), ns=[...new Set(proyectos.map(p=>p.nombre))].sort(); s.innerHTML='<option value="Todos">Todos</option>'+ns.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join(''); actualizarVistaPreviaExportacion(); abrirModal('modalExportarExcel'); }
+    function limpiarFiltrosExportacion(){ ['expProyecto','expZona','expEstadoCarga'].forEach(id=>document.getElementById(id).value='Todos'); document.getElementById('expContenedor').value=''; actualizarVistaPreviaExportacion(); }
+    function actualizarVistaPreviaExportacion(){ const l=obtenerContenedoresFiltradosExportacion(); document.getElementById('expCoincidenciasBadge').innerText=`${l.length} seleccionado(s)`; document.getElementById('expVistaPreviaLista').innerHTML=l.slice(0,25).map(c=>`<div class="export-sample-row"><strong>${esc(c.clave)}</strong> · ${esc(c.proyecto)} · ${+c.llenado||0}%</div>`).join('')||'<div class="export-sample-row">Sin coincidencias.</div>'; }
+    function descargarExcelFiltrado(){
+      if(typeof XLSX==='undefined')return mostrarAvisoApp('XLSX no cargó.'); const l=obtenerContenedoresFiltradosExportacion(); if(!l.length)return mostrarAvisoApp('Sin datos para exportar.');
+      const wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(l.map(c=>({Clave:c.clave,Ubicacion:c.enviadoObra?'Enviado':c.patio,Zona:c.zona,Proyecto:c.proyecto,Llenado:+c.llenado||0,Peso_t:+calcularPesoTotalTon(c.tarimas,c.pesoExtraTon).toFixed(2),Limite_t:obtenerLimitePesoTon(c.proyecto),OTs:(c.ots||[]).map(o=>`${o.codigo} (${o.disciplina||''})`).join(', '),Supervisor:c.supervisor,Lider:c.liderProyecto,Comentario:c.material||''}))),'Contenedores_FKOP');
+      XLSX.writeFile(wb,`Contenedores_FKOP_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    ['form','carga'].forEach(p=>['Numero','Lado','Largo','Ancho','Peso','PesoUnidad','Nota'].forEach(c=>{const el=document.getElementById(`${p}Tarima${c}`);if(el){el.addEventListener('input',()=>recalcularPorcentajeTarimas(p));el.addEventListener('change',()=>recalcularPorcentajeTarimas(p));}}));
+    (function(){ normalizarColeccionProyectos(); actualizarRelojHeader(); actualizarBarraSesion(); actualizarIndicadoresRed(); actualizarEtiquetaColor(); poblarSelectDisciplinas('formOtDisciplinaSelect'); poblarSelectDisciplinas('cargaOtDisciplinaSelect'); renderizarTodo(); })();
   </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { initializeFirestore, persistentLocalCache, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeFirestore, persistentLocalCache, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const app = initializeApp({
       apiKey: "AIzaSyD6dBAEyLdAZmNSHinUypiGWcEdfaF7UKs",
@@ -481,58 +1104,91 @@
       appId: "1:986087537786:web:a89ec8d9d200929b29cfc3",
       measurementId: "G-DHGMC3GSCJ"
     });
-
     const auth = getAuth(app);
     const db = initializeFirestore(app, { localCache: persistentLocalCache() });
-    const respaldoRef = doc(db, "respaldos_fkop", "ultimo");
-    const esAdmin = () => Boolean(auth.currentUser && auth.currentUser.uid === ADMIN_UID_PERMITIDO);
+    const estadoRef = doc(db, "fkop_patio", "estado_v49");
+    const respaldoUltimoRef = doc(db, "respaldos_fkop", "ultimo");
+    let aplicandoNube = false, unsubEstado = null;
+
+    const tieneDatosReales = () => Array.isArray(contenedores) && contenedores.length > 0;
+    const esAdminAutorizado = () => Boolean(auth.currentUser && auth.currentUser.uid === ADMIN_UID_PERMITIDO);
 
     window.fkopCloud = {
-      esAdminAutorizado: esAdmin,
+      activo: true,
+      esAdminAutorizado,
       usuarioActualEmail: () => auth.currentUser?.email || "",
       async loginAdmin(email, pass) {
         const cred = await signInWithEmailAndPassword(auth, email, pass);
-        if (cred.user.uid !== ADMIN_UID_PERMITIDO) {
-          await signOut(auth);
-          throw new Error("UID no autorizado.");
-        }
+        if (cred.user.uid !== ADMIN_UID_PERMITIDO) { await signOut(auth); throw new Error("Este UID no coincide con el administrador autorizado."); }
+        return cred.user;
       },
-      async logoutAdmin() {
-        await signOut(auth);
-      },
+      async logoutAdmin() { await signOut(auth); },
       async subirRespaldoAdmin() {
-        if (!esAdmin()) throw new Error("Acceso denegado.");
-        await setDoc(respaldoRef, {
-          app: "FKOP_CONTENEDORES",
-          fecha: new Date().toISOString(),
-          uidAdmin: auth.currentUser.uid,
-          datos: { contenedores }
-        });
-        colaOffline = [];
-        guardarJson(KEYS.q, colaOffline);
+        if (!esAdminAutorizado()) throw new Error("Acceso denegado.");
+        const paquete = { ...armarPaqueteRespaldo(), uidAdmin: auth.currentUser.uid };
+        await setDoc(respaldoUltimoRef, paquete);
+        await setDoc(doc(db, "respaldos_fkop", `respaldo-${new Date().toISOString().slice(0, 10)}`), paquete);
+        colaOffline = []; guardarJSON(K.q, colaOffline);
         respaldoNube = { ultimaSincronizacion: new Date().toLocaleString("es-MX"), totalRegistros: contenedores.length };
-        guardarJson(KEYS.nube, respaldoNube);
-        renderizarTodo();
+        guardarJSON(K.nube, respaldoNube); actualizarIndicadoresRed();
       },
       async restaurarRespaldoAdmin() {
-        if (!esAdmin()) throw new Error("Acceso denegado.");
-        const snap = await getDoc(respaldoRef);
+        if (!esAdminAutorizado()) throw new Error("Acceso denegado.");
+        const snap = await getDoc(respaldoUltimoRef);
         if (!snap.exists()) return false;
-        contenedores = snap.data()?.datos?.contenedores || [];
-        guardarJson(KEYS.c, contenedores);
-        renderizarTodo();
+        const datos = snap.data()?.datos;
+        if (!datos) return false;
+        this.aplicarSnapshot(datos);
         return true;
+      },
+      async guardarTodo(forzar = false) {
+        if (!this.activo || aplicandoNube || !esAdminAutorizado()) return;
+        if (!forzar && !tieneDatosReales()) return;
+        try {
+          await setDoc(estadoRef, { actualizadoEn: new Date().toISOString(), actualizadoPor: usuarioAutenticado?.usuario || auth.currentUser?.email || "Admin", contenedores, proyectos, supervisores, lideres, credencialesUsuarios }, { merge: true });
+          colaOffline = []; guardarJSON(K.q, colaOffline);
+          respaldoNube = { ultimaSincronizacion: new Date().toLocaleString("es-MX"), totalRegistros: contenedores.length };
+          guardarJSON(K.nube, respaldoNube); actualizarIndicadoresRed();
+        } catch (_) {}
+      },
+      async sincronizarPendientes() {
+        if (!this.activo || !estaEnLinea() || !esAdminAutorizado()) return;
+        try {
+          const snap = await getDoc(estadoRef);
+          const nubeTiene = snap.exists() && Array.isArray(snap.data().contenedores) && snap.data().contenedores.length > 0;
+          if (colaOffline.length > 0 && tieneDatosReales()) await this.guardarTodo(true);
+          else if (nubeTiene) this.aplicarSnapshot(snap.data());
+        } catch (_) {}
+      },
+      aplicarSnapshot(data) {
+        if (!data) return;
+        aplicandoNube = true;
+        if (Array.isArray(data.contenedores) && data.contenedores.length) contenedores = data.contenedores;
+        if (Array.isArray(data.proyectos) && data.proyectos.length) proyectos = data.proyectos;
+        if (Array.isArray(data.supervisores) && data.supervisores.length) supervisores = data.supervisores;
+        if (Array.isArray(data.lideres) && data.lideres.length) lideres = data.lideres;
+        if (data.credencialesUsuarios && typeof data.credencialesUsuarios === "object") { credencialesUsuarios = { ...credencialesUsuarios, ...data.credencialesUsuarios }; guardarJSON(K.cred, credencialesUsuarios); }
+        guardarJSON(K.c, contenedores); guardarJSON(K.p, proyectos); guardarJSON(K.s, supervisores); guardarJSON(K.l, lideres);
+        actualizarIndicadoresRed(); renderizarTodo();
+        aplicandoNube = false;
+      },
+      escuchar() {
+        if (!this.activo || unsubEstado || !esAdminAutorizado()) return;
+        unsubEstado = onSnapshot(estadoRef, (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          const nubeTiene = Array.isArray(data.contenedores) && data.contenedores.length > 0;
+          if (colaOffline.length > 0 && estaEnLinea() && tieneDatosReales()) { this.guardarTodo(true).catch(() => {}); return; }
+          if (nubeTiene) this.aplicarSnapshot(data);
+        }, () => {});
       }
     };
 
     onAuthStateChanged(auth, (user) => {
       const ok = Boolean(user && user.uid === ADMIN_UID_PERMITIDO);
-      const pill = document.getElementById("sessionRolePill");
-      pill.className = ok ? "badge-ok" : "badge-lock";
-      pill.textContent = ok ? "🔓 Admin Firebase" : "🔒 Sin sesión Firebase";
-      if (document.getElementById("modalRedRespaldo")?.classList.contains("active")) {
-        abrirModalRedYRespaldo();
-      }
+      if (ok) { window.fkopCloud.escuchar(); if (estaEnLinea()) window.fkopCloud.sincronizarPendientes().catch(() => {}); }
+      else if (unsubEstado) { unsubEstado(); unsubEstado = null; }
+      if (document.getElementById("modalRedRespaldo")?.classList.contains("active")) abrirModalRedYRespaldo();
     });
   </script>
 </body>
