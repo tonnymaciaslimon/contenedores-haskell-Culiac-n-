@@ -589,22 +589,29 @@
     const normalizarZonaEstiba = v => { const t=String(v||'').trim(); if(ZONAS_COMPLETAS.includes(t)) return t; const b=ZONAS_BASE.find(z=>t.toLowerCase().startsWith(z.toLowerCase()))||'Zona 1'; return `${b} ${/\barriba\b/i.test(t)?'Arriba':'Abajo'}`; };
     const separarZonaYNivel = v => { const n=normalizarZonaEstiba(v), p=n.split(' '); return {nivel:p.pop()||'Abajo',zonaBase:p.join(' ')||'Zona 1',completa:n}; };
     const cargarJSON = (k,d) => { try{const r=localStorage.getItem(k);return r?JSON.parse(r):d;}catch{return d;} };
-    const guardarJSON = (k,v) => { try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{mostrarAvisoApp('Almacenamiento local lleno.',{titulo:'Espacio Local Lleno'});return false;} };
+    const guardarJSON = (k,v) => { try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;} };
 
     function construirIniciales(){
       return CONTENEDORES_PATIO_2_AJUSTE.map(([num,col,proy,zona,nota])=>{
         const p=normalizarProyecto(proy), cap=p==='Báscula Fkop'?'20 pies':'40 pies', m=MEDIDAS_POR_CAPACIDAD[cap];
-        return {clave:num.toUpperCase(),capacidad:cap,contLargo:m.largo,contAncho:m.ancho,proyecto:p,supervisor:SUPERVISORES_BASE[0],liderProyecto:LIDERES_BASE[0],color:HEX_POR_NOMBRE_COLOR[col.toLowerCase()]||'#DC2626',patio:'Patio 2',zona:normalizarZonaEstiba(`${zona} ${/\barriba\b/i.test(nota)?'Arriba':'Abajo'}`),llenado:0,material:nota&&!/\barriba\b/i.test(nota)?nota:'',ots:[],tarimas:[],pesoExtraTon:0,enviadoObra:false,fechaEnvioObra:null,usuarioEnvioObra:null};
+        return {clave:String(num).toUpperCase(),capacidad:cap,contLargo:m.largo,contAncho:m.ancho,proyecto:p,supervisor:SUPERVISORES_BASE[0],liderProyecto:LIDERES_BASE[0],color:HEX_POR_NOMBRE_COLOR[String(col||'').toLowerCase()]||'#DC2626',patio:'Patio 2',zona:normalizarZonaEstiba(`${zona} ${/\barriba\b/i.test(nota)?'Arriba':'Abajo'}`),llenado:0,material:nota&&!/\barriba\b/i.test(nota)?nota:'',ots:[],tarimas:[],pesoExtraTon:0,enviadoObra:false,fechaEnvioObra:null,usuarioEnvioObra:null};
       });
     }
 
-    let proyectos=cargarJSON(K.p,PROYECTOS_BASE.slice()), supervisores=cargarJSON(K.s,SUPERVISORES_BASE.slice()), lideres=cargarJSON(K.l,LIDERES_BASE.slice());
-    let contenedores=cargarJSON(K.c,construirIniciales()), credencialesUsuarios=cargarJSON(K.cred,{}), usuarioAutenticado=cargarJSON(K.ses,null);
-    let colaOffline=cargarJSON(K.q,[]), respaldoNube=cargarJSON(K.nube,{ultimaSincronizacion:null,totalRegistros:0}), simularOffline=cargarJSON(K.sim,false);
+    let proyectos = cargarJSON(K.p, PROYECTOS_BASE.slice());
+    let supervisores = cargarJSON(K.s, SUPERVISORES_BASE.slice());
+    let lideres = cargarJSON(K.l, LIDERES_BASE.slice());
+    let contenedores = cargarJSON(K.c, construirIniciales());
+    if (!Array.isArray(contenedores) || !contenedores.length) contenedores = construirIniciales();
+    let credencialesUsuarios = cargarJSON(K.cred, {});
+    let usuarioAutenticado = cargarJSON(K.ses, null);
+    let colaOffline = cargarJSON(K.q, []);
+    let respaldoNube = cargarJSON(K.nube, {ultimaSincronizacion:null,totalRegistros:contenedores.length});
+    let simularOffline = cargarJSON(K.sim, false);
 
     function normalizarColeccionProyectos(){
       const mapa=new Map(PROYECTOS_BASE.map(p=>[p.nombre,{...p}]));
-      (proyectos||[]).forEach(p=>{const n=normalizarProyecto(p?.nombre||p); mapa.set(n,{nombre:n,tipo:(p?.tipo==='Internacional'||n==='Antananarivo'||n==='Brazzaville')?'Internacional':'Nacional'});});
+      (Array.isArray(proyectos)?proyectos:[]).forEach(p=>{const n=normalizarProyecto(p?.nombre||p); mapa.set(n,{nombre:n,tipo:(p?.tipo==='Internacional'||n==='Antananarivo'||n==='Brazzaville')?'Internacional':'Nacional'});});
       contenedores.forEach(c=>{c.proyecto=normalizarProyecto(c.proyecto); if(!mapa.has(c.proyecto)) mapa.set(c.proyecto,{nombre:c.proyecto,tipo:(c.proyecto==='Antananarivo'||c.proyecto==='Brazzaville')?'Internacional':'Nacional'});});
       proyectos=Array.from(mapa.values()); guardarJSON(K.p,proyectos);
     }
@@ -616,13 +623,18 @@
     const obtenerNombreColor = h => COLORES_PRINCIPALES[(h||'#2563EB').toUpperCase()] || 'Personalizado';
 
     function forzarRepintadoModales(){ document.querySelectorAll('.modal.active .modal-content').forEach(b=>{b.style.display='none';void b.offsetHeight;b.style.display='';}); }
-    function abrirModal(id){ document.getElementById(id).classList.add('active'); }
-    function cerrarModal(id){ document.getElementById(id).classList.remove('active'); forzarRepintadoModales(); }
+    function abrirModal(id){ const el=document.getElementById(id); if(el) el.classList.add('active'); }
+    function cerrarModal(id){ const el=document.getElementById(id); if(el) el.classList.remove('active'); forzarRepintadoModales(); }
     function mostrarAvisoApp(msg,opt={}){ document.getElementById('avisoAppTitulo').innerText=opt.titulo||'FKOP Contenedores Patio'; document.getElementById('avisoAppMensaje').innerText=msg; accionAlCerrarAviso=opt.abrirAcceso?()=>abrirModalAcceso():null; abrirModal('modalAvisoApp'); }
     function cerrarAvisoApp(run=true){ document.getElementById('modalAvisoApp').classList.remove('active'); const fn=accionAlCerrarAviso; accionAlCerrarAviso=null; if(run&&fn)fn(); forzarRepintadoModales(); }
     function alternarVisibilidadPassword(inpId){ const i=document.getElementById(inpId); if(i) i.type=i.type==='password'?'text':'password'; }
 
-    function actualizarRelojHeader(){ const a=new Date(); document.getElementById('headerLiveTime').innerText=a.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}); document.getElementById('headerLiveDate').innerText=a.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+    function actualizarRelojHeader(){
+      const a=new Date();
+      const t=document.getElementById('headerLiveTime'), d=document.getElementById('headerLiveDate');
+      if(t) t.innerText=a.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+      if(d) d.innerText=a.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    }
     setInterval(actualizarRelojHeader,1000);
 
     function actualizarIndicadoresRed(){
@@ -1003,11 +1015,12 @@
     function eliminarContenedor(i){ if(!verificarPermisoMovimiento())return; if(!confirm(`¿Eliminar ${contenedores[i].clave}?`))return; contenedores.splice(i,1); registrarCambioYGuardar('Eliminado'); renderizarTodo(); }
 
     function alternarSeccionEnviados(f){ mostrarSeccionEnviados=typeof f==='boolean'?f:!mostrarSeccionEnviados; document.getElementById('seccionProyectosEnviados').classList.toggle('visible',mostrarSeccionEnviados); document.getElementById('cardProyectosEnviados').classList.toggle('active-view',mostrarSeccionEnviados); document.getElementById('btnToggleEnviadosHint').innerText=mostrarSeccionEnviados?'Ocultar ↑':'Ver carpetas →'; renderizarCarpetasEnviados(); }
+    function alternarCarpetaProyecto(proy){ carpetasColapsadas[proy]=!carpetasColapsadas[proy]; renderizarCarpetasEnviados(); }
     function renderizarCarpetasEnviados(){
       const env=contenedores.map((c,i)=>({c,i})).filter(x=>x.c.enviadoObra);
       if(!env.length){document.getElementById('carpetasEnviadosContainer').innerHTML='<div class="ot-empty-msg">Sin contenedores enviados aún.</div>';return;}
       const g={}; env.forEach(x=>{const p=normalizarProyecto(x.c.proyecto);(g[p]=g[p]||[]).push(x);});
-      document.getElementById('carpetasEnviadosContainer').innerHTML=Object.keys(g).sort().map(p=>{const col=Boolean(carpetasColapsadas[p]);return `<div class="carpeta-proyecto-box"><div class="carpeta-proyecto-header" onclick="carpetasColapsadas['${escJs(p)}']=!carpetasColapsadas['${escJs(p)}'];renderizarCarpetasEnviados()"><div class="carpeta-proyecto-title">📂 ${esc(p)}</div><div class="carpeta-proyecto-meta">${g[p].length} cont.</div></div><div class="carpeta-proyecto-body" style="display:${col?'none':'block'};">${g[p].map(x=>renderizarTarjetaContenedor(x.c,x.i,true)).join('')}</div></div>`;}).join('');
+      document.getElementById('carpetasEnviadosContainer').innerHTML=Object.keys(g).sort().map(p=>{const col=Boolean(carpetasColapsadas[p]);return `<div class="carpeta-proyecto-box"><div class="carpeta-proyecto-header" onclick="alternarCarpetaProyecto('${escJs(p)}')"><div class="carpeta-proyecto-title">📂 ${esc(p)}</div><div class="carpeta-proyecto-meta">${g[p].length} cont.</div></div><div class="carpeta-proyecto-body" style="display:${col?'none':'block'};">${g[p].map(x=>renderizarTarjetaContenedor(x.c,x.i,true)).join('')}</div></div>`;}).join('');
     }
 
     function abrirModalProyectos(){ normalizarColeccionProyectos(); renderizarListaProyectosModal(); abrirModal('modalProyectos'); }
@@ -1057,9 +1070,23 @@
       return `<article class="cont-card" style="background:${hexToRgba(col,0.08)};border-color:${hexToRgba(col,0.45)};"><div class="cont-header"><div class="cont-clave">${esc(c.clave)}</div><div class="status-area"><button type="button" class="btn-status-pulse ${est.pulse}" onclick="ciclarEstadoRapido(${i})">${est.icono}</button><span class="badge-status ${est.clase}">${est.texto} (${pct}%)</span></div></div><div class="tags-row">${esEnv?'<span class="tag-enviado-obra">📁 Enviado</span>':`<span class="tag-patio">${esc(c.patio)}</span>`}<span class="tag-zona">${esc(zonaBase)}</span><span class="${nivel==='Arriba'?'tag-nivel-arriba':'tag-nivel-abajo'}">${nivel==='Arriba'?'⬆️ Arriba':'⬇️ Abajo'}</span><span class="tag-capacidad">${esc(c.capacidad||'40 pies')}</span><span class="${tipo==='Internacional'?'tag-tipo-intl':'tag-tipo-nac'}">${tipo==='Internacional'?'🌐':'🇲🇽'} ${lim.toFixed(0)}t</span><span class="tag-pallets">🪵 ${ts.length} · ${pal} pallet(s)</span></div><div class="project-info-box" style="background:${hexToRgba(col,0.14)};border-color:${hexToRgba(col,0.55)};"><div class="project-info-top"><strong>🏗️ ${esc(c.proyecto)}</strong><span class="color-swatch-pill"><span class="color-dot" style="background:${col};"></span>${esc(obtenerNombreColor(col))}</span></div><div class="project-roles-grid"><div class="project-role-item"><span class="project-role-label">Supervisor</span><span class="project-role-value">${esc(c.supervisor||'-')}</span></div><div class="project-role-item"><span class="project-role-label">Líder</span><span class="project-role-value">${esc(c.liderProyecto||'-')}</span></div></div></div><div class="peso-monitor-box semaforo-${sem.nivel}"><div class="peso-monitor-top"><span>⚖️ ${tot.toFixed(2)}/${lim.toFixed(1)} t</span><span class="semaforo-pill">${esc(sem.etiqueta)}</span></div><div class="peso-alert-banner ${sem.nivel}">${esc(sem.mensaje)}</div></div><button type="button" class="croquis-trigger-btn" onclick="abrirModalCroquisContenedor(${i})"><div class="croquis-trigger-main"><span class="croquis-trigger-title">📐 Croquis &amp; Balance</span><span class="croquis-trigger-sub">${ts.length} tarima(s)</span></div><span class="croquis-trigger-action">Ver plano →</span></button><button type="button" class="ot-trigger-btn" onclick="abrirModalOtsContenedor(${i})"><div class="ot-trigger-main"><span class="ot-trigger-title">📋 OTs (${ots.length})</span><span class="ot-trigger-sub">${pal} pallet(s)</span></div><span class="ot-trigger-action">Ver OTs →</span></button><div class="material-box"><div class="material-comment ${c.material?'':'sin-material'}">${esc(c.material||'Sin comentarios.')}</div><div class="fill-header"><span>Llenado</span><span>${pct}%</span></div><div class="progress-track"><div class="progress-fill ${est.fill}" style="width:${pct}%;"></div></div></div><div class="cont-actions-inline">${!esEnv?`<button type="button" class="btn-mover-wide" onclick="abrirModalMover(${i})">↔️ Mover</button>`:''}${!esEnv&&pct>=100?`<button type="button" class="btn-enviar-obra" onclick="enviarContenedorAProyectoObra(${i})">🚚 Enviar a obra</button>`:''}${esEnv?`<button type="button" class="btn-regresar-patio" onclick="regresarContenedorAPatio(${i})">↩️ Regresar</button>`:''}<button type="button" class="btn-carga-rapida" onclick="abrirModalCarga(${i})">📦 Carga / OTs</button><button type="button" class="btn-icon-action" onclick="abrirModalEditar(${i})">✏️</button><button type="button" class="btn-icon-action" onclick="eliminarContenedor(${i})">🗑️</button></div></article>`;
     }
 
+    function coincideFiltroContenedor(c, q){
+      if(c.enviadoObra) return false;
+      if(filtroPatio!=='Todos' && c.patio!==filtroPatio) return false;
+      const {zonaBase, nivel} = separarZonaYNivel(c.zona);
+      if(filtroZona!=='Todas' && zonaBase!==filtroZona) return false;
+      if(filtroNivel!=='Todos' && nivel!==filtroNivel) return false;
+      if(filtroProyecto!=='Todos' && normalizarProyecto(c.proyecto)!==filtroProyecto) return false;
+      if(filtroSolo100 && (+c.llenado||0)<100) return false;
+      if(!q) return true;
+      const textoOts = (c.ots||[]).map(o=>`${o.codigo||''} ${o.disciplina||''} ${o.material||''}`).join(' ');
+      return limpiarClave(`${c.clave} ${c.proyecto} ${c.supervisor} ${c.liderProyecto} ${c.zona} ${c.patio} ${c.material} ${textoOts}`).includes(q);
+    }
+
     function renderizarTodo(){
       normalizarColeccionProyectos(); actualizarEstadisticasYProyectos(); renderizarCarpetasEnviados();
-      const q=limpiarClave(textoBusqueda), fil=contenedores.map((c,i)=>({c,i})).filter(({c})=>!c.enviadoObra&&(filtroPatio==='Todos'||c.patio===filtroPatio)&&(()=>{const {zonaBase,nivel}=separarZonaYNivel(c.zona);return(filtroZona==='Todas'||zonaBase===filtroZona)&&(filtroNivel==='Todos'||nivel===filtroNivel);})()&&(filtroProyecto==='Todos'||normalizarProyecto(c.proyecto)===filtroProyecto)&&(!filtroSolo100||(+c.llenado||0)>=100)&&(!q||limpiarClave(`${c.clave} ${c.proyecto} ${c.supervisor} ${c.liderProyecto} ${c.zona} ${c.patio} ${c.material} ${(c.ots||[]).map(o=>o.codigo+' '+(o.disciplina||'')+' '+o.material).join(' ')}`).includes(q)));
+      const q=limpiarClave(textoBusqueda);
+      const fil=contenedores.map((c,i)=>({c,i})).filter(({c})=>coincideFiltroContenedor(c,q));
       if(!fil.length){document.getElementById('zonasContainer').innerHTML='<div class="cont-card" style="text-align:center;color:#64748b;">Sin coincidencias.</div>';return;}
       const porZ=Object.fromEntries(ZONAS_BASE.map(z=>[z,[]]));
       fil.forEach(x=>{const {zonaBase}=separarZonaYNivel(x.c.zona);(porZ[zonaBase]=porZ[zonaBase]||[]).push(x);});
@@ -1186,6 +1213,7 @@
 
     onAuthStateChanged(auth, (user) => {
       const ok = Boolean(user && user.uid === ADMIN_UID_PERMITIDO);
+      actualizarBarraSesion();
       if (ok) { window.fkopCloud.escuchar(); if (estaEnLinea()) window.fkopCloud.sincronizarPendientes().catch(() => {}); }
       else if (unsubEstado) { unsubEstado(); unsubEstado = null; }
       if (document.getElementById("modalRedRespaldo")?.classList.contains("active")) abrirModalRedYRespaldo();
